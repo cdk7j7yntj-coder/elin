@@ -128,18 +128,21 @@
     border: 1px solid var(--border);
     border-radius: 16px;
     overflow: hidden;
-    aspect-ratio: 9 / 16;
-    max-height: 70vh;
     margin: 0 auto;
     width: 100%;
     max-width: 380px;
+    max-height: 68vh;
+    aspect-ratio: 9 / 16;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   canvas {
-    width: 100%;
-    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
     display: block;
     touch-action: none;
     cursor: grab;
@@ -479,6 +482,12 @@
 <div class="workspace">
   <!-- Left: Canvas & Player -->
   <div class="stage-col">
+    <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;" id="ratioBar">
+      <button class="tl-chip active" onclick="setAspectRatio(1080, 1920, '9 / 16', this)">📱 9:16 릴스</button>
+      <button class="tl-chip" onclick="setAspectRatio(1080, 1350, '4 / 5', this)">🖼️ 4:5 피드</button>
+      <button class="tl-chip" onclick="setAspectRatio(1080, 1080, '1 / 1', this)">⬜ 1:1 정사각</button>
+      <button class="tl-chip" onclick="setAspectRatio(1920, 1080, '16 / 9', this)">📺 16:9 유튜브</button>
+    </div>
     <div class="canvas-wrap" id="canvasWrap">
       <canvas id="stage" width="1080" height="1920"></canvas>
       <div class="empty-overlay" id="emptyOverlay">
@@ -502,6 +511,7 @@
           <div style="font-size:11.5px; color:var(--muted); text-align:center; padding:12px 0;">자막 프레임을 누르면 타임라인 막대가 생겨요 (좌우 끝 드래그로 길이 조절)</div>
         </div>
       </div>
+      <div class="timeline-chips" id="groupDeleteBar"></div>
       <div class="timeline-chips" id="subtitleChips"></div>
     </div>
   </div>
@@ -509,6 +519,16 @@
   <!-- Right: Simple 3-Step Controls -->
   <div class="controls-col">
     
+    
+    <!-- Video Filter Section -->
+    <div class="section">
+      <div class="section-title">
+        <span>🎨 영상 색감 필터</span>
+        <small>음식·브이로그 톤 맞추기</small>
+      </div>
+      <div class="timeline-chips" id="filterGrid"></div>
+    </div>
+
     <!-- Step 0: One-Click Combo Sets -->
     <div class="section">
       <div class="section-title">
@@ -689,6 +709,7 @@ const state = {
   snapX: false,
   snapY: false,
   tlDrag: null,
+  filterCss: 'none',
 };
 
 const canvas = document.getElementById('stage');
@@ -931,6 +952,7 @@ const COMBO_SETS = [
 function applyComboSet(setObj) {
   const start = Number(state.currentTime.toFixed(1));
   const end = Number(Math.min(state.duration, start + 3.5).toFixed(1));
+  const gid = 'grp_' + Date.now();
   let firstId = null;
   setObj.items.forEach((it, idx) => {
     const id = 'sub_' + Date.now() + '_' + idx;
@@ -950,6 +972,8 @@ function applyComboSet(setObj) {
       start,
       end: Math.max(start + 0.5, end),
       anim: 'pop',
+      groupId: gid,
+      groupName: setObj.name,
     });
   });
   if (firstId) selectSubtitle(firstId);
@@ -958,7 +982,62 @@ function applyComboSet(setObj) {
   showToast(`"${setObj.name}" 세트를 얹었어요! 글자만 바꿔보세요`);
 }
 
+
+const FILTERS = [
+  { name: '원본', css: 'none' },
+  { name: '✨ 화사하게', css: 'brightness(1.08) contrast(1.05) saturate(1.12)' },
+  { name: '🍽️ 음식 선명', css: 'contrast(1.12) saturate(1.28) brightness(1.04)' },
+  { name: '☀️ 따뜻한 필름', css: 'sepia(0.18) saturate(1.18) brightness(1.05)' },
+  { name: '🌊 시원한 모던', css: 'saturate(1.05) contrast(1.08) hue-rotate(-6deg)' },
+  { name: '🎞️ 빈티지', css: 'sepia(0.35) contrast(0.95) brightness(0.98)' },
+  { name: '🖤 감성 흑백', css: 'grayscale(1) contrast(1.12)' },
+  { name: '🌙 차분한 무드', css: 'brightness(0.94) contrast(1.1) saturate(0.85)' },
+];
+
+function setAspectRatio(w, h, cssRatio, btnEl) {
+  canvas.width = w;
+  canvas.height = h;
+  const wrap = document.getElementById('canvasWrap');
+  wrap.style.aspectRatio = cssRatio;
+  if (w > h) {
+    wrap.style.maxWidth = '100%';
+    wrap.style.maxHeight = '46vh';
+  } else {
+    wrap.style.maxWidth = '380px';
+    wrap.style.maxHeight = '68vh';
+  }
+  document.querySelectorAll('#ratioBar button').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  render();
+}
+
+function setVideoFilter(css, btnEl) {
+  state.filterCss = css;
+  document.querySelectorAll('#filterGrid button').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  render();
+}
+
+function deleteGroup(groupId) {
+  state.subtitles = state.subtitles.filter(s => s.groupId !== groupId);
+  if (state.selectedSubId && !state.subtitles.find(s => s.id === state.selectedSubId)) {
+    selectSubtitle(state.subtitles[0] ? state.subtitles[0].id : null);
+  }
+  renderChips();
+  render();
+  showToast('세트를 한 번에 삭제했어요!');
+}
+
 function initUI() {
+  const filterGrid = document.getElementById('filterGrid');
+  FILTERS.forEach((fl, idx) => {
+    const b = document.createElement('button');
+    b.className = 'tl-chip' + (idx === 0 ? ' active' : '');
+    b.textContent = fl.name;
+    b.onclick = () => setVideoFilter(fl.css, b);
+    filterGrid.appendChild(b);
+  });
+
   const comboGrid = document.getElementById('comboSetGrid');
   COMBO_SETS.forEach(cs => {
     const b = document.createElement('button');
@@ -1255,20 +1334,51 @@ function renderChips() {
     box.innerHTML = '';
     return;
   }
+  const gBar = document.getElementById('groupDeleteBar');
+  gBar.innerHTML = '';
+  const groups = new Map();
+  state.subtitles.forEach(s => {
+    if (s.groupId && !groups.has(s.groupId)) groups.set(s.groupId, s.groupName || '세트');
+  });
+  groups.forEach((gName, gId) => {
+    const gb = document.createElement('button');
+    gb.className = 'btn-danger';
+    gb.style.cssText = 'font-size:11.5px; padding:4px 9px; border-radius:8px;';
+    gb.textContent = `🗑 ${gName} 세트 한번에 삭제`;
+    gb.onclick = () => deleteGroup(gId);
+    gBar.appendChild(gb);
+  });
+
   box.innerHTML = '';
   state.subtitles.forEach((s, idx) => {
-    const chip = document.createElement('button');
-    chip.className = 'tl-chip' + (s.id === state.selectedSubId ? ' active' : '');
+    const wrap = document.createElement('span');
+    wrap.className = 'tl-chip' + (s.id === state.selectedSubId ? ' active' : '');
     const shortTxt = (s.text || '빈 자막').replace(/\n/g, ' ').slice(0, 10);
-    chip.textContent = `${idx + 1}. ${shortTxt} (${s.start}~${s.end}s)`;
-    chip.onclick = () => {
+    const lbl = document.createElement('span');
+    lbl.textContent = `${idx + 1}. ${shortTxt} (${s.start}~${s.end}s)`;
+    lbl.onclick = () => {
       state.currentTime = s.start;
       if (state.hasVideo) video.currentTime = s.start;
       seekBar.value = s.start;
       updateTimeLabel();
       selectSubtitle(s.id);
     };
-    box.appendChild(chip);
+    const del = document.createElement('button');
+    del.textContent = '✕';
+    del.style.cssText = 'padding:0 3px; border:none; background:transparent; color:#fca5a5; font-size:12px;';
+    del.onclick = (e) => {
+      e.stopPropagation();
+      state.subtitles = state.subtitles.filter(x => x.id !== s.id);
+      if (state.selectedSubId === s.id) {
+        selectSubtitle(state.subtitles[0] ? state.subtitles[0].id : null);
+      } else {
+        renderChips();
+        render();
+      }
+    };
+    wrap.appendChild(lbl);
+    wrap.appendChild(del);
+    box.appendChild(wrap);
   });
 }
 
@@ -1380,7 +1490,10 @@ function render(forExport = false) {
     const scale = Math.max(W / vw, H / vh);
     const dw = vw * scale;
     const dh = vh * scale;
+    ctx.save();
+    ctx.filter = state.filterCss || 'none';
     ctx.drawImage(video, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    ctx.restore();
   }
 
   // Safe zone guides (only in preview)
