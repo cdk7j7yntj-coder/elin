@@ -452,8 +452,9 @@
     position: absolute;
     top: 0;
     left: -4px;
-    width: 10px;
-    height: 10px;
+    width: 14px;
+    height: 14px;
+    left: -6px;
     background: #ff4d6d;
     border-radius: 50%;
   }
@@ -547,7 +548,8 @@
     <button id="safeZoneBtn" onclick="toggleSafeZone()">📐 가이드선: ON</button>
     <button onclick="saveProjectFile()">💾 작업 저장</button>
     <label class="btn file-label">📂 불러오기<input type="file" id="projInput" accept=".json,application/json" /></label>
-    <button onclick="clearDraft()" title="초기화">🧹</button>
+    <button onclick="removeAllVideos()" title="넣은 영상 빼기">🎬✕ 영상빼기</button>
+    <button onclick="clearDraft()" title="전체 초기화">🧹</button>
     <button class="btn-accent" id="exportBtn" onclick="exportVideo()">⬇ 영상 저장</button>
   </div>
 </header>
@@ -832,6 +834,7 @@ const state = {
   snapX: false,
   snapY: false,
   tlDrag: null,
+  scrubbing: false,
   filterCss: 'none',
   filterTint: null,
   filterObj: null,
@@ -2085,11 +2088,20 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 
-document.getElementById('tlRuler').addEventListener('pointerdown', (e) => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-  onSeek((ratio * state.duration).toFixed(2));
-  seekBar.value = state.currentTime;
+function scrubTimelineAt(clientX) {
+  const box = document.getElementById('tlTracks');
+  const rect = box.getBoundingClientRect();
+  const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+  const t = Number((ratio * state.duration).toFixed(2));
+  onSeek(t);
+  seekBar.value = t;
+}
+
+document.getElementById('timelineBox').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.tl-bar')) return;
+  state.scrubbing = true;
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  scrubTimelineAt(cx);
 });
 
 // Drag subtitle on canvas
@@ -2129,6 +2141,11 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 window.addEventListener('pointermove', (e) => {
+  if (state.scrubbing) {
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    scrubTimelineAt(cx);
+    return;
+  }
   if (state.tlDrag) {
     const d = state.tlDrag;
     const cx = e.touches ? e.touches[0].clientX : e.clientX;
@@ -2195,6 +2212,7 @@ window.addEventListener('pointerup', () => {
   state.draggingId = null;
   state.resizingId = null;
   state.tlDrag = null;
+  state.scrubbing = false;
   if (state.snapX || state.snapY) {
     state.snapX = false;
     state.snapY = false;
@@ -2343,6 +2361,30 @@ function loadDraft() {
   } catch (_) {}
 }
 
+
+function removeAllVideos() {
+  state.playing = false;
+  document.getElementById('playBtn').textContent = '▶ 재생';
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  delete video.dataset.loadedUrl;
+  state.clips.forEach(c => { try { c.videoEl.pause(); URL.revokeObjectURL(c.url); } catch(_){} });
+  state.clips = [];
+  state.activeClipIdx = -1;
+  state.hasVideo = false;
+  state.duration = 15;
+  state.currentTime = 0;
+  seekBar.max = 15;
+  seekBar.value = 0;
+  document.getElementById('emptyOverlay').classList.remove('hidden');
+  updateTimeLabel();
+  renderClipList();
+  renderTimeline();
+  render();
+  showToast('넣은 영상을 모두 뺐어요!');
+}
+
 function clearDraft() {
   localStorage.removeItem(STORAGE_KEY);
   state.subtitles = [];
@@ -2352,7 +2394,8 @@ function clearDraft() {
   renderChips();
   renderSfxList();
   render();
-  showToast('작업 내역을 깨끗하게 비웠어요');
+  removeAllVideos();
+  showToast('영상과 자막을 모두 비웠어요');
 }
 
 function saveProjectFile() {
