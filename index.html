@@ -113,7 +113,29 @@
     margin: 0 auto;
   }
   @media (max-width: 900px) {
-    .workspace { grid-template-columns: 1fr; }
+    body { height: 100dvh; overflow: hidden; }
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 10px;
+      height: calc(100dvh - 54px);
+      overflow: hidden;
+    }
+    .stage-col {
+      flex: 0 0 auto;
+      background: var(--bg);
+      z-index: 20;
+    }
+    .canvas-wrap {
+      max-height: 36dvh !important;
+    }
+    .controls-col {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 24px;
+    }
   }
 
   /* Left: Preview + Timeline */
@@ -707,6 +729,9 @@ const state = {
   selectedSubId: null,
   sfxEvents: [],
   draggingId: null,
+  resizingId: null,
+  resizeStartX: 0,
+  resizeStartSize: 56,
   dragOffsetY: 0,
   dragOffsetX: 0,
   snapX: false,
@@ -1016,6 +1041,7 @@ function setAspectRatio(w, h, cssRatio, btnEl) {
 }
 
 function setVideoFilter(css, btnEl) {
+  canvas.style.filter = css || 'none';
   setTimeout(saveDraft, 0);
   state.filterCss = css;
   document.querySelectorAll('#filterGrid button').forEach(b => b.classList.remove('active'));
@@ -1497,10 +1523,31 @@ function render(forExport = false) {
     const scale = Math.max(W / vw, H / vh);
     const dw = vw * scale;
     const dh = vh * scale;
+    const hasNativeFilter = typeof ctx.filter !== 'undefined';
     ctx.save();
-    ctx.filter = state.filterCss || 'none';
+    if (hasNativeFilter) ctx.filter = state.filterCss || 'none';
     ctx.drawImage(video, (W - dw) / 2, (H - dh) / 2, dw, dh);
     ctx.restore();
+    // Visual tint overlay fallback when ctx.filter is ignored (e.g. iOS Safari export)
+    if (state.filterCss && state.filterCss !== 'none') {
+      ctx.save();
+      if (state.filterCss.includes('sepia(0.18)')) {
+        ctx.fillStyle = 'rgba(255, 190, 90, 0.14)'; ctx.fillRect(0, 0, W, H);
+      } else if (state.filterCss.includes('sepia(0.35)')) {
+        ctx.fillStyle = 'rgba(180, 120, 60, 0.24)'; ctx.fillRect(0, 0, W, H);
+      } else if (state.filterCss.includes('hue-rotate')) {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)'; ctx.fillRect(0, 0, W, H);
+      } else if (state.filterCss.includes('grayscale')) {
+        ctx.fillStyle = 'rgba(20, 20, 25, 0.25)'; ctx.fillRect(0, 0, W, H);
+      } else if (state.filterCss.includes('brightness(1.08)')) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.10)'; ctx.fillRect(0, 0, W, H);
+      } else if (state.filterCss.includes('saturate(1.28)')) {
+        ctx.fillStyle = 'rgba(255, 120, 60, 0.08)'; ctx.fillRect(0, 0, W, H);
+      } else if (state.filterCss.includes('brightness(0.94)')) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)'; ctx.fillRect(0, 0, W, H);
+      }
+      ctx.restore();
+    }
   }
 
   // Safe zone guides (only in preview)
@@ -1624,10 +1671,24 @@ function drawSubtitle(sub, isSelected) {
   });
 
   if (isSelected) {
+    const bx = cx - maxW / 2 - 44;
+    const by = cy - totalH / 2 - 28;
+    const bw = maxW + 88;
+    const bh = totalH + 56;
+    sub._box = { x: bx / W, y: by / H, w: bw / W, h: bh / H };
     ctx.strokeStyle = '#FFE033';
     ctx.lineWidth = 3;
     ctx.setLineDash([10, 6]);
-    ctx.strokeRect(cx - maxW / 2 - 44, cy - totalH / 2 - 28, maxW + 88, totalH + 56);
+    ctx.strokeRect(bx, by, bw, bh);
+    ctx.setLineDash([]);
+    // Corner resize handle
+    ctx.fillStyle = '#FFE033';
+    ctx.beginPath();
+    ctx.arc(bx + bw, by + bh, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#111827';
+    ctx.font = '700 20px sans-serif';
+    ctx.fillText('⤢', bx + bw, by + bh + 1);
   }
   ctx.restore();
 }
@@ -1666,6 +1727,16 @@ canvas.addEventListener('pointerdown', (e) => {
   const active = state.subtitles.filter(s => state.currentTime >= s.start && state.currentTime <= s.end);
   for (let i = active.length - 1; i >= 0; i--) {
     const s = active[i];
+    if (s.id === state.selectedSubId && s._box) {
+      const hx = s._box.x + s._box.w;
+      const hy = s._box.y + s._box.h;
+      if (Math.abs(pos.x - hx) < 0.08 && Math.abs(pos.y - hy) < 0.06) {
+        state.resizingId = s.id;
+        state.resizeStartX = pos.x;
+        state.resizeStartSize = s.size;
+        return;
+      }
+    }
     if (Math.abs(pos.x - s.x) < 0.35 && Math.abs(pos.y - s.y) < 0.12) {
       state.draggingId = s.id;
       state.dragOffsetX = pos.x - s.x;
@@ -1700,6 +1771,18 @@ window.addEventListener('pointermove', (e) => {
     }
     return;
   }
+  if (state.resizingId) {
+    const pos = getCanvasPos(e);
+    const sub = state.subtitles.find(s => s.id === state.resizingId);
+    if (sub) {
+      const delta = (pos.x - state.resizeStartX) * 140;
+      sub.size = Math.round(Math.min(120, Math.max(22, state.resizeStartSize + delta)));
+      document.getElementById('subSize').value = sub.size;
+      document.getElementById('fontSizeVal').textContent = sub.size;
+      render();
+    }
+    return;
+  }
   if (!state.draggingId) return;
   const pos = getCanvasPos(e);
   const sub = state.subtitles.find(s => s.id === state.draggingId);
@@ -1721,6 +1804,7 @@ window.addEventListener('pointermove', (e) => {
 
 window.addEventListener('pointerup', () => {
   state.draggingId = null;
+  state.resizingId = null;
   state.tlDrag = null;
   if (state.snapX || state.snapY) {
     state.snapX = false;
@@ -1821,7 +1905,7 @@ function loadDraft() {
     const data = JSON.parse(raw);
     if (Array.isArray(data.subtitles)) state.subtitles = data.subtitles;
     if (Array.isArray(data.sfxEvents)) state.sfxEvents = data.sfxEvents;
-    if (data.filterCss) state.filterCss = data.filterCss;
+    if (data.filterCss) { state.filterCss = data.filterCss; canvas.style.filter = data.filterCss; }
     if (data.width && data.height) {
       canvas.width = data.width;
       canvas.height = data.height;
@@ -1845,7 +1929,7 @@ function clearDraft() {
   localStorage.removeItem(STORAGE_KEY);
   state.subtitles = [];
   state.sfxEvents = [];
-  state.filterCss = 'none';
+  state.filterCss = 'none'; canvas.style.filter = 'none';
   selectSubtitle(null);
   renderChips();
   renderSfxList();
@@ -1879,7 +1963,7 @@ document.getElementById('projInput').addEventListener('change', (e) => {
       const data = JSON.parse(reader.result);
       if (Array.isArray(data.subtitles)) state.subtitles = data.subtitles;
       if (Array.isArray(data.sfxEvents)) state.sfxEvents = data.sfxEvents;
-      if (data.filterCss) state.filterCss = data.filterCss;
+      if (data.filterCss) { state.filterCss = data.filterCss; canvas.style.filter = data.filterCss; }
       if (data.width && data.height) {
         canvas.width = data.width;
         canvas.height = data.height;
