@@ -678,6 +678,7 @@
           <select id="subEffect" onchange="updateSelected('effect', this.value)" disabled>
             <option value="none">기본</option>
             <option value="glow">✨ 네온 글로우 (빛 번짐)</option>
+            <option value="softShadow">🎬 릴스 원본 부드러운 그림자</option>
             <option value="shadow">🌑 입체 그림자</option>
           </select>
         </div>
@@ -734,6 +735,7 @@ const FONTS = [
 ];
 
 const COLOR_COMBOS = [
+  { name: '참고릴스 연노랑', color: '#F7E36D', stroke: 'rgba(0,0,0,0.65)', bg: null },
   { name: '릴스 노랑', color: '#FFE033', stroke: '#000000', bg: null },
   { name: '화이트+블랙테두리', color: '#FFFFFF', stroke: '#000000', bg: null },
   { name: '검정+노랑박스', color: '#111827', stroke: null, bg: '#FFE033' },
@@ -747,6 +749,8 @@ const COLOR_COMBOS = [
 ];
 
 const FRAMES = [
+  { id: 'chisang-yellow', name: '참고릴스 연노랑 제목', preview: '떡상한 계정', css: 'color:#F7E36D; text-shadow:0 4px 12px rgba(0,0,0,0.95); font-weight:900;', color: '#F7E36D', stroke: 'rgba(0,0,0,0.65)', thinStroke: true, bg: null, effect: 'softShadow', weight: 900, font: 'Pretendard', size: 92, y: 0.19 },
+  { id: 'chisang-white', name: '참고릴스 화이트 제목', preview: '공통점 3가지', css: 'color:#FFFFFF; text-shadow:0 4px 12px rgba(0,0,0,0.95); font-weight:900;', color: '#FFFFFF', stroke: 'rgba(0,0,0,0.65)', thinStroke: true, bg: null, effect: 'softShadow', weight: 900, font: 'Pretendard', size: 92, y: 0.19 },
   { id: 'yellow-pop', name: '릴스 노랑 강조', preview: '노랑 자막', css: 'color:#FFE033; text-shadow:0 2px 6px #000;', color: '#FFE033', stroke: '#000000', bg: null, font: 'GmarketSans', size: 96, y: 0.72 },
   { id: 'white-clean', name: '화이트 클린', preview: '깔끔 자막', css: 'color:#FFFFFF; text-shadow:0 2px 6px #000;', color: '#FFFFFF', stroke: '#000000', bg: null, font: 'Pretendard', size: 82, y: 0.75 },
   { id: 'cafe-bubble', name: '통통 카페체', preview: '통통 자막', css: 'color:#FFFFFF; text-shadow:0 2px 6px #1e293b;', color: '#FFFFFF', stroke: '#1E293B', bg: null, font: 'Cafe24Ssurround', size: 92, y: 0.72 },
@@ -988,6 +992,13 @@ function addDecoSticker(d) {
 
 const COMBO_SETS = [
   {
+    name: '🎬 참고릴스 원본 스타일',
+    items: [
+      { text: '떡상한 계정들의 공통점', font: 'Pretendard', weight: 900, size: 88, color: '#F7E36D', stroke: 'rgba(0,0,0,0.65)', thinStroke: true, effect: 'softShadow', x: 0.5, y: 0.19 },
+      { text: '핵심 한 줄 자막을 입력하세요', font: 'Pretendard', weight: 700, size: 60, color: '#FFFFFF', stroke: 'rgba(0,0,0,0.7)', thinStroke: true, effect: 'softShadow', x: 0.5, y: 0.74 },
+    ]
+  },
+  {
     name: '🌸 나들이·브이로그',
     items: [
       { text: '·˚✧₊⁎⁺˳✧༚', size: 96, color: '#FFFFFF', effect: 'glow', glowColor: '#F472B6', x: 0.5, y: 0.16 },
@@ -1056,6 +1067,8 @@ function applyComboSet(setObj) {
       bg: it.bg || null,
       effect: it.effect || 'none',
       glowColor: it.glowColor || null,
+      weight: it.weight || 800,
+      thinStroke: !!it.thinStroke,
       x: it.x || 0.5,
       y: it.y || 0.5,
       start,
@@ -1265,6 +1278,8 @@ function addSubtitleWithFrame(frame) {
       sub.bg = frame.bg;
       sub.effect = frame.effect || 'none';
       sub.glowColor = frame.glowColor || null;
+      sub.weight = frame.weight || 800;
+      sub.thinStroke = !!frame.thinStroke;
       sub.font = frame.font;
       sub.size = frame.size;
       selectSubtitle(sub.id);
@@ -1286,6 +1301,8 @@ function addSubtitleWithFrame(frame) {
     bg: frame.bg,
     effect: frame.effect || 'none',
     glowColor: frame.glowColor || null,
+    weight: frame.weight || 800,
+    thinStroke: !!frame.thinStroke,
     x: 0.5,
     y: frame.y,
     start,
@@ -1724,7 +1741,8 @@ function drawSubtitle(sub, isSelected) {
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
   ctx.translate(-cx, -cy);
-  ctx.font = `700 ${sub.size}px "${sub.font}", sans-serif`;
+  const fw = sub.weight || 800;
+  ctx.font = `${fw} ${sub.size}px "${sub.font}", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
@@ -1757,9 +1775,14 @@ function drawSubtitle(sub, isSelected) {
       ctx.shadowBlur = 10;
       ctx.shadowOffsetX = 4;
       ctx.shadowOffsetY = 5;
+    } else if (sub.effect === 'softShadow') {
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 6;
     }
     if (sub.stroke) {
-      ctx.lineWidth = Math.max(7, sub.size * 0.18);
+      ctx.lineWidth = sub.thinStroke ? Math.max(2, sub.size * 0.05) : Math.max(7, sub.size * 0.18);
       ctx.lineJoin = 'round';
       ctx.strokeStyle = sub.stroke;
       ctx.strokeText(line, cx, ly);
