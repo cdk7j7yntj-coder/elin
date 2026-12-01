@@ -113,28 +113,51 @@
     margin: 0 auto;
   }
   @media (max-width: 900px) {
-    body { height: 100dvh; overflow: hidden; }
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+    header {
+      padding: 6px 10px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .brand { font-size: 13px; }
+    .top-actions button, .top-actions .file-label {
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
     .workspace {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 8px 10px;
-      height: calc(100dvh - 54px);
+      flex: 1 1 auto;
+      min-height: 0;
+      gap: 6px;
+      padding: 6px 10px;
       overflow: hidden;
     }
     .stage-col {
       flex: 0 0 auto;
       background: var(--bg);
       z-index: 20;
+      gap: 5px;
     }
     .canvas-wrap {
-      max-height: 36dvh !important;
+      max-height: 32dvh !important;
+      max-width: 240px !important;
+    }
+    .transport {
+      padding: 6px 8px;
+      gap: 5px;
+      max-height: 110px;
+      overflow-y: auto;
     }
     .controls-col {
       flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding-bottom: 24px;
+      padding-bottom: 28px;
     }
   }
 
