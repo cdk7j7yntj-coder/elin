@@ -1260,12 +1260,27 @@ document.getElementById('videoInput').addEventListener('change', handleVideoFile
 document.getElementById('videoInput2').addEventListener('change', handleVideoFile);
 
 function applyColorCombo(cb) {
-  const sub = state.subtitles.find(s => s.id === state.selectedSubId);
-  if (!sub) return;
+  let sub = state.subtitles.find(s => s.id === state.selectedSubId);
+  if (!sub && state.subtitles.length) {
+    sub = state.subtitles[state.subtitles.length - 1];
+    selectSubtitle(sub.id);
+  }
+  if (!sub) {
+    showToast('먼저 자막이나 세트를 하나 추가해 주세요!');
+    return;
+  }
+  if (state.currentTime < sub.start || state.currentTime > sub.end) {
+    state.currentTime = sub.start;
+    if (state.hasVideo) video.currentTime = sub.start;
+    seekBar.value = sub.start;
+    updateTimeLabel();
+  }
   sub.color = cb.color;
   sub.stroke = cb.stroke;
   sub.bg = cb.bg;
+  saveDraft();
   render();
+  showToast(`🎨 "${cb.name}" 색조합을 적용했어요!`);
 }
 
 function addSubtitleWithFrame(frame) {
