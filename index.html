@@ -647,15 +647,6 @@
       </div>
     </div>
 
-    <!-- Step 0: One-Click Combo Sets -->
-    <div class="section">
-      <div class="section-title">
-        <span>✨ 원클릭 감성 타이틀 세트 (누르면 2~3줄+스티커 한방에!)</span>
-        <small>글자만 바꿔 쓰세요</small>
-      </div>
-      <div class="timeline-chips" id="comboSetGrid"></div>
-    </div>
-
     <!-- Step 1: Frame Presets -->
     <div class="section">
       <div class="section-title">
@@ -1349,17 +1340,7 @@ function initUI() {
     filterGrid.appendChild(b);
   });
 
-  const comboGrid = document.getElementById('comboSetGrid');
-  COMBO_SETS.forEach(cs => {
-    const b = document.createElement('button');
-    b.className = 'tl-chip';
-    b.style.fontSize = '12.5px';
-    b.style.padding = '7px 11px';
-    b.style.borderColor = 'var(--accent)';
-    b.textContent = cs.name;
-    b.onclick = () => applyComboSet(cs);
-    comboGrid.appendChild(b);
-  });
+
 
   const frameGrid = document.getElementById('frameGrid');
   FRAMES.forEach(f => {
