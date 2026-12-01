@@ -490,8 +490,8 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 10px;
-    background: rgba(255,255,255,0.25);
+    width: 18px;
+    background: rgba(255,255,255,0.35);
     cursor: ew-resize;
   }
   .tl-handle.left { left: 0; border-radius: 5px 0 0 5px; }
@@ -583,6 +583,14 @@
         <input type="range" id="quickSizeRange" min="22" max="240" value="56" oninput="updateSelected('size', Number(this.value))" style="width:72px; flex:0 0 auto;" />
         <span id="quickSizeVal" style="font-size:11.5px; color:var(--accent); min-width:24px; text-align:center; font-weight:700;">56</span>
         <button id="quickSizeUp" onclick="stepFontSize(8)">A+</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; font-size:11px; color:var(--muted);">
+        <span style="min-width:26px;">시작</span>
+        <input type="range" id="quickStartRange" min="0" max="15" step="0.1" value="0" oninput="updateSelected('start', Number(this.value))" style="flex:1;" />
+        <span id="quickStartVal" style="min-width:30px; color:var(--text);">0.0s</span>
+        <span style="min-width:16px;">끝</span>
+        <input type="range" id="quickEndRange" min="0.5" max="15" step="0.1" value="3" oninput="updateSelected('end', Number(this.value))" style="flex:1;" />
+        <span id="quickEndVal" style="min-width:30px; color:var(--text);">3.0s</span>
       </div>
     </div>
     <div class="transport">
@@ -803,6 +811,7 @@ const state = {
   snapY: false,
   tlDrag: null,
   filterCss: 'none',
+  filterTint: null,
 };
 
 const canvas = document.getElementById('stage');
@@ -1086,14 +1095,20 @@ function applyComboSet(setObj) {
 
 
 const FILTERS = [
-  { name: '원본', css: 'none' },
-  { name: '✨ 화사하게', css: 'brightness(1.08) contrast(1.05) saturate(1.12)' },
-  { name: '🍽️ 음식 선명', css: 'contrast(1.12) saturate(1.28) brightness(1.04)' },
-  { name: '☀️ 따뜻한 필름', css: 'sepia(0.18) saturate(1.18) brightness(1.05)' },
-  { name: '🌊 시원한 모던', css: 'saturate(1.05) contrast(1.08) hue-rotate(-6deg)' },
-  { name: '🎞️ 빈티지', css: 'sepia(0.35) contrast(0.95) brightness(0.98)' },
-  { name: '🖤 감성 흑백', css: 'grayscale(1) contrast(1.12)' },
-  { name: '🌙 차분한 무드', css: 'brightness(0.94) contrast(1.1) saturate(0.85)' },
+  { name: '원본', css: 'none', tint: null },
+  { name: '🧈 버터 크림', css: 'brightness(1.07) contrast(0.94) saturate(1.08) sepia(0.14)', tint: 'rgba(255, 232, 160, 0.16)' },
+  { name: '🥛 밀키 파스텔', css: 'brightness(1.12) contrast(0.88) saturate(0.92)', tint: 'rgba(255, 250, 245, 0.16)' },
+  { name: '🍑 피치 블러쉬', css: 'brightness(1.06) saturate(1.15) hue-rotate(-8deg)', tint: 'rgba(255, 175, 165, 0.14)' },
+  { name: '🌆 골든아워', css: 'brightness(1.04) contrast(1.06) saturate(1.22) sepia(0.22)', tint: 'rgba(255, 170, 80, 0.16)' },
+  { name: '🎞️ 코닥 필름', css: 'contrast(1.12) saturate(1.15) sepia(0.26)', tint: 'rgba(220, 145, 70, 0.18)' },
+  { name: '🌿 포레스트 민트', css: 'brightness(1.03) contrast(1.02) saturate(1.08) hue-rotate(8deg)', tint: 'rgba(130, 230, 195, 0.12)' },
+  { name: '✨ 화사하게', css: 'brightness(1.08) contrast(1.05) saturate(1.12)', tint: 'rgba(255, 255, 255, 0.10)' },
+  { name: '🍽️ 음식 선명', css: 'contrast(1.12) saturate(1.28) brightness(1.04)', tint: 'rgba(255, 120, 60, 0.08)' },
+  { name: '☀️ 따뜻한 필름', css: 'sepia(0.18) saturate(1.18) brightness(1.05)', tint: 'rgba(255, 190, 90, 0.14)' },
+  { name: '🌊 시원한 모던', css: 'saturate(1.05) contrast(1.08) hue-rotate(-6deg)', tint: 'rgba(56, 189, 248, 0.14)' },
+  { name: '🎞️ 빈티지', css: 'sepia(0.35) contrast(0.95) brightness(0.98)', tint: 'rgba(180, 120, 60, 0.24)' },
+  { name: '🖤 감성 흑백', css: 'grayscale(1) contrast(1.12)', tint: 'rgba(20, 20, 25, 0.25)' },
+  { name: '🌙 차분한 무드', css: 'brightness(0.94) contrast(1.1) saturate(0.85)', tint: 'rgba(15, 23, 42, 0.22)' },
 ];
 
 function setAspectRatio(w, h, cssRatio, btnEl) {
@@ -1114,10 +1129,11 @@ function setAspectRatio(w, h, cssRatio, btnEl) {
   render();
 }
 
-function setVideoFilter(css, btnEl) {
+function setVideoFilter(css, tint, btnEl) {
   canvas.style.filter = css || 'none';
-  setTimeout(saveDraft, 0);
   state.filterCss = css;
+  state.filterTint = tint || null;
+  setTimeout(saveDraft, 0);
   document.querySelectorAll('#filterGrid button').forEach(b => b.classList.remove('active'));
   if (btnEl) btnEl.classList.add('active');
   render();
@@ -1139,7 +1155,7 @@ function initUI() {
     const b = document.createElement('button');
     b.className = 'tl-chip' + (idx === 0 ? ' active' : '');
     b.textContent = fl.name;
-    b.onclick = () => setVideoFilter(fl.css, b);
+    b.onclick = () => setVideoFilter(fl.css, fl.tint, b);
     filterGrid.appendChild(b);
   });
 
@@ -1348,10 +1364,22 @@ function selectSubtitle(id) {
     document.getElementById('quickFont').value = sub.font;
     document.getElementById('quickSizeRange').value = sub.size;
     document.getElementById('quickSizeVal').textContent = sub.size;
+    document.getElementById('quickStartRange').max = state.duration.toFixed(1);
+    document.getElementById('quickEndRange').max = state.duration.toFixed(1);
+    document.getElementById('quickStartRange').value = sub.start;
+    document.getElementById('quickEndRange').value = sub.end;
+    document.getElementById('quickStartVal').textContent = Number(sub.start).toFixed(1) + 's';
+    document.getElementById('quickEndVal').textContent = Number(sub.end).toFixed(1) + 's';
       document.getElementById('quickSizeRange').value = sub.size;
     document.getElementById('subSize').value = sub.size;
     document.getElementById('fontSizeVal').textContent = sub.size;
       document.getElementById('quickSizeVal').textContent = sub.size;
+    document.getElementById('quickStartRange').max = state.duration.toFixed(1);
+    document.getElementById('quickEndRange').max = state.duration.toFixed(1);
+    document.getElementById('quickStartRange').value = sub.start;
+    document.getElementById('quickEndRange').value = sub.end;
+    document.getElementById('quickStartVal').textContent = Number(sub.start).toFixed(1) + 's';
+    document.getElementById('quickEndVal').textContent = Number(sub.end).toFixed(1) + 's';
       document.getElementById('quickSizeRange').value = sub.size;
     document.getElementById('subStart').value = sub.start;
     document.getElementById('subEnd').value = sub.end;
@@ -1393,6 +1421,16 @@ function updateSelected(key, val) {
   if (key === 'text') {
     document.getElementById('subText').value = val;
     document.getElementById('quickText').value = val;
+  }
+  if (key === 'start') {
+    document.getElementById('subStart').value = val;
+    document.getElementById('quickStartRange').value = val;
+    document.getElementById('quickStartVal').textContent = Number(val).toFixed(1) + 's';
+  }
+  if (key === 'end') {
+    document.getElementById('subEnd').value = val;
+    document.getElementById('quickEndRange').value = val;
+    document.getElementById('quickEndVal').textContent = Number(val).toFixed(1) + 's';
   }
   if (key === 'size') {
     document.getElementById('subSize').value = val;
@@ -1659,24 +1697,10 @@ function render(forExport = false) {
     if (hasNativeFilter) ctx.filter = state.filterCss || 'none';
     ctx.drawImage(video, (W - dw) / 2, (H - dh) / 2, dw, dh);
     ctx.restore();
-    // Visual tint overlay fallback when ctx.filter is ignored (e.g. iOS Safari export)
-    if (state.filterCss && state.filterCss !== 'none') {
+    if (state.filterTint) {
       ctx.save();
-      if (state.filterCss.includes('sepia(0.18)')) {
-        ctx.fillStyle = 'rgba(255, 190, 90, 0.14)'; ctx.fillRect(0, 0, W, H);
-      } else if (state.filterCss.includes('sepia(0.35)')) {
-        ctx.fillStyle = 'rgba(180, 120, 60, 0.24)'; ctx.fillRect(0, 0, W, H);
-      } else if (state.filterCss.includes('hue-rotate')) {
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)'; ctx.fillRect(0, 0, W, H);
-      } else if (state.filterCss.includes('grayscale')) {
-        ctx.fillStyle = 'rgba(20, 20, 25, 0.25)'; ctx.fillRect(0, 0, W, H);
-      } else if (state.filterCss.includes('brightness(1.08)')) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.10)'; ctx.fillRect(0, 0, W, H);
-      } else if (state.filterCss.includes('saturate(1.28)')) {
-        ctx.fillStyle = 'rgba(255, 120, 60, 0.08)'; ctx.fillRect(0, 0, W, H);
-      } else if (state.filterCss.includes('brightness(0.94)')) {
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)'; ctx.fillRect(0, 0, W, H);
-      }
+      ctx.fillStyle = state.filterTint;
+      ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
   }
@@ -1917,6 +1941,12 @@ window.addEventListener('pointermove', (e) => {
       document.getElementById('subSize').value = sub.size;
       document.getElementById('fontSizeVal').textContent = sub.size;
       document.getElementById('quickSizeVal').textContent = sub.size;
+    document.getElementById('quickStartRange').max = state.duration.toFixed(1);
+    document.getElementById('quickEndRange').max = state.duration.toFixed(1);
+    document.getElementById('quickStartRange').value = sub.start;
+    document.getElementById('quickEndRange').value = sub.end;
+    document.getElementById('quickStartVal').textContent = Number(sub.start).toFixed(1) + 's';
+    document.getElementById('quickEndVal').textContent = Number(sub.end).toFixed(1) + 's';
       document.getElementById('quickSizeRange').value = sub.size;
       render();
     }
