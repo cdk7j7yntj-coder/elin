@@ -543,6 +543,7 @@
   <div class="brand">🎬 릴스 간단 편집기 <span>자유편집</span></div>
   <div class="top-actions">
     <label class="btn btn-primary file-label">📁 영상 넣기<input type="file" id="videoInput" accept="video/*" /></label>
+    <label class="btn btn-primary file-label" style="background:#7c3aed; border-color:#7c3aed;">✂️ 1.5초 컷 추가<input type="file" id="multiClipInput" accept="video/*" multiple /></label>
     <button id="safeZoneBtn" onclick="toggleSafeZone()">📐 가이드선: ON</button>
     <button onclick="saveProjectFile()">💾 작업 저장</button>
     <label class="btn file-label">📂 불러오기<input type="file" id="projInput" accept=".json,application/json" /></label>
@@ -614,6 +615,22 @@
   <div class="controls-col">
     
     
+    
+    <!-- Multi-Cut Sequence Section -->
+    <div class="section" id="clipsSection">
+      <div class="section-title">
+        <span>✂️ 1~2초 컷 이어붙이기</span>
+        <small id="clipsSummary">여러 영상을 넣으면 1.5초씩 자동 연결돼요</small>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <label class="btn btn-accent file-label" style="padding:6px 11px; font-size:12px;">➕ 영상 여러 개 한 번에 고르기<input type="file" id="multiClipInput2" accept="video/*" multiple /></label>
+        <button class="tl-chip" onclick="setAllClipLen(1.0)">모두 1.0초</button>
+        <button class="tl-chip" onclick="setAllClipLen(1.5)">모두 1.5초</button>
+        <button class="tl-chip" onclick="setAllClipLen(2.0)">모두 2.0초</button>
+      </div>
+      <div class="timeline-chips" id="clipListBox"></div>
+    </div>
+
     <!-- Video Filter Section -->
     <div class="section">
       <div class="section-title">
@@ -621,6 +638,11 @@
         <small>음식·브이로그 톤 맞추기</small>
       </div>
       <div class="timeline-chips" id="filterGrid"></div>
+      <div style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:var(--muted);">
+        <span>필터 강도</span>
+        <input type="range" id="filterIntensity" min="0" max="100" value="100" oninput="setFilterIntensity(Number(this.value))" style="flex:1;" />
+        <span id="filterIntensityVal" style="min-width:34px; color:var(--accent); font-weight:700;">100%</span>
+      </div>
     </div>
 
     <!-- Step 0: One-Click Combo Sets -->
@@ -812,6 +834,10 @@ const state = {
   tlDrag: null,
   filterCss: 'none',
   filterTint: null,
+  filterObj: null,
+  filterIntensity: 100,
+  clips: [],
+  activeClipIdx: -1,
 };
 
 const canvas = document.getElementById('stage');
@@ -1129,10 +1155,171 @@ function setAspectRatio(w, h, cssRatio, btnEl) {
   render();
 }
 
+
+function scaleFilterCss(css, pct) {
+  if (!css || css === 'none' || pct <= 0) return 'none';
+  const r = pct / 100;
+  return css
+    .replace(/brightness\(([^)]+)\)/g, (_, v) => `brightness(${(1 + (parseFloat(v) - 1) * r).toFixed(3)})`)
+    .replace(/contrast\(([^)]+)\)/g, (_, v) => `contrast(${(1 + (parseFloat(v) - 1) * r).toFixed(3)})`)
+    .replace(/saturate\(([^)]+)\)/g, (_, v) => `saturate(${(1 + (parseFloat(v) - 1) * r).toFixed(3)})`)
+    .replace(/sepia\(([^)]+)\)/g, (_, v) => `sepia(${(parseFloat(v) * r).toFixed(3)})`)
+    .replace(/grayscale\(([^)]+)\)/g, (_, v) => `grayscale(${(parseFloat(v) * r).toFixed(3)})`)
+    .replace(/hue-rotate\(([^)]+)deg\)/g, (_, v) => `hue-rotate(${(parseFloat(v) * r).toFixed(1)}deg)`);
+}
+
+function scaleTint(tint, pct) {
+  if (!tint || pct <= 0) return null;
+  const r = pct / 100;
+  return tint.replace(/rgba\(([^,]+),([^,]+),([^,]+),([^)]+)\)/, (_, a, b, c, alpha) =>
+    `rgba(${a},${b},${c},${(parseFloat(alpha) * r).toFixed(3)})`
+  );
+}
+
+function applyEffectiveFilter() {
+  const fl = state.filterObj;
+  const pct = state.filterIntensity;
+  const effCss = fl ? scaleFilterCss(fl.css, pct) : 'none';
+  const effTint = fl ? scaleTint(fl.tint, pct) : null;
+  state.filterCss = effCss;
+  state.filterTint = effTint;
+  canvas.style.filter = effCss;
+}
+
+function setFilterIntensity(val) {
+  state.filterIntensity = val;
+  document.getElementById('filterIntensityVal').textContent = val + '%';
+  applyEffectiveFilter();
+  setTimeout(saveDraft, 0);
+  render();
+}
+
+function handleMultiClips(e) {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  showToast(`⏳ 영상 ${files.length}개 불러오는 중...`);
+  document.getElementById('emptyOverlay').classList.add('hidden');
+
+  files.forEach((file) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.playsInline = true;
+    v.setAttribute('webkit-playsinline', '');
+    v.muted = true;
+    v.preload = 'auto';
+    v.src = url;
+    v.load();
+
+    const clip = {
+      id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name: file.name || '클립',
+      url,
+      videoEl: v,
+      rawDuration: 5,
+      trimStart: 0,
+      clipLen: 1.5,
+      ready: false,
+    };
+    state.clips.push(clip);
+
+    const onClipReady = () => {
+      if (clip.ready) return;
+      clip.ready = true;
+      clip.rawDuration = Math.max(0.5, (v.duration && isFinite(v.duration)) ? v.duration : 5);
+      clip.clipLen = Number(Math.min(1.5, clip.rawDuration).toFixed(1));
+      v.play().then(() => { v.pause(); v.currentTime = 0.05; recalcClipsDuration(); render(); }).catch(() => { v.currentTime = 0.05; recalcClipsDuration(); render(); });
+      recalcClipsDuration();
+      renderClipList();
+      render();
+    };
+    v.onloadedmetadata = onClipReady;
+    v.onloadeddata = onClipReady;
+    v.oncanplay = onClipReady;
+    v.onseeked = () => render();
+  });
+  recalcClipsDuration();
+  renderClipList();
+}
+
+function recalcClipsDuration() {
+  if (!state.clips.length) return;
+  state.hasVideo = true;
+  const total = state.clips.reduce((acc, c) => acc + c.clipLen, 0);
+  state.duration = Math.max(1, Number(total.toFixed(1)));
+  seekBar.max = state.duration.toFixed(2);
+  updateTimeLabel();
+  renderTimeline();
+}
+
+function setAllClipLen(len) {
+  if (!state.clips.length) { showToast('먼저 컷 영상을 추가해 주세요!'); return; }
+  state.clips.forEach(c => { c.clipLen = Number(Math.min(c.rawDuration, len).toFixed(1)); });
+  recalcClipsDuration();
+  renderClipList();
+  render();
+  showToast(`모든 컷을 ${len}초씩으로 맞췄어요!`);
+}
+
+function moveClip(idx, dir) {
+  const ni = idx + dir;
+  if (ni < 0 || ni >= state.clips.length) return;
+  const tmp = state.clips[idx];
+  state.clips[idx] = state.clips[ni];
+  state.clips[ni] = tmp;
+  renderClipList();
+  render();
+}
+
+function removeClip(idx) {
+  state.clips.splice(idx, 1);
+  if (!state.clips.length) {
+    state.hasVideo = !!(video.src);
+  }
+  recalcClipsDuration();
+  renderClipList();
+  render();
+}
+
+function renderClipList() {
+  const box = document.getElementById('clipListBox');
+  const sum = document.getElementById('clipsSummary');
+  if (!state.clips.length) {
+    box.innerHTML = '<span style="font-size:11.5px; color:var(--muted);">아직 추가된 컷이 없어요. 위 버튼으로 여러 영상을 한 번에 골라보세요!</span>';
+    sum.textContent = '여러 영상을 넣으면 1.5초씩 자동 연결돼요';
+    return;
+  }
+  sum.textContent = `총 ${state.clips.length}컷 · ${state.duration.toFixed(1)}초`;
+  box.innerHTML = '';
+  state.clips.forEach((c, idx) => {
+    const el = document.createElement('div');
+    el.className = 'tl-chip';
+    el.style.cssText = 'display:flex; align-items:center; gap:5px; padding:5px 8px;';
+    el.innerHTML = `
+      <span>${idx + 1}컷</span>
+      <input type="number" min="0.4" max="${c.rawDuration.toFixed(1)}" step="0.1" value="${c.clipLen}" style="width:48px; padding:2px 4px; font-size:11px; border-radius:5px;" onchange="state.clips[${idx}].clipLen=Math.max(0.4, Math.min(${c.rawDuration.toFixed(1)}, Number(this.value))); recalcClipsDuration(); render();" />초
+      <button onclick="moveClip(${idx},-1)" style="padding:2px 5px; font-size:10px;">◀</button>
+      <button onclick="moveClip(${idx},1)" style="padding:2px 5px; font-size:10px;">▶</button>
+      <button onclick="removeClip(${idx})" style="padding:2px 5px; font-size:10px; color:#fca5a5;">✕</button>
+    `;
+    box.appendChild(el);
+  });
+}
+
+function getClipAtTime(t) {
+  let acc = 0;
+  for (let i = 0; i < state.clips.length; i++) {
+    const c = state.clips[i];
+    if (t <= acc + c.clipLen || i === state.clips.length - 1) {
+      return { idx: i, clip: c, localTime: Math.max(0, t - acc) + c.trimStart };
+    }
+    acc += c.clipLen;
+  }
+  return null;
+}
+
 function setVideoFilter(css, tint, btnEl) {
-  canvas.style.filter = css || 'none';
-  state.filterCss = css;
-  state.filterTint = tint || null;
+  state.filterObj = { css: css || 'none', tint: tint || null };
+  applyEffectiveFilter();
   setTimeout(saveDraft, 0);
   document.querySelectorAll('#filterGrid button').forEach(b => b.classList.remove('active'));
   if (btnEl) btnEl.classList.add('active');
@@ -1274,6 +1461,8 @@ function handleVideoFile(e) {
 }
 document.getElementById('videoInput').addEventListener('change', handleVideoFile);
 document.getElementById('videoInput2').addEventListener('change', handleVideoFile);
+document.getElementById('multiClipInput').addEventListener('change', handleMultiClips);
+document.getElementById('multiClipInput2').addEventListener('change', handleMultiClips);
 
 function applyColorCombo(cb) {
   let sub = state.subtitles.find(s => s.id === state.selectedSubId);
@@ -1623,7 +1812,10 @@ function updateTimeLabel() {
 
 function onSeek(val) {
   state.currentTime = Number(val);
-  if (state.hasVideo) video.currentTime = state.currentTime;
+  if (state.clips.length) {
+    const info = getClipAtTime(state.currentTime);
+    if (info && info.clip.videoEl) info.clip.videoEl.currentTime = info.localTime;
+  } else if (state.hasVideo) video.currentTime = state.currentTime;
   updateTimeLabel();
   render();
 }
@@ -1634,21 +1826,42 @@ function togglePlay() {
   document.getElementById('playBtn').textContent = state.playing ? '⏸ 정지' : '▶ 재생';
   if (state.playing) {
     lastSfxCheckTime = state.currentTime - 0.01;
-    if (state.hasVideo) {
+    if (state.clips.length) {
+      state.activeClipIdx = -1;
+      lastFrameTs = null;
+    } else if (state.hasVideo) {
       video.muted = false;
       video.currentTime = state.currentTime;
       video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
     }
     requestAnimationFrame(tick);
   } else {
-    if (state.hasVideo) video.pause();
+    if (state.clips.length) { state.clips.forEach(c => c.videoEl.pause()); } else if (state.hasVideo) video.pause();
   }
 }
 
 let lastFrameTs = null;
 function tick(ts) {
   if (!state.playing) { lastFrameTs = null; return; }
-  if (state.hasVideo) {
+  if (state.clips.length) {
+    if (!lastFrameTs) lastFrameTs = ts;
+    state.currentTime += (ts - lastFrameTs) / 1000;
+    lastFrameTs = ts;
+    if (state.currentTime >= state.duration) {
+      state.currentTime = 0;
+      state.activeClipIdx = -1;
+    }
+    const info = getClipAtTime(state.currentTime);
+    if (info) {
+      if (state.activeClipIdx !== info.idx) {
+        state.clips.forEach((c, i) => { if (i !== info.idx) c.videoEl.pause(); });
+        state.activeClipIdx = info.idx;
+        info.clip.videoEl.muted = false;
+        info.clip.videoEl.currentTime = info.localTime;
+        info.clip.videoEl.play().catch(() => { info.clip.videoEl.muted = true; info.clip.videoEl.play().catch(() => {}); });
+      }
+    }
+  } else if (state.hasVideo) {
     state.currentTime = video.currentTime;
     if (video.ended) {
       state.playing = false;
@@ -1686,16 +1899,23 @@ function render(forExport = false) {
   ctx.fillRect(0, 0, W, H);
 
   // Draw video cover-fit
-  if (state.hasVideo && video.readyState >= 1) {
-    const vw = video.videoWidth || 1080;
-    const vh = video.videoHeight || 1920;
+  let activeVid = null;
+  if (state.clips.length) {
+    const info = getClipAtTime(state.currentTime);
+    if (info && info.clip.videoEl.readyState >= 1) activeVid = info.clip.videoEl;
+  } else if (state.hasVideo && video.readyState >= 1) {
+    activeVid = video;
+  }
+  if (activeVid) {
+    const vw = activeVid.videoWidth || 1080;
+    const vh = activeVid.videoHeight || 1920;
     const scale = Math.max(W / vw, H / vh);
     const dw = vw * scale;
     const dh = vh * scale;
     const hasNativeFilter = typeof ctx.filter !== 'undefined';
     ctx.save();
     if (hasNativeFilter) ctx.filter = state.filterCss || 'none';
-    ctx.drawImage(video, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    ctx.drawImage(activeVid, (W - dw) / 2, (H - dh) / 2, dw, dh);
     ctx.restore();
     if (state.filterTint) {
       ctx.save();
@@ -2031,24 +2251,53 @@ async function exportVideo() {
   };
 
   recorder.start();
-  video.play();
-
-  const loop = () => {
-    state.currentTime = video.currentTime;
-    state.sfxEvents.forEach(ev => {
-      if (ev.time > lastSfxCheckTime && ev.time <= state.currentTime) {
-        playSfx(ev.id);
+  if (state.clips.length) {
+    state.activeClipIdx = -1;
+    let expLastTs = performance.now();
+    const clipLoop = (now) => {
+      const dt = (now - expLastTs) / 1000;
+      expLastTs = now;
+      state.currentTime += dt;
+      const info = getClipAtTime(state.currentTime);
+      if (info && state.activeClipIdx !== info.idx) {
+        state.clips.forEach((c, i) => { if (i !== info.idx) c.videoEl.pause(); });
+        state.activeClipIdx = info.idx;
+        info.clip.videoEl.muted = true;
+        info.clip.videoEl.currentTime = info.localTime;
+        info.clip.videoEl.play().catch(() => {});
       }
-    });
-    lastSfxCheckTime = state.currentTime;
-    render(true);
-    if (!video.ended && !video.paused) {
-      requestAnimationFrame(loop);
-    } else {
-      setTimeout(() => recorder.stop(), 150);
-    }
-  };
-  requestAnimationFrame(loop);
+      state.sfxEvents.forEach(ev => {
+        if (ev.time > lastSfxCheckTime && ev.time <= state.currentTime) playSfx(ev.id);
+      });
+      lastSfxCheckTime = state.currentTime;
+      render(true);
+      if (state.currentTime < state.duration) {
+        requestAnimationFrame(clipLoop);
+      } else {
+        state.clips.forEach(c => c.videoEl.pause());
+        setTimeout(() => recorder.stop(), 150);
+      }
+    };
+    requestAnimationFrame(clipLoop);
+  } else {
+    video.play();
+    const loop = () => {
+      state.currentTime = video.currentTime;
+      state.sfxEvents.forEach(ev => {
+        if (ev.time > lastSfxCheckTime && ev.time <= state.currentTime) {
+          playSfx(ev.id);
+        }
+      });
+      lastSfxCheckTime = state.currentTime;
+      render(true);
+      if (!video.ended && !video.paused) {
+        requestAnimationFrame(loop);
+      } else {
+        setTimeout(() => recorder.stop(), 150);
+      }
+    };
+    requestAnimationFrame(loop);
+  }
 }
 
 
@@ -2151,6 +2400,7 @@ document.getElementById('projInput').addEventListener('change', (e) => {
 });
 
 initUI();
+renderClipList();
 loadDraft();
 render();
 </script>
