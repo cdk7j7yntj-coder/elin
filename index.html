@@ -475,6 +475,9 @@
   <div class="top-actions">
     <label class="btn btn-primary file-label">📁 영상 넣기<input type="file" id="videoInput" accept="video/*" /></label>
     <button id="safeZoneBtn" onclick="toggleSafeZone()">📐 가이드선: ON</button>
+    <button onclick="saveProjectFile()">💾 작업 저장</button>
+    <label class="btn file-label">📂 불러오기<input type="file" id="projInput" accept=".json,application/json" /></label>
+    <button onclick="clearDraft()" title="초기화">🧹</button>
     <button class="btn-accent" id="exportBtn" onclick="exportVideo()">⬇ 영상 저장</button>
   </div>
 </header>
@@ -995,6 +998,7 @@ const FILTERS = [
 ];
 
 function setAspectRatio(w, h, cssRatio, btnEl) {
+  setTimeout(saveDraft, 0);
   canvas.width = w;
   canvas.height = h;
   const wrap = document.getElementById('canvasWrap');
@@ -1012,6 +1016,7 @@ function setAspectRatio(w, h, cssRatio, btnEl) {
 }
 
 function setVideoFilter(css, btnEl) {
+  setTimeout(saveDraft, 0);
   state.filterCss = css;
   document.querySelectorAll('#filterGrid button').forEach(b => b.classList.remove('active'));
   if (btnEl) btnEl.classList.add('active');
@@ -1234,6 +1239,7 @@ function selectSubtitle(id) {
 }
 
 function updateSelected(key, val) {
+  setTimeout(saveDraft, 0);
   const sub = state.subtitles.find(s => s.id === state.selectedSubId);
   if (!sub) return;
   sub[key] = val;
@@ -1328,6 +1334,7 @@ function renderTimeline() {
 }
 
 function renderChips() {
+  saveDraft();
   renderTimeline();
   const box = document.getElementById('subtitleChips');
   if (!state.subtitles.length) {
@@ -1791,7 +1798,107 @@ async function exportVideo() {
   requestAnimationFrame(loop);
 }
 
+
+const STORAGE_KEY = 'elin_reels_editor_draft_v1';
+
+function saveDraft() {
+  try {
+    const payload = {
+      subtitles: state.subtitles,
+      sfxEvents: state.sfxEvents,
+      filterCss: state.filterCss,
+      width: canvas.width,
+      height: canvas.height,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (_) {}
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (Array.isArray(data.subtitles)) state.subtitles = data.subtitles;
+    if (Array.isArray(data.sfxEvents)) state.sfxEvents = data.sfxEvents;
+    if (data.filterCss) state.filterCss = data.filterCss;
+    if (data.width && data.height) {
+      canvas.width = data.width;
+      canvas.height = data.height;
+      const ratioMap = { '1080x1920': '9 / 16', '1080x1350': '4 / 5', '1080x1080': '1 / 1', '1920x1080': '16 / 9' };
+      const key = `${data.width}x${data.height}`;
+      if (ratioMap[key]) {
+        document.getElementById('canvasWrap').style.aspectRatio = ratioMap[key];
+      }
+    }
+    if (state.subtitles.length) {
+      selectSubtitle(state.subtitles[0].id);
+      showToast('이전 작업 내역을 자동으로 불러왔어요! (영상만 다시 넣어주세요)');
+    }
+    renderChips();
+    renderSfxList();
+    render();
+  } catch (_) {}
+}
+
+function clearDraft() {
+  localStorage.removeItem(STORAGE_KEY);
+  state.subtitles = [];
+  state.sfxEvents = [];
+  state.filterCss = 'none';
+  selectSubtitle(null);
+  renderChips();
+  renderSfxList();
+  render();
+  showToast('작업 내역을 깨끗하게 비웠어요');
+}
+
+function saveProjectFile() {
+  const payload = {
+    version: 1,
+    subtitles: state.subtitles,
+    sfxEvents: state.sfxEvents,
+    filterCss: state.filterCss,
+    width: canvas.width,
+    height: canvas.height,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `reels-project-${Date.now()}.json`;
+  a.click();
+  showToast('작업 파일을 저장했어요!');
+}
+
+document.getElementById('projInput').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (Array.isArray(data.subtitles)) state.subtitles = data.subtitles;
+      if (Array.isArray(data.sfxEvents)) state.sfxEvents = data.sfxEvents;
+      if (data.filterCss) state.filterCss = data.filterCss;
+      if (data.width && data.height) {
+        canvas.width = data.width;
+        canvas.height = data.height;
+      }
+      saveDraft();
+      selectSubtitle(state.subtitles[0] ? state.subtitles[0].id : null);
+      renderChips();
+      renderSfxList();
+      render();
+      showToast('저장된 작업을 불러왔어요!');
+    } catch (_) {
+      showToast('올바른 작업 파일(.json)이 아니에요');
+    }
+  };
+  reader.readAsText(file);
+});
+
 initUI();
+loadDraft();
 render();
 </script>
 </body>
