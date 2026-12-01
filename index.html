@@ -570,12 +570,20 @@
       </div>
     </div>
 
-    <div class="quick-bar" id="quickBar">
-      <select id="quickFont" onchange="updateSelected('font', this.value)" disabled></select>
-      <button id="quickSizeDown" onclick="stepFontSize(-4)" disabled>A-</button>
-      <span id="quickSizeVal" style="font-size:11.5px; color:var(--muted); min-width:26px; text-align:center;">56</span>
-      <button id="quickSizeUp" onclick="stepFontSize(4)" disabled>A+</button>
-      <button class="btn-danger" id="quickDelBtn" onclick="deleteSelectedSubtitle()" disabled>🗑</button>
+    <div class="timeline-chips" id="groupDeleteBar" style="justify-content:center;"></div>
+    <div id="quickPanel" style="display:none; background:var(--panel); border:1.5px solid var(--accent); border-radius:10px; padding:7px 9px; flex-direction:column; gap:6px;">
+      <div style="display:flex; gap:5px; align-items:center;">
+        <input type="text" id="quickText" placeholder="자막 내용 입력" oninput="updateSelected('text', this.value)" style="flex:1; min-width:0; background:#10131a; border:1px solid var(--border); color:var(--text); border-radius:8px; padding:5px 8px; font-size:12.5px;" />
+        <button class="btn-danger" id="quickDelBtn" onclick="deleteSelectedSubtitle()" style="padding:5px 8px; font-size:12px;">🗑</button>
+        <button onclick="document.getElementById('quickPanel').style.display='none'" style="padding:5px 8px; font-size:12px;">✕</button>
+      </div>
+      <div class="quick-bar" id="quickBar" style="border:none; padding:0; background:transparent;">
+        <select id="quickFont" onchange="updateSelected('font', this.value)"></select>
+        <button id="quickSizeDown" onclick="stepFontSize(-4)">A-</button>
+        <input type="range" id="quickSizeRange" min="22" max="120" value="56" oninput="updateSelected('size', Number(this.value))" style="width:72px; flex:0 0 auto;" />
+        <span id="quickSizeVal" style="font-size:11.5px; color:var(--accent); min-width:24px; text-align:center; font-weight:700;">56</span>
+        <button id="quickSizeUp" onclick="stepFontSize(4)">A+</button>
+      </div>
     </div>
     <div class="transport">
       <div class="transport-row">
@@ -590,7 +598,6 @@
           <div style="font-size:11.5px; color:var(--muted); text-align:center; padding:12px 0;">자막 프레임을 누르면 타임라인 막대가 생겨요 (좌우 끝 드래그로 길이 조절)</div>
         </div>
       </div>
-      <div class="timeline-chips" id="groupDeleteBar"></div>
       <div class="timeline-chips" id="subtitleChips"></div>
     </div>
   </div>
@@ -1303,12 +1310,17 @@ function selectSubtitle(id) {
   });
   if (sub) {
     document.getElementById('subText').value = sub.text;
+    document.getElementById('quickPanel').style.display = 'flex';
+    document.getElementById('quickText').value = sub.text;
     document.getElementById('subFont').value = sub.font;
     document.getElementById('quickFont').value = sub.font;
+    document.getElementById('quickSizeRange').value = sub.size;
     document.getElementById('quickSizeVal').textContent = sub.size;
+      document.getElementById('quickSizeRange').value = sub.size;
     document.getElementById('subSize').value = sub.size;
     document.getElementById('fontSizeVal').textContent = sub.size;
       document.getElementById('quickSizeVal').textContent = sub.size;
+      document.getElementById('quickSizeRange').value = sub.size;
     document.getElementById('subStart').value = sub.start;
     document.getElementById('subEnd').value = sub.end;
     document.getElementById('subAnim').value = sub.anim || 'none';
@@ -1318,6 +1330,7 @@ function selectSubtitle(id) {
     });
   } else {
     document.getElementById('subText').value = '';
+    document.getElementById('quickPanel').style.display = 'none';
   }
   renderChips();
   render();
@@ -1331,6 +1344,7 @@ function stepFontSize(delta) {
   document.getElementById('subSize').value = ns;
   document.getElementById('fontSizeVal').textContent = ns;
   document.getElementById('quickSizeVal').textContent = ns;
+  document.getElementById('quickSizeRange').value = ns;
   setTimeout(saveDraft, 0);
   render();
 }
@@ -1344,7 +1358,14 @@ function updateSelected(key, val) {
     document.getElementById('subFont').value = val;
     document.getElementById('quickFont').value = val;
   }
+  if (key === 'text') {
+    document.getElementById('subText').value = val;
+    document.getElementById('quickText').value = val;
+  }
   if (key === 'size') {
+    document.getElementById('subSize').value = val;
+    document.getElementById('fontSizeVal').textContent = val;
+    document.getElementById('quickSizeRange').value = val;
     document.getElementById('quickSizeVal').textContent = val;
   }
   if (key === 'color') {
@@ -1858,6 +1879,7 @@ window.addEventListener('pointermove', (e) => {
       document.getElementById('subSize').value = sub.size;
       document.getElementById('fontSizeVal').textContent = sub.size;
       document.getElementById('quickSizeVal').textContent = sub.size;
+      document.getElementById('quickSizeRange').value = sub.size;
       render();
     }
     return;
