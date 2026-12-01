@@ -579,10 +579,10 @@
       </div>
       <div class="quick-bar" id="quickBar" style="border:none; padding:0; background:transparent;">
         <select id="quickFont" onchange="updateSelected('font', this.value)"></select>
-        <button id="quickSizeDown" onclick="stepFontSize(-4)">A-</button>
-        <input type="range" id="quickSizeRange" min="22" max="120" value="56" oninput="updateSelected('size', Number(this.value))" style="width:72px; flex:0 0 auto;" />
+        <button id="quickSizeDown" onclick="stepFontSize(-8)">A-</button>
+        <input type="range" id="quickSizeRange" min="22" max="240" value="56" oninput="updateSelected('size', Number(this.value))" style="width:72px; flex:0 0 auto;" />
         <span id="quickSizeVal" style="font-size:11.5px; color:var(--accent); min-width:24px; text-align:center; font-weight:700;">56</span>
-        <button id="quickSizeUp" onclick="stepFontSize(4)">A+</button>
+        <button id="quickSizeUp" onclick="stepFontSize(8)">A+</button>
       </div>
     </div>
     <div class="transport">
@@ -652,7 +652,7 @@
         </div>
         <div class="field">
           <label>글자 크기 (<span id="fontSizeVal">56</span>px)</label>
-          <input type="range" id="subSize" min="28" max="110" value="56" oninput="updateSelected('size', Number(this.value)); document.getElementById('fontSizeVal').textContent=this.value;" disabled />
+          <input type="range" id="subSize" min="28" max="240" value="56" oninput="updateSelected('size', Number(this.value)); document.getElementById('fontSizeVal').textContent=this.value;" disabled />
         </div>
         <div class="field">
           <label>시작 시간 (초)</label>
@@ -747,26 +747,26 @@ const COLOR_COMBOS = [
 ];
 
 const FRAMES = [
-  { id: 'yellow-pop', name: '릴스 노랑 강조', preview: '노랑 자막', css: 'color:#FFE033; text-shadow:0 2px 6px #000;', color: '#FFE033', stroke: '#000000', bg: null, font: 'GmarketSans', size: 62, y: 0.72 },
-  { id: 'white-clean', name: '화이트 클린', preview: '깔끔 자막', css: 'color:#FFFFFF; text-shadow:0 2px 6px #000;', color: '#FFFFFF', stroke: '#000000', bg: null, font: 'Pretendard', size: 54, y: 0.75 },
-  { id: 'cafe-bubble', name: '통통 카페체', preview: '통통 자막', css: 'color:#FFFFFF; text-shadow:0 2px 6px #1e293b;', color: '#FFFFFF', stroke: '#1E293B', bg: null, font: 'Cafe24Ssurround', size: 60, y: 0.72 },
-  { id: 'black-box', name: '블랙 반투명 박스', preview: '검정 박스', css: 'color:#FFFFFF; background:rgba(0,0,0,0.78);', color: '#FFFFFF', stroke: null, bg: 'rgba(0,0,0,0.78)', font: 'Pretendard', size: 52, y: 0.74 },
-  { id: 'white-box', name: '화이트 라벨 박스', preview: '흰색 라벨', css: 'color:#111827; background:#FFFFFF;', color: '#111827', stroke: null, bg: '#FFFFFF', font: 'Jua', size: 54, y: 0.22 },
-  { id: 'highlight-bar', name: '노랑 형광펜 바', preview: '형광펜 바', css: 'color:#111827; background:#FFE033;', color: '#111827', stroke: null, bg: '#FFE033', font: 'Do Hyeon', size: 58, y: 0.20 },
-  { id: 'red-alert', name: '코랄레드 강조 배지', preview: '강조 배지', css: 'color:#FFFFFF; background:#EF4444;', color: '#FFFFFF', stroke: null, bg: '#EF4444', font: 'BMHANNAPro', size: 58, y: 0.19 },
-  { id: 'navy-cream', name: '네이비 크림 카드', preview: '네이비 톡', css: 'color:#FEF3C7; background:#0F2942;', color: '#FEF3C7', stroke: null, bg: '#0F2942', font: 'Binggrae-Bold', size: 54, y: 0.22 },
-  { id: 'mint-green', name: '민트 그린 라벨', preview: '민트 라벨', css: 'color:#D1FAE5; background:#065F46;', color: '#D1FAE5', stroke: null, bg: '#065F46', font: 'Pretendard', size: 52, y: 0.74 },
-  { id: 'pink-purple', name: '핑크 퍼플 감성', preview: '핑크 퍼플', css: 'color:#FCE7F3; background:#581C87;', color: '#FCE7F3', stroke: null, bg: '#581C87', font: 'Jua', size: 54, y: 0.50 },
-  { id: 'coral-title', name: '코랄 포인트 제목', preview: '포인트 제목', css: 'color:#FF6B6B; text-shadow:0 2px 6px #000;', color: '#FF6B6B', stroke: '#111827', bg: null, font: 'Black Han Sans', size: 68, y: 0.19 },
-  { id: 'hand-note', name: '손글씨 속마음', preview: '속마음 톡', css: 'color:#FDE68A; background:rgba(17,24,39,0.58);', color: '#FDE68A', stroke: null, bg: 'rgba(17,24,39,0.58)', font: 'Gamja Flower', size: 58, y: 0.50 },
-  { id: 'gaegu-cute', name: '귀여운 개구 손글씨', preview: '귀염 손글씨', css: 'color:#FFFFFF; text-shadow:0 2px 6px #000;', color: '#FFFFFF', stroke: '#334155', bg: null, font: 'Gaegu', size: 64, y: 0.52 },
-  { id: 'serif-mood', name: '감성 명조 자막', preview: '감성 무드', css: 'color:#FFFFFF; text-shadow:0 2px 8px rgba(0,0,0,0.9);', color: '#FFFFFF', stroke: '#111827', bg: null, font: 'Gowun Batang', size: 52, y: 0.76 },
-  { id: 'pink-glow', name: '핑크 네온 글로우', preview: '행궁동 느낌', css: 'color:#FFFFFF; text-shadow:0 0 10px #F472B6;', color: '#FFFFFF', stroke: '#9D174D', bg: null, effect: 'glow', glowColor: '#F472B6', font: 'Cafe24Ssurround', size: 64, y: 0.48 },
-  { id: 'sky-pastel', name: '파스텔 하늘 외곽선', preview: '가기 좋은 곳', css: 'color:#BAE6FD; text-shadow:0 2px 4px #1E293B;', color: '#BAE6FD', stroke: '#1E293B', bg: null, effect: 'shadow', font: 'Jua', size: 62, y: 0.42 },
-  { id: 'butter-pastel', name: '파스텔 버터 외곽선', preview: '버터 타이틀', css: 'color:#FEF08A; text-shadow:0 2px 4px #1E293B;', color: '#FEF08A', stroke: '#1E293B', bg: null, effect: 'shadow', font: 'BMHANNAPro', size: 62, y: 0.32 },
-  { id: 'olyoung-bold', name: '블랙+노랑 두꺼운테두리', preview: 'BLACK FRIDAY', css: 'color:#111827; text-shadow:0 0 6px #FFE033;', color: '#111827', stroke: '#FFE033', bg: null, effect: 'shadow', font: 'Black Han Sans', size: 68, y: 0.24 },
-  { id: 'mini-badge-dark', name: '미니 블랙 띠라벨', preview: '내돈내산', css: 'color:#FFFFFF; background:#111827;', color: '#FFFFFF', stroke: null, bg: '#111827', font: 'Pretendard', size: 36, y: 0.28 },
-  { id: 'mini-badge-pink', name: '미니 핑크 띠라벨', preview: '쌩얼에도 착', css: 'color:#111827; background:#FBCFE8;', color: '#111827', stroke: null, bg: '#FBCFE8', font: 'Pretendard', size: 36, y: 0.35 },
+  { id: 'yellow-pop', name: '릴스 노랑 강조', preview: '노랑 자막', css: 'color:#FFE033; text-shadow:0 2px 6px #000;', color: '#FFE033', stroke: '#000000', bg: null, font: 'GmarketSans', size: 96, y: 0.72 },
+  { id: 'white-clean', name: '화이트 클린', preview: '깔끔 자막', css: 'color:#FFFFFF; text-shadow:0 2px 6px #000;', color: '#FFFFFF', stroke: '#000000', bg: null, font: 'Pretendard', size: 82, y: 0.75 },
+  { id: 'cafe-bubble', name: '통통 카페체', preview: '통통 자막', css: 'color:#FFFFFF; text-shadow:0 2px 6px #1e293b;', color: '#FFFFFF', stroke: '#1E293B', bg: null, font: 'Cafe24Ssurround', size: 92, y: 0.72 },
+  { id: 'black-box', name: '블랙 반투명 박스', preview: '검정 박스', css: 'color:#FFFFFF; background:rgba(0,0,0,0.78);', color: '#FFFFFF', stroke: null, bg: 'rgba(0,0,0,0.78)', font: 'Pretendard', size: 126, y: 0.74 },
+  { id: 'white-box', name: '화이트 라벨 박스', preview: '흰색 라벨', css: 'color:#111827; background:#FFFFFF;', color: '#111827', stroke: null, bg: '#FFFFFF', font: 'Jua', size: 82, y: 0.22 },
+  { id: 'highlight-bar', name: '노랑 형광펜 바', preview: '형광펜 바', css: 'color:#111827; background:#FFE033;', color: '#111827', stroke: null, bg: '#FFE033', font: 'Do Hyeon', size: 88, y: 0.20 },
+  { id: 'red-alert', name: '코랄레드 강조 배지', preview: '강조 배지', css: 'color:#FFFFFF; background:#EF4444;', color: '#FFFFFF', stroke: null, bg: '#EF4444', font: 'BMHANNAPro', size: 88, y: 0.19 },
+  { id: 'navy-cream', name: '네이비 크림 카드', preview: '네이비 톡', css: 'color:#FEF3C7; background:#0F2942;', color: '#FEF3C7', stroke: null, bg: '#0F2942', font: 'Binggrae-Bold', size: 82, y: 0.22 },
+  { id: 'mint-green', name: '민트 그린 라벨', preview: '민트 라벨', css: 'color:#D1FAE5; background:#065F46;', color: '#D1FAE5', stroke: null, bg: '#065F46', font: 'Pretendard', size: 126, y: 0.74 },
+  { id: 'pink-purple', name: '핑크 퍼플 감성', preview: '핑크 퍼플', css: 'color:#FCE7F3; background:#581C87;', color: '#FCE7F3', stroke: null, bg: '#581C87', font: 'Jua', size: 82, y: 0.50 },
+  { id: 'coral-title', name: '코랄 포인트 제목', preview: '포인트 제목', css: 'color:#FF6B6B; text-shadow:0 2px 6px #000;', color: '#FF6B6B', stroke: '#111827', bg: null, font: 'Black Han Sans', size: 108, y: 0.19 },
+  { id: 'hand-note', name: '손글씨 속마음', preview: '속마음 톡', css: 'color:#FDE68A; background:rgba(17,24,39,0.58);', color: '#FDE68A', stroke: null, bg: 'rgba(17,24,39,0.58)', font: 'Gamja Flower', size: 88, y: 0.50 },
+  { id: 'gaegu-cute', name: '귀여운 개구 손글씨', preview: '귀염 손글씨', css: 'color:#FFFFFF; text-shadow:0 2px 6px #000;', color: '#FFFFFF', stroke: '#334155', bg: null, font: 'Gaegu', size: 98, y: 0.52 },
+  { id: 'serif-mood', name: '감성 명조 자막', preview: '감성 무드', css: 'color:#FFFFFF; text-shadow:0 2px 8px rgba(0,0,0,0.9);', color: '#FFFFFF', stroke: '#111827', bg: null, font: 'Gowun Batang', size: 126, y: 0.76 },
+  { id: 'pink-glow', name: '핑크 네온 글로우', preview: '행궁동 느낌', css: 'color:#FFFFFF; text-shadow:0 0 10px #F472B6;', color: '#FFFFFF', stroke: '#9D174D', bg: null, effect: 'glow', glowColor: '#F472B6', font: 'Cafe24Ssurround', size: 98, y: 0.48 },
+  { id: 'sky-pastel', name: '파스텔 하늘 외곽선', preview: '가기 좋은 곳', css: 'color:#BAE6FD; text-shadow:0 2px 4px #1E293B;', color: '#BAE6FD', stroke: '#1E293B', bg: null, effect: 'shadow', font: 'Jua', size: 96, y: 0.42 },
+  { id: 'butter-pastel', name: '파스텔 버터 외곽선', preview: '버터 타이틀', css: 'color:#FEF08A; text-shadow:0 2px 4px #1E293B;', color: '#FEF08A', stroke: '#1E293B', bg: null, effect: 'shadow', font: 'BMHANNAPro', size: 96, y: 0.32 },
+  { id: 'olyoung-bold', name: '블랙+노랑 두꺼운테두리', preview: 'BLACK FRIDAY', css: 'color:#111827; text-shadow:0 0 6px #FFE033;', color: '#111827', stroke: '#FFE033', bg: null, effect: 'shadow', font: 'Black Han Sans', size: 108, y: 0.24 },
+  { id: 'mini-badge-dark', name: '미니 블랙 띠라벨', preview: '내돈내산', css: 'color:#FFFFFF; background:#111827;', color: '#FFFFFF', stroke: null, bg: '#111827', font: 'Pretendard', size: 52, y: 0.28 },
+  { id: 'mini-badge-pink', name: '미니 핑크 띠라벨', preview: '쌩얼에도 착', css: 'color:#111827; background:#FBCFE8;', color: '#111827', stroke: null, bg: '#FBCFE8', font: 'Pretendard', size: 52, y: 0.35 },
 ];
 
 const SFX_LIST = [
@@ -951,12 +951,12 @@ const DECOS = [
   { label: '🎀 리본', text: '🎀', size: 74 },
   { label: '🔥 불꽃', text: '🔥', size: 78 },
   { label: '🐟 물고기', text: '🐟', size: 78 },
-  { label: '＼ | ／ 집중선', text: '＼  |  ／', size: 54, color: '#FFFFFF', stroke: '#111827' },
+  { label: '＼ | ／ 집중선', text: '＼  |  ／', size: 82, color: '#FFFFFF', stroke: '#111827' },
   { label: '·˚✧ 반짝줄', text: '·˚✧₊⁎⁺˳✧༚', size: 46, color: '#FFFFFF', effect: 'glow', glowColor: '#F472B6' },
   { label: '٩(ˊᗜˋ*)و', text: '٩(ˊᗜˋ*)و', size: 48, color: '#FFFFFF', stroke: '#111827' },
   { label: '(*ˊᵕˋ*)♡', text: '(*ˊᵕˋ*) ♡', size: 48, color: '#FBCFE8', stroke: '#111827' },
   { label: '🗯️ 해보자!', text: '해보자!', size: 44, color: '#111827', bg: '#FFE033', font: 'Jua' },
-  { label: '❌ 광고X', text: '광고❌ 내돈내산', size: 36, color: '#111827', bg: '#FFFFFF', font: 'Pretendard' },
+  { label: '❌ 광고X', text: '광고❌ 내돈내산', size: 52, color: '#111827', bg: '#FFFFFF', font: 'Pretendard' },
 ];
 
 function addDecoSticker(d) {
@@ -990,50 +990,50 @@ const COMBO_SETS = [
   {
     name: '🌸 나들이·브이로그',
     items: [
-      { text: '·˚✧₊⁎⁺˳✧༚', size: 42, color: '#FFFFFF', effect: 'glow', glowColor: '#F472B6', x: 0.5, y: 0.16 },
-      { text: '한복 입고', font: 'Pretendard', size: 50, color: '#FFFFFF', stroke: '#334155', x: 0.5, y: 0.38 },
-      { text: '행궁동', font: 'Cafe24Ssurround', size: 84, color: '#FFFFFF', stroke: '#9D174D', effect: 'glow', glowColor: '#F472B6', x: 0.5, y: 0.48 },
-      { text: '나들이 🍀', font: 'Pretendard', size: 52, color: '#FFFFFF', stroke: '#334155', x: 0.5, y: 0.58 },
+      { text: '·˚✧₊⁎⁺˳✧༚', size: 96, color: '#FFFFFF', effect: 'glow', glowColor: '#F472B6', x: 0.5, y: 0.16 },
+      { text: '한복 입고', font: 'Pretendard', size: 76, color: '#FFFFFF', stroke: '#334155', x: 0.5, y: 0.38 },
+      { text: '행궁동', font: 'Cafe24Ssurround', size: 138, color: '#FFFFFF', stroke: '#9D174D', effect: 'glow', glowColor: '#F472B6', x: 0.5, y: 0.48 },
+      { text: '나들이 🍀', font: 'Pretendard', size: 126, color: '#FFFFFF', stroke: '#334155', x: 0.5, y: 0.58 },
     ]
   },
   {
     name: '🐶 일상·집사 루틴',
     items: [
-      { text: '5년차 견주의', font: 'Pretendard', size: 36, color: '#111827', bg: '#FFFFFF', x: 0.5, y: 0.25 },
-      { text: '현실적인\n주말루틴', font: 'BMHANNAPro', size: 70, color: '#FEF08A', stroke: '#1E293B', effect: 'shadow', x: 0.5, y: 0.42 },
-      { text: 'feat. 산책하기 🐾', font: 'Pretendard', size: 34, color: '#111827', bg: '#FEF3C7', x: 0.5, y: 0.58 },
+      { text: '5년차 견주의', font: 'Pretendard', size: 52, color: '#111827', bg: '#FFFFFF', x: 0.5, y: 0.25 },
+      { text: '현실적인\n주말루틴', font: 'BMHANNAPro', size: 112, color: '#FEF08A', stroke: '#1E293B', effect: 'shadow', x: 0.5, y: 0.42 },
+      { text: 'feat. 산책하기 🐾', font: 'Pretendard', size: 50, color: '#111827', bg: '#FEF3C7', x: 0.5, y: 0.58 },
     ]
   },
   {
     name: '🐟 맛집·내돈내산',
     items: [
-      { text: '광고❌ 내돈내산', font: 'Pretendard', size: 36, color: '#111827', bg: '#FFFFFF', x: 0.5, y: 0.22 },
-      { text: '줄 서서 먹는', font: 'Jua', size: 52, color: '#FEF08A', stroke: '#111827', x: 0.5, y: 0.34 },
-      { text: '청라 횟집 추천 4', font: 'Cafe24Ssurround', size: 64, color: '#BAE6FD', stroke: '#1E293B', effect: 'shadow', x: 0.5, y: 0.44 },
+      { text: '광고❌ 내돈내산', font: 'Pretendard', size: 52, color: '#111827', bg: '#FFFFFF', x: 0.5, y: 0.22 },
+      { text: '줄 서서 먹는', font: 'Jua', size: 126, color: '#FEF08A', stroke: '#111827', x: 0.5, y: 0.34 },
+      { text: '청라 횟집 추천 4', font: 'Cafe24Ssurround', size: 98, color: '#BAE6FD', stroke: '#1E293B', effect: 'shadow', x: 0.5, y: 0.44 },
     ]
   },
   {
     name: '🛍️ 쇼핑·추천템',
     items: [
-      { text: '★올영 세일 추천★', font: 'Black Han Sans', size: 62, color: '#111827', stroke: '#FFE033', effect: 'shadow', x: 0.5, y: 0.23 },
-      { text: '3년차 코덕의', font: 'Pretendard', size: 34, color: '#111827', bg: '#FBCFE8', x: 0.5, y: 0.52 },
-      { text: '내돈내산 추천템 4 ✨', font: 'GmarketSans', size: 56, color: '#FFFFFF', stroke: '#1E293B', x: 0.5, y: 0.62 },
+      { text: '★올영 세일 추천★', font: 'Black Han Sans', size: 96, color: '#111827', stroke: '#FFE033', effect: 'shadow', x: 0.5, y: 0.23 },
+      { text: '3년차 코덕의', font: 'Pretendard', size: 50, color: '#111827', bg: '#FBCFE8', x: 0.5, y: 0.52 },
+      { text: '내돈내산 추천템 4 ✨', font: 'GmarketSans', size: 86, color: '#FFFFFF', stroke: '#1E293B', x: 0.5, y: 0.62 },
     ]
   },
   {
     name: '☕ 감성 카페·명조',
     items: [
-      { text: '·˚✧₊⁎⁺˳✧༚', size: 38, color: '#FFFFFF', effect: 'glow', glowColor: '#FFFFFF', x: 0.5, y: 0.36 },
-      { text: 'SEOCHON', font: 'Noto Serif KR', size: 78, color: '#FFFFFF', effect: 'glow', glowColor: '#FFFFFF', x: 0.5, y: 0.45 },
-      { text: '나만 아는 서촌 카페 3', font: 'Pretendard', size: 34, color: '#0F2942', bg: '#BAE6FD', x: 0.5, y: 0.54 },
+      { text: '·˚✧₊⁎⁺˳✧༚', size: 88, color: '#FFFFFF', effect: 'glow', glowColor: '#FFFFFF', x: 0.5, y: 0.36 },
+      { text: 'SEOCHON', font: 'Noto Serif KR', size: 126, color: '#FFFFFF', effect: 'glow', glowColor: '#FFFFFF', x: 0.5, y: 0.45 },
+      { text: '나만 아는 서촌 카페 3', font: 'Pretendard', size: 50, color: '#0F2942', bg: '#BAE6FD', x: 0.5, y: 0.54 },
     ]
   },
   {
     name: '💸 직장인·머니로그',
     items: [
-      { text: '혼자서 3억 모은', font: 'Pretendard', size: 34, color: '#FFFFFF', bg: '#111827', x: 0.5, y: 0.38 },
-      { text: '💸 98년생 👀', font: 'Jua', size: 60, color: '#FEF08A', stroke: '#111827', x: 0.5, y: 0.47 },
-      { text: '직장인은 하루에\n얼마 쓸까?', font: 'Cafe24Ssurround', size: 54, color: '#BAE6FD', stroke: '#1E293B', x: 0.5, y: 0.59 },
+      { text: '혼자서 3억 모은', font: 'Pretendard', size: 50, color: '#FFFFFF', bg: '#111827', x: 0.5, y: 0.38 },
+      { text: '💸 98년생 👀', font: 'Jua', size: 92, color: '#FEF08A', stroke: '#111827', x: 0.5, y: 0.47 },
+      { text: '직장인은 하루에\n얼마 쓸까?', font: 'Cafe24Ssurround', size: 82, color: '#BAE6FD', stroke: '#1E293B', x: 0.5, y: 0.59 },
     ]
   },
 ];
@@ -1339,7 +1339,7 @@ function selectSubtitle(id) {
 function stepFontSize(delta) {
   const sub = state.subtitles.find(s => s.id === state.selectedSubId);
   if (!sub) return;
-  const ns = Math.round(Math.min(120, Math.max(22, sub.size + delta)));
+  const ns = Math.round(Math.min(240, Math.max(22, sub.size + delta)));
   sub.size = ns;
   document.getElementById('subSize').value = ns;
   document.getElementById('fontSizeVal').textContent = ns;
@@ -1875,7 +1875,7 @@ window.addEventListener('pointermove', (e) => {
     const sub = state.subtitles.find(s => s.id === state.resizingId);
     if (sub) {
       const delta = (pos.x - state.resizeStartX) * 140;
-      sub.size = Math.round(Math.min(120, Math.max(22, state.resizeStartSize + delta)));
+      sub.size = Math.round(Math.min(240, Math.max(22, state.resizeStartSize + delta)));
       document.getElementById('subSize').value = sub.size;
       document.getElementById('fontSizeVal').textContent = sub.size;
       document.getElementById('quickSizeVal').textContent = sub.size;
