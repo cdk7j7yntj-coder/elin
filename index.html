@@ -570,6 +570,11 @@
       </div>
     </div>
 
+    <div class="transport-row" style="background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:5px 9px;">
+      <button id="playBtn" onclick="togglePlay()" style="padding:4px 9px; font-size:12px;">▶ 재생</button>
+      <input type="range" id="seekBar" min="0" max="15" step="0.05" value="0" oninput="onSeek(this.value)" />
+      <span class="time-label" id="timeLabel" style="font-size:11px; min-width:68px; text-align:right;">0.0 / 0.0초</span>
+    </div>
     <div class="timeline-chips" id="groupDeleteBar" style="justify-content:center;"></div>
     <div id="quickPanel" style="display:none; background:var(--panel); border:1.5px solid var(--accent); border-radius:10px; padding:7px 9px; flex-direction:column; gap:6px;">
       <div style="display:flex; gap:5px; align-items:center;">
@@ -594,11 +599,6 @@
       </div>
     </div>
     <div class="transport">
-      <div class="transport-row">
-        <button id="playBtn" onclick="togglePlay()">▶ 재생</button>
-        <input type="range" id="seekBar" min="0" max="15" step="0.05" value="0" oninput="onSeek(this.value)" />
-        <span class="time-label" id="timeLabel">0.0 / 0.0초</span>
-      </div>
       <div class="timeline-box" id="timelineBox">
         <div class="tl-ruler" id="tlRuler"><span>0s</span><span style="float:right;" id="tlMaxLabel">15s</span></div>
         <div class="tl-tracks" id="tlTracks">
