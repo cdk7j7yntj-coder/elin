@@ -913,7 +913,7 @@
         <div class="tl-ruler" id="tlRuler" style="display:flex; justify-content:space-between; align-items:center;">
           <span>0s</span>
           <div style="display:flex; gap:3px; align-items:center;">
-            <button onclick="setTlZoom(1)" class="tl-zoom-btn btn-accent" data-z="1" style="padding:1px 6px; font-size:10px;">1x</button>
+            <span style="font-size:10px; color:#94a3b8; margin-right:3px;">🔍확대</span><button onclick="setTlZoom(1)" class="tl-zoom-btn btn-accent" data-z="1" style="padding:1px 6px; font-size:10px;">1x</button>
             <button onclick="setTlZoom(2)" class="tl-zoom-btn" data-z="2" style="padding:1px 6px; font-size:10px;">2x</button>
             <button onclick="setTlZoom(3)" class="tl-zoom-btn" data-z="3" style="padding:1px 6px; font-size:10px;">3x</button>
           </div>
@@ -3358,8 +3358,11 @@ let tlZoom = 1;
 function setTlZoom(z) {
   tlZoom = z;
   document.querySelectorAll('.tl-zoom-btn').forEach(b => b.classList.toggle('btn-accent', Number(b.dataset.z) === z));
-  const tr = document.getElementById('tlTracks');
-  if (tr) tr.style.width = (z * 100) + '%';
+  const tr = document.getElementById('tlTracks') || document.getElementById('timelineTracks');
+  if (tr) {
+    tr.style.width = (z * 100) + '%';
+    if (tr.parentElement) tr.parentElement.style.overflowX = 'auto';
+  }
   renderTimeline();
 }
 let selectedClipIdx = 0;
