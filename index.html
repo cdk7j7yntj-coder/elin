@@ -145,46 +145,95 @@
       overflow: hidden;
     }
     header {
-      padding: 6px 10px;
-      gap: 6px;
+      padding: 5px 8px;
+      gap: 5px;
+      flex-shrink: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    header::-webkit-scrollbar { display: none; }
+    .brand { font-size: 12.5px; white-space: nowrap; flex-shrink: 0; }
+    .top-actions {
+      flex-wrap: nowrap;
       flex-shrink: 0;
     }
-    .brand { font-size: 13px; }
     .top-actions button, .top-actions .file-label {
-      padding: 5px 8px;
-      font-size: 11.5px;
+      padding: 4px 8px;
+      font-size: 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #shortModeBar {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
     .workspace {
       display: flex;
       flex-direction: column;
       flex: 1 1 auto;
       min-height: 0;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 5px;
+      padding: 5px 8px 0;
       overflow: hidden;
     }
     .stage-col {
       flex: 0 0 auto;
       background: var(--bg);
       z-index: 20;
-      gap: 5px;
+      gap: 4px;
     }
+    .ratio-bar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      justify-content: flex-start;
+    }
+    .ratio-bar button { white-space: nowrap; flex-shrink: 0; padding: 3px 7px; font-size: 10.5px; }
     .canvas-wrap {
-      max-height: 32dvh !important;
-      max-width: 240px !important;
+      max-height: 31dvh !important;
+      max-width: 210px !important;
     }
     .transport {
-      padding: 6px 8px;
-      gap: 5px;
-      max-height: 110px;
+      padding: 4px 7px;
+      gap: 4px;
+    }
+    .mid-col {
+      flex: 0 0 auto;
+      max-height: 22dvh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 4px;
     }
     .controls-col {
       flex: 1 1 auto;
       min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+    .controls-col .editor-tabs {
+      order: 99;
+      flex-shrink: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px 4px env(safe-area-inset-bottom, 6px);
+      background: #0f1219;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .controls-col .editor-tabs button {
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 11px;
+      padding: 6px 9px;
+    }
+    .controls-col .tab-section {
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding-bottom: 28px;
     }
   }
 
