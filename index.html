@@ -3277,8 +3277,9 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
   const totalDur = Math.max(0.5, state.duration || 10);
   const startX = e.clientX;
   const origStart = clip.trimStart || 0;
-  const origEnd = clip.trimEnd || clip.rawDur || 5;
-  const rawMax = Math.max(0.5, clip.rawDur || origEnd);
+  const origLen = clip.clipLen || 1.5;
+  const origEnd = origStart + origLen;
+  const rawMax = Math.max(0.5, clip.rawDuration || origEnd);
 
   const onMove = (mv) => {
     const dx = mv.clientX - startX;
@@ -3286,15 +3287,13 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
     if (side === 'left') {
       const nextS = Math.max(0, Math.min(origEnd - 0.3, origStart + dt));
       clip.trimStart = Number(nextS.toFixed(2));
-      clip.len = Number((clip.trimEnd - clip.trimStart).toFixed(2));
+      clip.clipLen = Number((origEnd - clip.trimStart).toFixed(2));
     } else {
-      const nextE = Math.min(rawMax, Math.max(origStart + 0.3, origEnd + dt));
-      clip.trimEnd = Number(nextE.toFixed(2));
-      clip.len = Number((clip.trimEnd - clip.trimStart).toFixed(2));
+      const nextLen = Math.max(0.3, Math.min(rawMax - origStart, origLen + dt));
+      clip.clipLen = Number(nextLen.toFixed(2));
     }
     if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
     if (typeof renderClipsList === 'function') renderClipsList();
-    renderTimeline();
     drawFrame();
   };
   const onUp = () => {
