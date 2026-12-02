@@ -2802,9 +2802,9 @@ function getClipBoundaries() {
   return pts;
 }
 
-function snapTimeToClip(t, threshold = 0.25, excludeSubId = null) {
+function snapTimeToClip(t, threshold = 0.25, excludeSubId = null, includePlayhead = true) {
   const pts = state.clips.length ? getClipBoundaries() : [0, Number(state.duration.toFixed(2))];
-  pts.push(Number(state.currentTime.toFixed(2)));
+  if (includePlayhead) pts.push(Number(state.currentTime.toFixed(2)));
   state.subtitles.forEach(sb => {
     if (sb.id === excludeSubId) return;
     pts.push(Number(sb.start.toFixed(2)));
@@ -4088,7 +4088,8 @@ function scrubTimelineAt(clientX) {
   const box = document.getElementById('tlTracks');
   const rect = box.getBoundingClientRect();
   const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-  const t = Number((ratio * state.duration).toFixed(2));
+  const rawT = Number((ratio * state.duration).toFixed(2));
+  const t = state.snapEnabled !== false ? snapTimeToClip(rawT, 0.35, null, false) : rawT;
   onSeek(t);
   seekBar.value = t;
 }
