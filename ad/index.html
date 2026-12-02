@@ -419,8 +419,7 @@ function setAccent(c, fg, btn) {
 
 let genSeed = 0;
 function extractKeywords(raw) {
-  let parts = raw.split(/[,.
-\/·|]+/).map(s => s.trim()).filter(Boolean);
+  let parts = raw.split(/[,.\n/·|]+/).map(s => s.trim()).filter(Boolean);
   if (parts.length === 1 && parts[0].length > 14) {
     const words = parts[0].split(/\s+/);
     if (words.length >= 4) {
