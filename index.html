@@ -610,6 +610,18 @@
 
 <header>
   <div class="brand">🎬 릴스 간단 편집기 <span>자유편집</span></div>
+  <div style="display:flex; align-items:center; gap:5px; background:#0f131b; border:1px solid var(--border); border-radius:9px; padding:3px;">
+    <button id="modeNormalBtn" onclick="setEditorMode('normal')" class="btn-accent" style="padding:4px 9px; font-size:11.5px;">🎬 일반 모드</button>
+    <button id="modeShortBtn" onclick="setEditorMode('short')" style="padding:4px 9px; font-size:11.5px;">⚡ 숏모드</button>
+  </div>
+  <div id="shortModeBar" style="display:none; align-items:center; gap:5px; background:#1e1b4b; border:1px solid #6366f1; border-radius:9px; padding:3px 8px; font-size:11px;">
+    <span style="color:#c7d2fe; font-weight:700;">컷 길이:</span>
+    <button class="short-len-btn" data-len="1.0" onclick="setShortCutLen(1.0)" style="padding:2px 7px; font-size:11px;">1.0초</button>
+    <button class="short-len-btn btn-accent" data-len="1.5" onclick="setShortCutLen(1.5)" style="padding:2px 7px; font-size:11px;">1.5초</button>
+    <button class="short-len-btn" data-len="2.0" onclick="setShortCutLen(2.0)" style="padding:2px 7px; font-size:11px;">2.0초</button>
+    <button class="short-len-btn" data-len="3.0" onclick="setShortCutLen(3.0)" style="padding:2px 7px; font-size:11px;">3.0초</button>
+    <button onclick="autoCreateSubtitlesPerClip()" style="padding:2px 8px; font-size:11px; background:#059669; border-color:#10b981; color:#fff;">✨ 구간별 자막생성</button>
+  </div>
   <div class="top-actions">
     <label class="btn btn-primary file-label">📁 영상 넣기<input type="file" id="videoInput" accept="video/*" /></label>
     <label class="btn btn-primary file-label" style="background:#7c3aed; border-color:#7c3aed;">✂️ 1.5초 컷 추가<input type="file" id="multiClipInput" accept="video/*" multiple /></label>
@@ -976,6 +988,8 @@ const SFX_LIST = [
 
 const state = {
   hasVideo: false,
+  editorMode: 'normal',
+  shortCutLen: 1.5,
   duration: 15,
   currentTime: 0,
   playing: false,
@@ -1516,12 +1530,14 @@ function handleMultiClips(e) {
       if (clip.ready) return;
       clip.ready = true;
       clip.rawDuration = Math.max(0.5, (v.duration && isFinite(v.duration)) ? v.duration : 5);
-      clip.clipLen = Number(Math.min(1.5, clip.rawDuration).toFixed(1));
+      const targetLen = state.editorMode === 'short' ? (state.shortCutLen || 1.5) : 1.5;
+      clip.clipLen = Number(Math.min(targetLen, clip.rawDuration).toFixed(2));
       v.play().then(() => { v.pause(); v.currentTime = 0.05; recalcClipsDuration(); render(); }).catch(() => { v.currentTime = 0.05; recalcClipsDuration(); render(); });
       recalcClipsDuration();
       renderClipList();
       renderTimeline();
       render();
+      if (state.editorMode === 'short' && state.clips.every(c => c.ready)) autoCreateSubtitlesPerClip();
       showToast(`🎬 영상 ${state.clips.length}개 준비 완료!`);
     };
     v.onloadedmetadata = onClipReady;
@@ -1541,6 +1557,72 @@ function recalcClipsDuration() {
   seekBar.max = state.duration.toFixed(2);
   updateTimeLabel();
   renderTimeline();
+}
+
+function setEditorMode(mode) {
+  state.editorMode = mode;
+  const nb = document.getElementById('modeNormalBtn');
+  const sb = document.getElementById('modeShortBtn');
+  const bar = document.getElementById('shortModeBar');
+  if (nb) nb.classList.toggle('btn-accent', mode === 'normal');
+  if (sb) sb.classList.toggle('btn-accent', mode === 'short');
+  if (bar) bar.style.display = mode === 'short' ? 'flex' : 'none';
+  showToast(mode === 'short' ? `⚡ 숏모드 ON! (${state.shortCutLen}초 컷 + 자막 자동생성)` : '🎬 일반 편집 모드로 전환했어요');
+}
+
+function setShortCutLen(len) {
+  state.shortCutLen = len;
+  document.querySelectorAll('.short-len-btn').forEach(b => {
+    b.classList.toggle('btn-accent', Number(b.dataset.len) === len);
+  });
+  if (state.clips.length) {
+    state.clips.forEach(c => {
+      c.clipLen = Number(Math.min(len, c.rawDuration - c.trimStart).toFixed(2));
+    });
+    recalcClipsDuration();
+    if (state.editorMode === 'short') autoCreateSubtitlesPerClip();
+    renderClipList();
+    renderTimeline();
+    render();
+  }
+  showToast(`✂️ 숏모드 컷 길이를 ${len}초로 맞췄어요!`);
+}
+
+function autoCreateSubtitlesPerClip() {
+  if (!state.clips.length) { showToast('먼저 영상을 넣어주세요!'); return; }
+  const prevStyle = state.subtitles.length ? state.subtitles[state.subtitles.length - 1] : null;
+  let acc = 0;
+  const newSubs = [];
+  state.clips.forEach((c, idx) => {
+    const start = Number(acc.toFixed(2));
+    const end = Number((acc + c.clipLen).toFixed(2));
+    acc = end;
+    newSubs.push({
+      id: Date.now() + idx + Math.random(),
+      text: `자막 ${idx + 1}`,
+      start,
+      end,
+      x: prevStyle ? prevStyle.x : 0.5,
+      y: prevStyle ? prevStyle.y : 0.78,
+      font: prevStyle ? prevStyle.font : 'Pretendard',
+      size: prevStyle ? prevStyle.size : 84,
+      weight: prevStyle ? prevStyle.weight : 900,
+      color: prevStyle ? prevStyle.color : '#FFFFFF',
+      accentColor: prevStyle ? prevStyle.accentColor : '#FFE047',
+      stroke: prevStyle ? prevStyle.stroke : '#111827',
+      thinStroke: prevStyle ? !!prevStyle.thinStroke : true,
+      bg: prevStyle ? prevStyle.bg : null,
+      effect: prevStyle ? prevStyle.effect : 'softShadow',
+      anim: prevStyle ? prevStyle.anim : 'none',
+    });
+  });
+  state.subtitles = newSubs;
+  if (newSubs.length) selectSubtitle(newSubs[0].id);
+  saveDraft();
+  renderChips();
+  renderTimeline();
+  render();
+  showToast(`✨ ${newSubs.length}개 구간에 자막을 자동 배치했어요!`);
 }
 
 function setAllClipLen(len) {
@@ -1955,18 +2037,48 @@ function handleVideoFile(e) {
     vClip.onloadeddata = () => { vClip.currentTime = 0.05; render(); };
     vClip.oncanplay = () => render();
     vClip.onseeked = () => render();
-    state.clips = [{
-      id: Date.now() + Math.random(),
-      name: file.name,
-      url,
-      videoEl: vClip,
-      rawDuration: dur,
-      trimStart: 0,
-      clipLen: Number(dur.toFixed(2)),
-      ready: true,
-    }];
-    state.hasVideo = true;
-    state.duration = Number(dur.toFixed(2));
+    if (state.editorMode === 'short') {
+      const step = state.shortCutLen || 1.5;
+      const sliced = [];
+      for (let t = 0; t < dur - 0.1; t += step) {
+        const clen = Number(Math.min(step, dur - t).toFixed(2));
+        if (clen < 0.2) break;
+        const cv = sliced.length === 0 ? vClip : (() => {
+          const nv = document.createElement('video');
+          nv.src = url; nv.muted = true; nv.playsInline = true;
+          nv.setAttribute('playsinline', ''); nv.preload = 'auto'; nv.load();
+          nv.onseeked = () => render();
+          return nv;
+        })();
+        sliced.push({
+          id: Date.now() + Math.random() + sliced.length,
+          name: `${file.name} #${sliced.length + 1}`,
+          url,
+          videoEl: cv,
+          rawDuration: dur,
+          trimStart: Number(t.toFixed(2)),
+          clipLen: clen,
+          ready: true,
+        });
+      }
+      state.clips = sliced.length ? sliced : [{ id: Date.now() + Math.random(), name: file.name, url, videoEl: vClip, rawDuration: dur, trimStart: 0, clipLen: Number(dur.toFixed(2)), ready: true }];
+      state.hasVideo = true;
+      state.duration = Number(state.clips.reduce((a, c) => a + c.clipLen, 0).toFixed(2));
+      autoCreateSubtitlesPerClip();
+    } else {
+      state.clips = [{
+        id: Date.now() + Math.random(),
+        name: file.name,
+        url,
+        videoEl: vClip,
+        rawDuration: dur,
+        trimStart: 0,
+        clipLen: Number(dur.toFixed(2)),
+        ready: true,
+      }];
+      state.hasVideo = true;
+      state.duration = Number(dur.toFixed(2));
+    }
     state.currentTime = 0;
     seekBar.max = state.duration.toFixed(2);
     seekBar.value = 0;
