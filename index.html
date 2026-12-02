@@ -822,7 +822,7 @@
           <strong id="qpAnimSpeedVal" style="min-width:26px; text-align:center; color:#38bdf8;">1.0x</strong>
           <button onclick="changeAnimSpeed(0.2)" style="padding:1px 5px; font-size:10px;">+</button>
         </span>
-        <select id="quickAnimOut" onchange="updateSelected('animOut', this.value); triggerAnimPreview(true);" style="padding:2px 4px; font-size:10.5px; width:auto; max-width:110px;">
+        <select id="quickAnimOut" onchange="updateSelected('animOut', this.value); triggerAnimPreview(state.subtitles.find(x => x.id === state.selectedSubId), true);" style="padding:2px 4px; font-size:10.5px; width:auto; max-width:110px;">
             <option value="none">사라짐: 없음 (바로)</option>
             <option value="fadeOut">✨ 페이드 아웃</option>
             <option value="popOut">🫧 쏙 작아지며 사라짐</option>
@@ -1013,7 +1013,7 @@
             <button onclick="changeAnimSpeed(0.2)" style="padding:3px 9px; font-size:12px;">+</button>
           </div>
           <label style="margin-top:6px;">사라지는 애니메이션 (Out)</label>
-          <select id="subAnimOut" onchange="updateSelected('animOut', this.value); triggerAnimPreview(true);" disabled>
+          <select id="subAnimOut" onchange="updateSelected('animOut', this.value); triggerAnimPreview(state.subtitles.find(x => x.id === state.selectedSubId), true);" disabled>
             <option value="none">사라짐: 없음 (바로)</option>
             <option value="fadeOut">✨ 페이드 아웃</option>
             <option value="popOut">🫧 쏙 작아지며 사라짐</option>
@@ -1085,6 +1085,12 @@
       <div class="section-title">
         <span>3️⃣ 효과음 넣기</span>
         <small>현재 재생 위치에 쏙 들어가요</small>
+      </div>
+      <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center; margin-bottom:8px; background:#10131a; border:1px solid var(--border); border-radius:9px; padding:6px 8px;">
+        <span style="font-size:11px; color:var(--muted); font-weight:700;">넣는 위치:</span>
+        <button class="tl-chip sfx-mode-btn active" data-smode="playhead" onclick="setSfxPlaceMode('playhead', this)">🕒 현재 재생 위치</button>
+        <button class="tl-chip sfx-mode-btn" data-smode="sub" onclick="setSfxPlaceMode('sub', this)">💬 선택 자막 시작</button>
+        <button class="tl-chip sfx-mode-btn" data-smode="allsubs" onclick="setSfxPlaceMode('allsubs', this)">⚡ 모든 자막 시작마다</button>
       </div>
       <div class="sfx-grid" id="sfxGrid"></div>
       <div class="sfx-added-list" id="sfxAddedList"></div>
@@ -3142,7 +3148,7 @@ function changeAnimSpeed(delta) {
   const el2 = document.getElementById('subAnimSpeedVal');
   if (el2) el2.textContent = next.toFixed(1) + 'x';
   saveDraft();
-  triggerAnimPreview();
+  triggerAnimPreview(sub);
 }
 function changeAccentScale(delta) {
   const sub = state.subtitles.find(x => x.id === state.selectedSubId);
@@ -3170,12 +3176,14 @@ function wrapAccentStar() {
 }
 
 let animPreviewRaf = null;
-function triggerAnimPreview(sub) {
-  if (!sub) return;
+function triggerAnimPreview(sub, isOut = false) {
+  if (!sub || typeof sub.start !== 'number' || typeof sub.end !== 'number') return;
   if (animPreviewRaf) cancelAnimationFrame(animPreviewRaf);
   const startWall = performance.now();
-  const baseT = Math.min(sub.end - 0.05, Math.max(0, sub.start));
-  const dur = Math.min(1.5, Math.max(0.6, sub.end - sub.start));
+  const dur = Math.min(1.5, Math.max(0.45, sub.end - sub.start));
+  const baseT = isOut
+    ? Math.max(sub.start, sub.end - dur)
+    : Math.min(sub.end - 0.05, Math.max(0, sub.start));
   function step(now) {
     const dt = (now - startWall) / 1000;
     if (dt >= dur) {
@@ -3440,12 +3448,46 @@ function renderChips() {
   });
 }
 
+let sfxPlaceMode = 'playhead';
+function setSfxPlaceMode(mode, btnEl) {
+  sfxPlaceMode = mode;
+  document.querySelectorAll('.sfx-mode-btn').forEach(b => b.classList.toggle('active', b === btnEl));
+}
+
 function addSfxEvent(id, name) {
-  const t = Number(state.currentTime.toFixed(1));
-  state.sfxEvents.push({ uid: 'sfx_' + Date.now(), id, name, time: t });
-  playSfx(id);
-  renderSfxList();
-  showToast(`${t}초 위치에 "${name}" 넣었어요!`);
+  if (sfxPlaceMode === 'sub') {
+    const sub = state.subtitles.find(x => x.id === state.selectedSubId);
+    if (!sub) {
+      showToast('먼저 자막을 하나 선택해 주세요!');
+      return;
+    }
+    const t = Number(sub.start.toFixed(1));
+    state.sfxEvents.push({ uid: 'sfx_' + Date.now() + Math.random(), id, name, time: t });
+    playSfx(id);
+    renderSfxList();
+    renderTimeline();
+    showToast(`💬 선택 자막 시작(${t}초)에 "${name}" 넣었어요!`);
+  } else if (sfxPlaceMode === 'allsubs') {
+    if (!state.subtitles.length) {
+      showToast('먼저 자막을 추가해 주세요!');
+      return;
+    }
+    state.subtitles.forEach((sb, i) => {
+      const t = Number(sb.start.toFixed(1));
+      state.sfxEvents.push({ uid: 'sfx_' + Date.now() + '_' + i, id, name, time: t });
+    });
+    playSfx(id);
+    renderSfxList();
+    renderTimeline();
+    showToast(`⚡ 자막 ${state.subtitles.length}개 시작마다 "${name}" 넣었어요!`);
+  } else {
+    const t = Number(state.currentTime.toFixed(1));
+    state.sfxEvents.push({ uid: 'sfx_' + Date.now() + Math.random(), id, name, time: t });
+    playSfx(id);
+    renderSfxList();
+    renderTimeline();
+    showToast(`🕒 ${t}초 위치에 "${name}" 넣었어요!`);
+  }
 }
 
 function removeSfxEvent(uid) {
@@ -3872,13 +3914,6 @@ function drawSubtitle(sub, isSelected) {
     textToDraw = textToDraw.slice(0, shown);
   }
 
-  const lines = textToDraw.split('\n');
-  const cx = sub.x * W + offsetX;
-  const cy = sub.y * H + offsetY;
-  const lineHeight = sub.size * 1.28;
-  const totalH = lines.length * lineHeight;
-
-
   const animOut = sub.animOut || 'none';
   const remain = Math.max(0, (sub.end - state.currentTime) * (sub.animSpeed || 1.0));
   const outDur = 0.35;
@@ -3916,6 +3951,14 @@ function drawSubtitle(sub, isSelected) {
       scale *= (pOut < 0.35 ? 1 + pOut * 0.4 : Math.max(0.1, 1.14 - (pOut - 0.35) * 1.5));
     }
   }
+
+
+  const lines = textToDraw.split('\n');
+  const cx = sub.x * W + offsetX;
+  const cy = sub.y * H + offsetY;
+  const lineHeight = sub.size * 1.28;
+  const totalH = lines.length * lineHeight;
+
 
   ctx.save();
   ctx.globalAlpha = alpha;
