@@ -1832,6 +1832,51 @@ function handleMultiClips(e) {
   renderClipList();
 }
 
+function insertClipsAtPlayhead(newClips) {
+  if (!newClips || !newClips.length) return;
+  const total = state.clips.reduce((acc, c) => acc + c.clipLen, 0);
+  const t = Number((state.currentTime || 0).toFixed(2));
+  if (!state.clips.length || t >= total - 0.15) {
+    state.clips.push(...newClips);
+    return;
+  }
+  if (t <= 0.1) {
+    state.clips.splice(0, 0, ...newClips);
+    return;
+  }
+  let acc = 0;
+  for (let i = 0; i < state.clips.length; i++) {
+    const c = state.clips[i];
+    const cEnd = acc + c.clipLen;
+    if (t <= cEnd + 0.05) {
+      const rel = Number((t - acc).toFixed(2));
+      if (rel <= 0.15) {
+        state.clips.splice(i, 0, ...newClips);
+      } else if (rel >= c.clipLen - 0.15) {
+        state.clips.splice(i + 1, 0, ...newClips);
+      } else {
+        const rightLen = Number((c.clipLen - rel).toFixed(2));
+        const rightStart = Number(((c.trimStart || 0) + rel).toFixed(2));
+        c.clipLen = rel;
+        const nv = document.createElement('video');
+        nv.src = c.url; nv.muted = true; nv.playsInline = true;
+        nv.setAttribute('playsinline', ''); nv.preload = 'auto'; nv.load();
+        nv.onseeked = () => render();
+        const rightClip = {
+          id: Date.now() + Math.random() + 0.5,
+          name: c.name + ' (뒤)',
+          url: c.url, videoEl: nv, rawDuration: c.rawDuration,
+          trimStart: rightStart, clipLen: rightLen, ready: true,
+        };
+        state.clips.splice(i + 1, 0, ...newClips, rightClip);
+      }
+      return;
+    }
+    acc = cEnd;
+  }
+  state.clips.push(...newClips);
+}
+
 function recalcClipsDuration() {
   state.hasVideo = state.clips.length > 0;
   const total = state.clips.reduce((acc, c) => acc + c.clipLen, 0);
@@ -2664,20 +2709,20 @@ function handleVideoFile(e) {
           });
         }
         const toAdd = sliced.length ? sliced : [{ id: Date.now() + Math.random(), name: file.name, url, videoEl: vClip, rawDuration: dur, trimStart: 0, clipLen: Number(dur.toFixed(2)), ready: true }];
-        state.clips.push(...toAdd);
+        insertClipsAtPlayhead(toAdd);
         state.hasVideo = true;
         state.duration = Number(state.clips.reduce((a, c) => a + c.clipLen, 0).toFixed(2));
         autoCreateSubtitlesPerClip();
       } else {
         vClip.currentTime = Math.min(dur - 0.05, pick.trimStart + 0.05);
-        state.clips.push({
+        insertClipsAtPlayhead([{
           id: Date.now() + Math.random(),
           name: file.name,
           url, videoEl: vClip, rawDuration: dur,
           trimStart: pick.trimStart,
           clipLen: pick.clipLen || Number(dur.toFixed(2)),
           ready: true,
-        });
+        }]);
         state.hasVideo = true;
         state.duration = Number(state.clips[0].clipLen.toFixed(2));
         if (isShort) autoCreateSubtitlesPerClip();
