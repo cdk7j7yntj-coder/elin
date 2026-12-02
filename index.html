@@ -623,7 +623,7 @@
     <button onclick="autoCreateSubtitlesPerClip()" style="padding:2px 8px; font-size:11px; background:#059669; border-color:#10b981; color:#fff;">✨ 구간별 자막생성</button>
   </div>
   <div class="top-actions">
-    <label class="btn btn-primary file-label">📁 영상 넣기<input type="file" id="videoInput" accept="video/*" /></label>
+    <label class="btn btn-primary file-label">📁 영상 넣기<input type="file" id="videoInput" accept="video/*" multiple /></label>
     <label class="btn btn-primary file-label" style="background:#7c3aed; border-color:#7c3aed;">✂️ 1.5초 컷 추가<input type="file" id="multiClipInput" accept="video/*" multiple /></label>
     <button id="safeZoneBtn" onclick="toggleSafeZone()">📐 가이드선: ON</button>
     <button onclick="saveProjectFile()">💾 작업 저장</button>
@@ -653,7 +653,7 @@
         <div style="font-size: 32px;">📱</div>
         <strong style="font-size: 15px;">영상을 먼저 넣어주세요</strong>
         <p>고정 디자인 없이 깨끗한 상태예요.<br>오른쪽에서 자막 프레임을 누르면 바로 글만 써서 넣을 수 있어요.</p>
-        <label class="btn btn-accent file-label">영상 파일 선택하기<input type="file" id="videoInput2" accept="video/*" /></label>
+        <label class="btn btn-accent file-label">영상 파일 선택하기<input type="file" id="videoInput2" accept="video/*" multiple /></label>
       </div>
     </div>
 
@@ -2098,7 +2098,12 @@ function initUI() {
 
 // Video upload
 function handleVideoFile(e) {
-  const file = e.target.files && e.target.files[0];
+  const files = Array.from(e.target.files || []);
+  if (files.length > 1) {
+    handleMultiClips(e);
+    return;
+  }
+  const file = files[0];
   e.target.value = '';
   if (!file) return;
   showToast('⏳ 영상 불러오는 중...');
