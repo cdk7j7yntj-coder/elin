@@ -832,6 +832,14 @@
           <option value="pulse">💓 두근두근 펄스</option>
           <option value="swing">↔️ 살랑살랑 좌우 흔들</option>
           <option value="shake">⚡ 쿵! 등장 흔들림</option>
+          <option value="bounce">🎾 통통 바운스 (예능 1순위)</option>
+          <option value="charPop">🥁 한 글자씩 톡톡 (글자별 팝)</option>
+          <option value="tilt">🌪️ 갸우뚱 기울기 (귀여운 스윙)</option>
+          <option value="blink">✨ 반짝반짝 깜빡임</option>
+          <option value="slideLeft">🚀 옆에서 쓱 등장 (브이로그)</option>
+          <option value="stretch">📏 탄성 늘어나기</option>
+          <option value="stopmotion">⚡ 키치 스톱모션 (뚝뚝 흔들)</option>
+          <option value="rainbow">🌈 파스텔 무지개 순환</option>
           </select>
         </div>
         <div class="field full">
@@ -2873,6 +2881,8 @@ function drawSubtitle(sub, isSelected) {
   let scale = 1;
   let offsetX = 0;
   let offsetY = 0;
+  let rot = 0;
+  let scaleX = 1;
   let textToDraw = sub.text || '';
 
   if (anim === 'fade') {
@@ -2908,6 +2918,33 @@ function drawSubtitle(sub, isSelected) {
       offsetY = Math.cos(elapsed * 55) * 10 * decay;
       scale = 1 + 0.15 * decay;
     }
+  } else if (anim === 'bounce') {
+    if (elapsed < 0.45) {
+      const p = elapsed / 0.45;
+      offsetY = -Math.abs(Math.sin(p * Math.PI * 2.5)) * (1 - p) * 90;
+      alpha = Math.min(1, p * 3);
+    }
+  } else if (anim === 'tilt') {
+    rot = Math.sin(elapsed * 4.5) * 0.08;
+  } else if (anim === 'blink') {
+    alpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(elapsed * 9));
+  } else if (anim === 'slideLeft') {
+    if (elapsed < 0.32) {
+      const p = elapsed / 0.32;
+      const ease = 1 - Math.pow(1 - p, 3);
+      offsetX = -(1 - ease) * 140;
+      alpha = p;
+    }
+  } else if (anim === 'stretch') {
+    if (elapsed < 0.32) {
+      const p = elapsed / 0.32;
+      scaleX = 0.3 + 0.7 * (1 + Math.sin(p * Math.PI * 0.8) * 0.25 * (1 - p));
+      alpha = Math.min(1, p * 2.5);
+    }
+  } else if (anim === 'stopmotion') {
+    const step = Math.floor(elapsed * 6);
+    rot = ((step % 3) - 1) * 0.05;
+    offsetY = ((step % 2) === 0 ? -4 : 4);
   } else if (anim === 'typewriter') {
     const totalChars = textToDraw.length;
     const shown = Math.max(1, Math.min(totalChars, Math.floor((elapsed / 0.6) * totalChars) + 1));
@@ -2925,7 +2962,8 @@ function drawSubtitle(sub, isSelected) {
   const fMetaScale = FONTS.find(f => f.family === sub.font);
   const tallY = (fMetaScale && fMetaScale.tall) ? fMetaScale.tall : 1;
   ctx.translate(cx, cy);
-  ctx.scale(scale, scale * tallY);
+  ctx.rotate(rot);
+  ctx.scale(scale * scaleX, scale * tallY);
   ctx.translate(-cx, -cy);
   const fMeta = FONTS.find(f => f.family === sub.font);
   const fw = fMeta ? fMeta.weight : (sub.weight || 700);
@@ -2993,24 +3031,38 @@ function drawSubtitle(sub, isSelected) {
         ctx.shadowOffsetX = 0;
         ctx.shadowOffsetY = 6;
       }
-      if (anim === 'wave' || anim === 'tremble') {
+      if (anim === 'wave' || anim === 'tremble' || anim === 'charPop' || anim === 'rainbow') {
         let chX = curX;
         for (let ci = 0; ci < tok.text.length; ci++) {
           const ch = tok.text[ci];
           const cw = ctx.measureText(ch).width;
-          const wy = anim === 'wave'
-            ? Math.sin(elapsed * 7.5 + ci * 0.65) * (sub.size * 0.14)
-            : Math.sin(elapsed * 42 + ci * 1.9) * 3.5;
-          if (sub.stroke) {
-            ctx.lineWidth = sub.thinStroke ? Math.max(2, sub.size * 0.045) : Math.max(4, sub.size * 0.085);
-            ctx.lineJoin = 'round';
-            ctx.lineCap = 'round';
-            ctx.miterLimit = 2;
-            ctx.strokeStyle = sub.stroke;
-            ctx.strokeText(ch, chX, ly + wy);
+          let wy = 0;
+          let chFill = fillC;
+          let chAlpha = 1;
+          if (anim === 'wave') {
+            wy = Math.sin(elapsed * 7.5 + ci * 0.65) * (sub.size * 0.14);
+          } else if (anim === 'tremble') {
+            wy = Math.sin(elapsed * 42 + ci * 1.9) * 3.5;
+          } else if (anim === 'charPop') {
+            const ct = elapsed - ci * 0.055;
+            if (ct < 0) { chAlpha = 0; }
+            else if (ct < 0.18) { wy = -Math.sin((ct / 0.18) * Math.PI) * (sub.size * 0.25); }
+          } else if (anim === 'rainbow') {
+            const hue = Math.round((elapsed * 120 + ci * 28) % 360);
+            chFill = `hsl(${hue}, 92%, 78%)`;
           }
-          ctx.fillStyle = fillC;
-          ctx.fillText(ch, chX, ly + wy);
+          if (chAlpha > 0) {
+            if (sub.stroke) {
+              ctx.lineWidth = sub.thinStroke ? Math.max(2, sub.size * 0.045) : Math.max(4, sub.size * 0.085);
+              ctx.lineJoin = 'round';
+              ctx.lineCap = 'round';
+              ctx.miterLimit = 2;
+              ctx.strokeStyle = sub.stroke;
+              ctx.strokeText(ch, chX, ly + wy);
+            }
+            ctx.fillStyle = chFill;
+            ctx.fillText(ch, chX, ly + wy);
+          }
           chX += cw;
         }
       } else {
