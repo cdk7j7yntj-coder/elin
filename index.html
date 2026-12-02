@@ -2789,8 +2789,18 @@ function renderTimeline() {
         onSeek(startT + 0.01);
         seekBar.value = state.currentTime;
       };
+      const cLeftH = document.createElement('div');
+      cLeftH.className = 'tl-handle left';
+      cLeftH.title = '드래그해서 영상 앞부분 자르기';
+      cLeftH.onpointerdown = (ev) => startClipTrimDrag(ev, idx, 'left', startT);
+      const cRightH = document.createElement('div');
+      cRightH.className = 'tl-handle right';
+      cRightH.title = '드래그해서 영상 뒷부분 자르기';
+      cRightH.onpointerdown = (ev) => startClipTrimDrag(ev, idx, 'right', startT);
+      seg.appendChild(cLeftH);
       seg.appendChild(lbl);
       seg.appendChild(delBtn);
+      seg.appendChild(cRightH);
       vRow.appendChild(seg);
     });
     tracks.appendChild(vRow);
@@ -3363,7 +3373,7 @@ function scrubTimelineAt(clientX) {
 }
 
 document.getElementById('timelineBox').addEventListener('pointerdown', (e) => {
-  if (e.target.closest('.tl-bar')) return;
+  if (e.target.closest('.tl-bar') || e.target.closest('.tl-clip-seg')) return;
   state.scrubbing = true;
   const cx = e.touches ? e.touches[0].clientX : e.clientX;
   scrubTimelineAt(cx);
