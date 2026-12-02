@@ -3458,7 +3458,12 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
     const dx = curX - startX;
     const dt = (dx / trackW) * frozenTotalDur;
     if (side === 'left') {
-      const nextS = Math.max(0, Math.min(origEnd - 0.3, origStart + dt));
+      let nextS = Math.max(0, Math.min(origEnd - 0.3, origStart + dt));
+      const absS = clipStartT + (nextS - origStart);
+      if (Math.abs(absS - state.currentTime) <= 0.35) {
+        const snapped = origStart + (state.currentTime - clipStartT);
+        if (snapped >= 0 && snapped <= origEnd - 0.3) nextS = snapped;
+      }
       clip.trimStart = Number(nextS.toFixed(2));
       clip.clipLen = Number((origEnd - clip.trimStart).toFixed(2));
       if (segEl) {
@@ -3466,7 +3471,12 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
         segEl.style.left = (((clipStartT + shifted) / frozenTotalDur) * 100) + '%';
       }
     } else {
-      const nextLen = Math.max(0.3, Math.min(rawMax - origStart, origLen + dt));
+      let nextLen = Math.max(0.3, Math.min(rawMax - origStart, origLen + dt));
+      const absE = clipStartT + nextLen;
+      if (Math.abs(absE - state.currentTime) <= 0.35) {
+        const snappedLen = state.currentTime - clipStartT;
+        if (snappedLen >= 0.3 && snappedLen <= rawMax - origStart) nextLen = snappedLen;
+      }
       clip.clipLen = Number(nextLen.toFixed(2));
     }
     if (segEl) {
@@ -3516,9 +3526,9 @@ function startOvTrimDrag(e, ov, side) {
     const curX = mv.clientX !== undefined ? mv.clientX : (mv.touches && mv.touches[0] ? mv.touches[0].clientX : startX);
     const dt = ((curX - startX) / trackW) * totalDur;
     if (side === 'left') {
-      ov.start = Number(Math.max(0, Math.min(origE - 0.2, origS + dt)).toFixed(2));
+      let nS = Math.max(0, Math.min(origE - 0.2, origS + dt)); if (Math.abs(nS - state.currentTime) <= 0.35 && state.currentTime <= origE - 0.2) nS = state.currentTime; ov.start = Number(nS.toFixed(2));
     } else {
-      ov.end = Number(Math.min(totalDur, Math.max(origS + 0.2, origE + dt)).toFixed(2));
+      let nE = Math.min(totalDur, Math.max(origS + 0.2, origE + dt)); if (Math.abs(nE - state.currentTime) <= 0.35 && state.currentTime >= origS + 0.2) nE = state.currentTime; ov.end = Number(nE.toFixed(2));
     }
     if (segEl) {
       segEl.style.left = ((ov.start / totalDur) * 100) + '%';
