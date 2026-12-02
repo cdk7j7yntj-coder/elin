@@ -286,7 +286,12 @@
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 8px 10px;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+      padding: 8px 10px 28px;
+    }
+    .controls-col .section[data-tab] * {
+      touch-action: pan-y;
     }
   }
 
@@ -337,7 +342,12 @@
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 8px 10px;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+      padding: 8px 10px 28px;
+    }
+    .controls-col .section[data-tab] * {
+      touch-action: pan-y;
     }
   }
 
@@ -1191,6 +1201,8 @@ const SFX_LIST = [
 
 const state = {
   hasVideo: false,
+  exportW: 1080,
+  exportH: 1920,
   editorMode: 'normal',
   shortCutLen: 1.5,
   duration: 15,
@@ -1641,10 +1653,19 @@ function applyComboSet(setObj) {
 
 
 
+function applyPreviewCanvasSize() {
+  const ew = state.exportW || 1080;
+  const eh = state.exportH || 1920;
+  const scale = window.innerWidth <= 900 ? 0.5 : 1;
+  canvas.width = Math.round(ew * scale);
+  canvas.height = Math.round(eh * scale);
+}
+
 function setAspectRatio(w, h, cssRatio, btnEl) {
   setTimeout(saveDraft, 0);
-  canvas.width = w;
-  canvas.height = h;
+  state.exportW = w;
+  state.exportH = h;
+  applyPreviewCanvasSize();
   const wrap = document.getElementById('canvasWrap');
   wrap.style.aspectRatio = cssRatio;
   if (w > h) {
@@ -3407,8 +3428,10 @@ function tick(ts) {
 }
 
 function render(forExport = false) {
-  const W = canvas.width;
-  const H = canvas.height;
+  const W = state.exportW || 1080;
+  const H = state.exportH || 1920;
+  ctx.save();
+  ctx.scale(canvas.width / W, canvas.height / H);
   ctx.fillStyle = '#0b0d12';
   ctx.fillRect(0, 0, W, H);
 
@@ -3428,7 +3451,7 @@ function render(forExport = false) {
     const dh = vh * scale;
     const hasNativeFilter = typeof ctx.filter !== 'undefined';
     ctx.save();
-    if (hasNativeFilter) ctx.filter = state.filterCss || 'none';
+    if (hasNativeFilter && (forExport || window.innerWidth > 900)) ctx.filter = state.filterCss || 'none';
     ctx.drawImage(activeVid, (W - dw) / 2, (H - dh) / 2, dw, dh);
     ctx.restore();
     if (state.filterTint) {
@@ -3470,6 +3493,7 @@ function render(forExport = false) {
     if (state.currentTime < sub.start || state.currentTime > sub.end) return;
     drawSubtitle(sub, !forExport && sub.id === state.selectedSubId);
   });
+  ctx.restore();
 }
 
 function drawSubtitle(sub, isSelected) {
@@ -4026,6 +4050,9 @@ async function exportVideo() {
   state.currentTime = 0;
   lastSfxCheckTime = -0.01;
 
+  canvas.width = state.exportW || 1080;
+  canvas.height = state.exportH || 1920;
+  render(true);
   const canvasStream = canvas.captureStream(30);
   state.clips.forEach(c => connectClipAudio(c.videoEl));
   if (!state.clips.length && !videoSourceNode && audioCtx) {
@@ -4066,6 +4093,8 @@ async function exportVideo() {
     a.href = URL.createObjectURL(blob);
     a.download = `reels-edited-${Date.now()}.${ext}`;
     a.click();
+    applyPreviewCanvasSize();
+    render();
     btn.disabled = false;
     btn.textContent = '⬇ 영상 저장';
     syncDubAudio(false, 0);
@@ -4368,6 +4397,7 @@ const FILTERS = [
   { name: '🌙 차분한 무드', css: 'brightness(0.94) contrast(1.1) saturate(0.85)', tint: 'rgba(15, 23, 42, 0.22)' },
 ];
 
+applyPreviewCanvasSize();
 initUI();
 initFilmstripDrag();
 openEditorTab('frames');
