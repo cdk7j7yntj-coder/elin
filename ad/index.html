@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="짱곰 광고메이커" />
+<title>🎯 짱곰 광고 이미지 메이커</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #141923;
+    --card: #1b2230;
+    --border: #2a3346;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #FFE033;
+    --accent-fg: #111827;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    padding: 12px 18px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-size: 16px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-title {
+    background: linear-gradient(90deg, #FFE047 0%, #FF8FAB 55%, #72EFDD 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255,224,51,0.16);
+    border: 1px solid rgba(255,224,51,0.4);
+    color: var(--accent);
+    font-weight: 800;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 16px;
+    padding: 16px;
+    max-width: 1440px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; padding: 10px; gap: 12px; }
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sec-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #e5e7eb;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  label.upload-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px;
+    border: 2px dashed #3b4760;
+    border-radius: 12px;
+    background: #10141d;
+    cursor: pointer;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    overflow: hidden;
+  }
+  label.upload-box:hover { border-color: var(--accent); color: #fff; }
+  label.upload-box input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  textarea, input[type="text"], select {
+    width: 100%;
+    background: #0f131b;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  textarea:focus, input:focus, select:focus { outline: none; border-color: var(--accent); }
+  button {
+    cursor: pointer;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 12.5px;
+    padding: 8px 12px;
+  }
+  button.primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+    font-weight: 900;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 5px 10px;
+    font-size: 11.5px;
+    border-radius: 8px;
+    background: #10141d;
+    border: 1px solid var(--border);
+    color: #d1d5db;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: rgba(255,224,51,0.16);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .copy-card {
+    background: #10141d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .copy-card.active {
+    border-color: var(--accent);
+    background: rgba(255,224,51,0.08);
+  }
+  .copy-card small { color: #38bdf8; font-weight: 700; font-size: 10.5px; }
+  .copy-card strong { font-size: 13px; color: #fff; }
+  .copy-card span { font-size: 11.5px; color: var(--muted); }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  .ratio-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ratio-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .ratio-head small { color: var(--muted); font-weight: 600; font-size: 11px; }
+  .canvas-holder {
+    background: #07090d;
+    border: 1px solid #242c3d;
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+  }
+  .canvas-holder canvas {
+    max-width: 100%;
+    max-height: 360px;
+    width: auto;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .color-dot {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); padding: 0;
+  }
+  .color-dot.active { border-color: #fff; transform: scale(1.12); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🎯 <span class="brand-title">짱곰 광고 이미지 메이커</span> <span class="badge">META · INSTA 3종 자동생성</span></div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button class="primary" onclick="downloadAllThree()">⬇ 3종 비율 한꺼번에 저장</button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- Left: Inputs & Auto Copy Generator -->
+  <div class="panel">
+    <div>
+      <div class="sec-title">1️⃣ 상품 · 매장 사진 넣기</div>
+      <label class="upload-box">
+        <span id="imgStatusText">📸 여기를 눌러 이미지 선택</span>
+        <small>사진 1장만 넣으면 3가지 비율에 자동 맞춤돼요</small>
+        <input type="file" id="imgInput" accept="image/*" onchange="handleImgUpload(this)" />
+      </label>
+    </div>
+
+    <div>
+      <div class="sec-title">2️⃣ 제품·서비스 핵심 특징 입력</div>
+      <textarea id="featInput" rows="3" placeholder="예: 속건조 잡는 3초 세럼, 민감성 피부 OK, 오늘만 1+1 무료배송">속건조 잡는 3초 수분크림, 민감성 피부 OK, 오늘만 1+1 특가</textarea>
+      <div style="display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;" id="catChips">
+        <button class="chip active" onclick="setCat('beauty', this)">✨ 뷰티</button>
+        <button class="chip" onclick="setCat('food', this)">🍽️ 맛집/식품</button>
+        <button class="chip" onclick="setCat('fashion', this)">👗 패션/잡화</button>
+        <button class="chip" onclick="setCat('sale', this)">🔥 할인/특가</button>
+        <button class="chip" onclick="setCat('general', this)">💡 일반/브랜드</button>
+      </div>
+      <button class="primary" onclick="generateAdCopies()" style="width:100%; margin-top:8px;">✨ 특징에 맞는 광고문구 자동 생성하기</button>
+    </div>
+
+    <div>
+      <div class="sec-title">3️⃣ 추천 광고문구 고르기 <small>눌러서 바로 적용</small></div>
+      <div id="copyList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+
+    <div>
+      <div class="sec-title">4️⃣ 문구 직접 다듬기</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <input type="text" id="badgeEdit" placeholder="상단 작은 뱃지 (예: 오늘만 특가)" oninput="syncTextEdits()" />
+        <input type="text" id="headEdit" placeholder="메인 헤드라인 (줄바꿈은 / 입력)" oninput="syncTextEdits()" />
+        <input type="text" id="subEdit" placeholder="서브 설명 문구" oninput="syncTextEdits()" />
+        <input type="text" id="ctaEdit" placeholder="하단 버튼 문구 (예: 지금 확인하기 >)" oninput="syncTextEdits()" />
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">5️⃣ 디자인 템플릿 · 포인트 색</div>
+      <div class="chip-row" id="tplChips" style="margin-bottom:8px;">
+        <button class="chip active" onclick="setTpl('gradient', this)">🌙 하단 그라데이션</button>
+        <button class="chip" onclick="setTpl('topbanner', this)">📢 상단 강조형</button>
+        <button class="chip" onclick="setTpl('card', this)">🃏 화이트 카드형</button>
+        <button class="chip" onclick="setTpl('magazine', this)">✨ 매거진 클린</button>
+        <button class="chip" onclick="setTpl('split', this)">⚡ 반반 분할형</button>
+      </div>
+      <div class="chip-row" style="align-items:center;">
+        <span style="font-size:11.5px; color:var(--muted);">포인트색:</span>
+        <button class="color-dot active" style="background:#FFE033;" onclick="setAccent('#FFE033', '#111827', this)"></button>
+        <button class="color-dot" style="background:#FF4D6D;" onclick="setAccent('#FF4D6D', '#FFFFFF', this)"></button>
+        <button class="color-dot" style="background:#38BDF8;" onclick="setAccent('#38BDF8', '#090B10', this)"></button>
+        <button class="color-dot" style="background:#4ADE80;" onclick="setAccent('#4ADE80', '#090B10', this)"></button>
+        <button class="color-dot" style="background:#FFFFFF;" onclick="setAccent('#FFFFFF', '#111827', this)"></button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; font-size:11.5px; color:var(--muted);">
+        <label>문구 크기 <input type="range" id="sizeRange" min="0.7" max="1.4" step="0.05" value="1" oninput="state.textScale=Number(this.value); renderAll();" /></label>
+        <label>어두움(가독성) <input type="range" id="dimRange" min="0" max="0.85" step="0.05" value="0.5" oninput="state.dim=Number(this.value); renderAll();" /></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Live 3-Ratio Output -->
+  <div class="preview-grid">
+    <div class="ratio-card">
+      <div class="ratio-head">
+        <span>📱 1:1 피드 정사각</span>
+        <small>1080 × 1080</small>
+      </div>
+      <div class="canvas-holder"><canvas id="c11" width="1080" height="1080"></canvas></div>
+      <button onclick="downloadOne('c11', 'ad-1x1.png')">⬇ 1:1 저장</button>
+    </div>
+
+    <div class="ratio-card">
+      <div class="ratio-head">
+        <span>📲 9:16 릴스 · 스토리</span>
+        <small>1080 × 1920</small>
+      </div>
+      <div class="canvas-holder"><canvas id="c916" width="1080" height="1920"></canvas></div>
+      <button onclick="downloadOne('c916', 'ad-9x16.png')">⬇ 9:16 저장</button>
+    </div>
+
+    <div class="ratio-card">
+      <div class="ratio-head">
+        <span>🖥️ 1.91:1 가로 배너 · 링크</span>
+        <small>1200 × 628</small>
+      </div>
+      <div class="canvas-holder"><canvas id="c191" width="1200" height="628"></canvas></div>
+      <button onclick="downloadOne('c191', 'ad-1.91x1.png')">⬇ 1.91:1 저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = {
+  img: null,
+  cat: 'beauty',
+  tpl: 'gradient',
+  accent: '#FFE033',
+  accentFg: '#111827',
+  textScale: 1,
+  dim: 0.5,
+  badge: '오늘만 1+1 특가',
+  headline: '속건조 잡는/3초 수분크림',
+  sub: '민감성 피부도 걱정 없이 쫀쫀하게',
+  cta: '지금 혜택 확인하기 >'
+};
+
+function handleImgUpload(input) {
+  const f = input && input.files && input.files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    state.img = img;
+    document.getElementById('imgStatusText').textContent = '✅ ' + f.name;
+    renderAll();
+  };
+  img.src = URL.createObjectURL(f);
+}
+
+function setCat(c, btn) {
+  state.cat = c;
+  document.querySelectorAll('#catChips .chip').forEach(b => b.classList.toggle('active', b === btn));
+  generateAdCopies();
+}
+
+function setTpl(t, btn) {
+  state.tpl = t;
+  document.querySelectorAll('#tplChips .chip').forEach(b => b.classList.toggle('active', b === btn));
+  renderAll();
+}
+
+function setAccent(c, fg, btn) {
+  state.accent = c;
+  state.accentFg = fg;
+  document.querySelectorAll('.color-dot').forEach(b => b.classList.toggle('active', b === btn));
+  renderAll();
+}
+
+function extractKeywords(raw) {
+  const parts = raw.split(/[,.\n\/·|]+/).map(s => s.trim()).filter(Boolean);
+  return {
+    p1: parts[0] || '지금 가장 핫한 아이템',
+    p2: parts[1] || '직접 써보면 다른 퀄리티',
+    p3: parts[2] || '놓치면 아까운 특별 혜택'
+  };
+}
+
+function generateAdCopies() {
+  const raw = document.getElementById('featInput').value.trim();
+  const { p1, p2, p3 } = extractKeywords(raw);
+  const presetsByCat = {
+    beauty: [
+      { tag: '🔥 고민 해결형', badge: '피부 고민 끝', head: `아직도 고민만?/답은 ${p1}`, sub: `${p2} · ${p3}`, cta: '내 피부에 맞춰보기 >' },
+      { tag: '✨ 후기·반전형', badge: '재구매 1위', head: `써본 사람만 아는/${p1}의 차이`, sub: `${p2}까지 한 번에`, cta: '리얼 후기 확인하기 >' },
+      { tag: '🎁 긴급 혜택형', badge: p3, head: `지금만 이 가격/${p1}`, sub: `${p2} · 한정 수량 마감임박`, cta: '오늘 특가 받기 >' },
+      { tag: '💬 질문 후킹형', badge: '3초 체크', head: `${p2} 원한다면?/딱 하나만 바꾸세요`, sub: `${p1} · ${p3}`, cta: '자세히 보러가기 >' }
+    ],
+    food: [
+      { tag: '🤤 시즐·후킹형', badge: '웨이팅 필수 맛집', head: `한 입 먹는 순간/${p1}`, sub: `${p2} · ${p3}`, cta: '위치·메뉴 확인하기 >' },
+      { tag: '🔥 로컬 추천형', badge: '단골 찐추천', head: `요즘 다 여기 가더라/${p1}`, sub: `${p2}에 ${p3}까지`, cta: '지금 예약하기 >' },
+      { tag: '🎁 혜택 강조형', badge: p3, head: `이 구성 실화?/${p1}`, sub: `${p2} 놓치지 마세요`, cta: '혜택 받고 주문하기 >' },
+      { tag: '💬 데이트·모임형', badge: '오늘 저녁 추천', head: `오늘 뭐 먹지?/고민 끝 ${p1}`, sub: `${p2} · ${p3}`, cta: '메뉴 구경하기 >' }
+    ],
+    fashion: [
+      { tag: '👗 핏·스타일형', badge: '데일리 치트키', head: `입는 순간 달라지는/${p1}`, sub: `${p2} · ${p3}`, cta: '코디 보러가기 >' },
+      { tag: '🔥 품절주의형', badge: '주문 폭주 중', head: `올 시즌 무조건/${p1}`, sub: `${p2} · ${p3}`, cta: '컬러별 확인하기 >' },
+      { tag: '🎁 특가 혜택형', badge: p3, head: `지금 쟁여야 할/${p1}`, sub: `${p2} 한정 할인`, cta: '할인가 바로 보기 >' },
+      { tag: '✨ 감성 무드형', badge: 'NEW COLLECTION', head: `꾸안꾸의 정석/${p1}`, sub: `${p2}`, cta: '신상 구경하기 >' }
+    ],
+    sale: [
+      { tag: '⚡ 타임세일형', badge: '마감 임박', head: `오늘 지나면 끝!/${p3}`, sub: `${p1} · ${p2}`, cta: '지금 바로 구매하기 >' },
+      { tag: '💥 가격 파괴형', badge: '역대급 할인', head: `이 가격 다시 없어요/${p1}`, sub: `${p2} · ${p3}`, cta: '특가 선점하기 >' },
+      { tag: '🎁 1+1 혜택형', badge: '한정 수량', head: `하나 가격에 다/${p3}`, sub: `${p1} · ${p2}`, cta: '혜택 적용받기 >' },
+      { tag: '🔥 베스트 특가', badge: '인기 1위', head: `가장 잘 나가는/${p1}`, sub: `${p2} · ${p3}`, cta: '재고 확인하기 >' }
+    ],
+    general: [
+      { tag: '💡 핵심 가치형', badge: 'BEST CHOICE', head: `망설일 이유 없는/${p1}`, sub: `${p2} · ${p3}`, cta: '지금 자세히 보기 >' },
+      { tag: '🎯 비교 우위형', badge: '압도적 만족도', head: `왜 다들 선택할까?/${p1}`, sub: `${p2}까지 완벽하게`, cta: '더 알아보기 >' },
+      { tag: '🎁 프로모션형', badge: p3, head: `지금 시작하면/${p1}`, sub: `${p2} 특별 혜택`, cta: '혜택 확인하기 >' },
+      { tag: '💬 공감 후킹형', badge: '필수 체크', head: `${p2} 찾으셨죠?/정답은 여기`, sub: `${p1} · ${p3}`, cta: '바로 확인하기 >' }
+    ]
+  };
+  const list = presetsByCat[state.cat] || presetsByCat.general;
+  const box = document.getElementById('copyList');
+  box.innerHTML = '';
+  list.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'copy-card' + (idx === 0 ? ' active' : '');
+    btn.innerHTML = `<small>${item.tag} · [${item.badge}]</small><strong>${item.head.replace(/\//g, ' ')}</strong><span>${item.sub}</span>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.copy-card').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      applyCopy(item);
+    };
+    box.appendChild(btn);
+    if (idx === 0) applyCopy(item);
+  });
+}
+
+function applyCopy(item) {
+  state.badge = item.badge;
+  state.headline = item.head;
+  state.sub = item.sub;
+  state.cta = item.cta;
+  document.getElementById('badgeEdit').value = item.badge;
+  document.getElementById('headEdit').value = item.head;
+  document.getElementById('subEdit').value = item.sub;
+  document.getElementById('ctaEdit').value = item.cta;
+  renderAll();
+}
+
+function syncTextEdits() {
+  state.badge = document.getElementById('badgeEdit').value;
+  state.headline = document.getElementById('headEdit').value;
+  state.sub = document.getElementById('subEdit').value;
+  state.cta = document.getElementById('ctaEdit').value;
+  renderAll();
+}
+
+function drawCover(ctx, img, x, y, w, h) {
+  if (!img) {
+    const g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, '#1e293b');
+    g.addColorStop(1, '#0f172a');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.font = `700 ${Math.round(Math.min(w, h) * 0.04)}px Pretendard, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('왼쪽에서 사진을 넣어주세요 📸', x + w / 2, y + h / 2);
+    return;
+  }
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * scale;
+  const dh = img.naturalHeight * scale;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  ctx.restore();
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+  else ctx.rect(x, y, w, h);
+}
+
+function drawAdCanvas(canvasId) {
+  const c = document.getElementById(canvasId);
+  const ctx = c.getContext('2d');
+  const W = c.width;
+  const H = c.height;
+  const isWide = W > H * 1.3;
+  const isTall = H > W * 1.3;
+  const baseUnit = Math.min(W, H) * state.textScale;
+
+  ctx.clearRect(0, 0, W, H);
+
+  if (state.tpl === 'split') {
+    if (isWide) {
+      drawCover(ctx, state.img, 0, 0, W * 0.54, H);
+      ctx.fillStyle = '#0f141e';
+      ctx.fillRect(W * 0.54, 0, W * 0.46, H);
+      drawCopyBlock(ctx, W * 0.77, H * 0.5, W * 0.40, baseUnit * 0.85, 'center', true);
+    } else {
+      const splitY = isTall ? H * 0.58 : H * 0.55;
+      drawCover(ctx, state.img, 0, 0, W, splitY);
+      ctx.fillStyle = '#0f141e';
+      ctx.fillRect(0, splitY, W, H - splitY);
+      drawCopyBlock(ctx, W / 2, splitY + (H - splitY) * 0.5, W * 0.86, baseUnit * 0.9, 'center', true);
+    }
+    return;
+  }
+
+  // Full background photo
+  drawCover(ctx, state.img, 0, 0, W, H);
+
+  if (state.tpl === 'card') {
+    ctx.fillStyle = `rgba(0,0,0,${state.dim * 0.55})`;
+    ctx.fillRect(0, 0, W, H);
+    const pad = isWide ? W * 0.04 : W * 0.06;
+    const cardH = isWide ? H * 0.44 : (isTall ? H * 0.28 : H * 0.34);
+    const cardY = H - cardH - (isTall ? H * 0.10 : pad);
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    roundRectPath(ctx, pad, cardY, W - pad * 2, cardH, 24);
+    ctx.fill();
+    ctx.restore();
+    drawCopyBlock(ctx, W / 2, cardY + cardH / 2, W - pad * 2.6, baseUnit * (isWide ? 0.78 : 0.88), 'center', false);
+    return;
+  }
+
+  if (state.tpl === 'topbanner') {
+    const grad = ctx.createLinearGradient(0, 0, 0, H * 0.62);
+    grad.addColorStop(0, `rgba(9,11,16,${Math.min(0.92, state.dim + 0.32)})`);
+    grad.addColorStop(1, 'rgba(9,11,16,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H * 0.62);
+    const topY = isTall ? H * 0.24 : (isWide ? H * 0.42 : H * 0.28);
+    drawCopyBlock(ctx, W / 2, topY, W * 0.86, baseUnit * (isWide ? 0.82 : 0.96), 'center', true);
+    return;
+  }
+
+  if (state.tpl === 'magazine') {
+    ctx.fillStyle = `rgba(9,11,16,${state.dim * 0.7})`;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(W * 0.04, H * 0.04, W * 0.92, H * 0.92);
+    drawCopyBlock(ctx, W / 2, H * 0.52, W * 0.82, baseUnit * (isWide ? 0.85 : 0.95), 'center', true);
+    return;
+  }
+
+  // Default: 'gradient' (Bottom Gradient)
+  const gStart = isWide ? H * 0.15 : H * 0.38;
+  const grad = ctx.createLinearGradient(0, gStart, 0, H);
+  grad.addColorStop(0, 'rgba(9,11,16,0)');
+  grad.addColorStop(1, `rgba(9,11,16,${Math.min(0.95, state.dim + 0.38)})`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  const yCenter = isTall ? H * 0.75 : (isWide ? H * 0.58 : H * 0.74);
+  drawCopyBlock(ctx, W / 2, yCenter, W * 0.86, baseUnit * (isWide ? 0.82 : 0.95), 'center', true);
+}
+
+function drawCopyBlock(ctx, cx, cy, maxW, unit, align, darkBg) {
+  const lines = (state.headline || '').split('/').map(s => s.trim()).filter(Boolean);
+  const badgeSz = Math.round(unit * 0.032);
+  const headSz = Math.round(unit * 0.072);
+  const subSz = Math.round(unit * 0.036);
+  const ctaSz = Math.round(unit * 0.034);
+
+  const lineH = headSz * 1.18;
+  const blockH = (state.badge ? badgeSz * 2.2 : 0) + lines.length * lineH + (state.sub ? subSz * 1.9 : 0) + (state.cta ? ctaSz * 2.5 : 0);
+  let y = cy - blockH / 2;
+
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+
+  // Badge pill
+  if (state.badge) {
+    ctx.font = `800 ${badgeSz}px Pretendard, sans-serif`;
+    const bw = ctx.measureText(state.badge).width + badgeSz * 1.8;
+    const bh = badgeSz * 1.75;
+    ctx.fillStyle = state.accent;
+    roundRectPath(ctx, cx - bw / 2, y, bw, bh, bh / 2);
+    ctx.fill();
+    ctx.fillStyle = state.accentFg;
+    ctx.fillText(state.badge, cx, y + bh / 2 + 1);
+    y += bh + badgeSz * 0.9;
+  }
+
+  // Headline lines
+  ctx.font = `900 ${headSz}px Pretendard, sans-serif`;
+  lines.forEach((ln, idx) => {
+    ctx.save();
+    if (darkBg) {
+      ctx.shadowColor = 'rgba(0,0,0,0.65)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 3;
+    }
+    ctx.fillStyle = (idx === lines.length - 1 && lines.length > 1) ? (darkBg ? state.accent : '#111827') : (darkBg ? '#FFFFFF' : '#111827');
+    ctx.fillText(ln, cx, y + lineH / 2, maxW);
+    ctx.restore();
+    y += lineH;
+  });
+
+  // Sub copy
+  if (state.sub) {
+    y += subSz * 0.45;
+    ctx.font = `600 ${subSz}px Pretendard, sans-serif`;
+    ctx.fillStyle = darkBg ? 'rgba(243,244,246,0.92)' : '#374151';
+    ctx.fillText(state.sub, cx, y + subSz * 0.5, maxW);
+    y += subSz * 1.6;
+  }
+
+  // CTA Button
+  if (state.cta) {
+    y += ctaSz * 0.45;
+    ctx.font = `800 ${ctaSz}px Pretendard, sans-serif`;
+    const cw = Math.min(maxW, ctx.measureText(state.cta).width + ctaSz * 2.4);
+    const ch = ctaSz * 2.1;
+    ctx.fillStyle = darkBg ? state.accent : '#111827';
+    roundRectPath(ctx, cx - cw / 2, y, cw, ch, 14);
+    ctx.fill();
+    ctx.fillStyle = darkBg ? state.accentFg : '#FFFFFF';
+    ctx.fillText(state.cta, cx, y + ch / 2 + 1);
+  }
+}
+
+function renderAll() {
+  drawAdCanvas('c11');
+  drawAdCanvas('c916');
+  drawAdCanvas('c191');
+}
+
+function downloadOne(canvasId, fileName) {
+  const c = document.getElementById(canvasId);
+  const a = document.createElement('a');
+  a.download = fileName;
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+
+function downloadAllThree() {
+  downloadOne('c11', 'ad-1x1.png');
+  setTimeout(() => downloadOne('c916', 'ad-9x16.png'), 250);
+  setTimeout(() => downloadOne('c191', 'ad-1.91x1.png'), 500);
+}
+
+generateAdCopies();
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => renderAll());
+}
+</script>
+</body>
+</html>
