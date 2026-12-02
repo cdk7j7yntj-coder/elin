@@ -784,7 +784,7 @@
         <input type="file" accept="image/*,video/*" onchange="handleOverlayUpload(this)" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
       </label>
       <button id="quickSplitOvBtn" onclick="splitSelectedOverlay()" style="white-space:nowrap; flex-shrink:0; padding:4px 8px; font-size:11px; background:#0369a1; border-color:#38bdf8; color:#e0f2fe; display:none;" title="빨간 바 위치에서 오버레이 분할">✂️ 오버레이 분할</button>
-      <button id="quickDelOvBtn" onclick="deleteCurrentSelected()" style="white-space:nowrap; flex-shrink:0; padding:4px 8px; font-size:11px; background:#7f1d1d; border-color:#ef4444; color:#fecaca; display:none;" title="선택한 오버레이 삭제">🗑️ 선택 삭제</button>
+      <button id="quickDelOvBtn" onclick="deleteSelectedOverlay()" style="white-space:nowrap; flex-shrink:0; padding:4px 8px; font-size:11px; background:#7f1d1d; border-color:#ef4444; color:#fecaca; display:none;" title="선택한 오버레이 삭제">🗑️ 오버레이 삭제</button>
       <button onclick="deleteCurrentClip()" style="white-space:nowrap; flex-shrink:0; padding:4px 8px; font-size:11px; background:#dc2626; border-color:#dc2626; color:#fff;" title="현재 구간 삭제하고 바로 붙이기">🗑️ 구간삭제</button>
       <button id="trimSilenceBtn" onclick="autoTrimSilence()" style="white-space:nowrap; flex-shrink:0; padding:4px 8px; font-size:11px; background:#0ea5e9; border-color:#0ea5e9; color:#fff;" title="소리 비는 무음 구간 자동으로 잘라내기">🔇 무음정리</button>
       <button id="splitSilenceBtn" onclick="autoSplitSilence()" style="white-space:nowrap; flex-shrink:0; padding:4px 8px; font-size:11px; background:#0369a1; border-color:#0284c7; color:#fff;" title="무음 경계마다 영상을 자동으로 컷 분할">✂️ 무음 자동분할</button>
@@ -1106,7 +1106,7 @@
       <div id="overlayCtrlBox" style="display:none; background:#10131a; border:1px solid #334155; border-radius:10px; padding:9px; margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <strong id="ovSelectedTitle" style="font-size:12px; color:#38bdf8;">오버레이 설정</strong>
-          <button onclick="deleteCurrentSelected()" style="padding:3px 8px; font-size:11px; background:#7f1d1d; border-color:#dc2626; color:#fecaca;">🗑️ 삭제</button>
+          <button onclick="deleteSelectedOverlay()" style="padding:3px 8px; font-size:11px; background:#7f1d1d; border-color:#dc2626; color:#fecaca;">🗑️ 삭제</button>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11px;">
           <label>크기 <input type="range" id="ovWidthRange" min="0.12" max="0.95" step="0.02" value="0.36" oninput="updateSelectedOverlay('widthPct', Number(this.value))" /></label>
@@ -3705,7 +3705,7 @@ function renderTimeline() {
       };
       seg.onpointerdown = (ev) => {
         if (ev.target.classList && ev.target.classList.contains('tl-handle')) return;
-        startOvTrimDrag(ev, ov, 'move');
+        lastSelectedKind = 'overlay'; state.selectedOverlayId = ov.id; startOvTrimDrag(ev, ov, 'move');
       };
       seg.onclick = (ev) => {
         ev.stopPropagation();
@@ -4276,7 +4276,7 @@ function deleteCurrentSelected() {
     deleteSelectedOverlay();
     return;
   }
-  if (lastSelectedKind === 'clip' && state.clips[selectedClipIdx]) {
+  if (lastSelectedKind === 'clip' && document.getElementById('quickClipPanel')?.style.display === 'block' && state.clips[selectedClipIdx]) {
     removeClip(selectedClipIdx, true);
     return;
   }
