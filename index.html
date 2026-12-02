@@ -658,6 +658,7 @@
     <div style="display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap;">
       <button class="btn-accent" onclick="addBlankSubtitle()" style="padding:5px 11px; font-size:12px;">➕ 새 자막 추가</button>
       <button id="autoSubBtn" onclick="autoFillSubtitlesBySpeech()" style="padding:5px 10px; font-size:11.5px; background:#0284c7; border-color:#0284c7; color:#fff;">🎙️ 음성구간 자막채우기</button>
+      <button onclick="clearAllSubtitles()" style="padding:5px 9px; font-size:11.5px; background:#7f1d1d; border-color:#dc2626; color:#fecaca;">🗑️ 자막 전부지우기</button>
       <div class="timeline-chips" id="groupDeleteBar" style="justify-content:center;"></div>
     </div>
     <div id="dubAudioBar" style="display:none; background:var(--panel); border:1px solid #059669; border-radius:9px; padding:5px 9px; font-size:11.5px; align-items:center; gap:7px; flex-wrap:wrap; justify-content:space-between;">
@@ -2323,6 +2324,20 @@ async function autoFillSubtitlesBySpeech() {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '🎙️ 음성구간 자막채우기'; }
   }
+}
+
+function clearAllSubtitles() {
+  if (!state.subtitles.length) {
+    showToast('지울 자막이 없어요!');
+    return;
+  }
+  state.subtitles = [];
+  selectSubtitle(null);
+  saveDraft();
+  renderChips();
+  renderTimeline();
+  render();
+  showToast('🗑️ 자막을 전부 지웠어요! (실수면 ↩️ 뒤로 누르세요)');
 }
 
 function addBlankSubtitle() {
