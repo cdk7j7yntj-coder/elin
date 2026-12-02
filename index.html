@@ -798,7 +798,29 @@
       <button onclick="clearAllSubtitles()" style="padding:5px 9px; font-size:11.5px; background:#7f1d1d; border-color:#dc2626; color:#fecaca;">🗑️ 자막 전부지우기</button>
       <div class="timeline-chips" id="groupDeleteBar" style="justify-content:center;"></div>
     </div>
-    <div id="dubAudioBar" style="display:none; background:var(--panel); border:1px solid #059669; border-radius:9px; padding:5px 9px; font-size:11.5px; align-items:center; gap:7px; flex-wrap:wrap; justify-content:space-between;">
+    <div id="quickClipPanel" style="display:none; background:rgba(15,23,42,0.95); border:1.5px solid #3b82f6; border-radius:12px; padding:10px 12px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:4px;">
+          <strong id="qcTitle" style="font-size:12.5px; color:#60a5fa;">🎬 영상 1 구간 조절</strong>
+          <div style="display:flex; gap:5px;">
+            <button onclick="trimSelectedClipToPlayhead('start')" style="padding:3px 7px; font-size:11px; background:#1e3a8a; border-color:#3b82f6; color:#dbeafe;">📍앞을 빨간바에</button>
+            <button onclick="trimSelectedClipToPlayhead('end')" style="padding:3px 7px; font-size:11px; background:#1e3a8a; border-color:#3b82f6; color:#dbeafe;">📍끝을 빨간바에</button>
+            <button onclick="document.getElementById('quickClipPanel').style.display='none'" style="padding:3px 7px; font-size:11px;">✕</button>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11.5px; align-items:center;">
+          <label style="display:flex; align-items:center; gap:6px; background:#111827; padding:5px 8px; border-radius:8px;">
+            <span style="color:#fbbf24; white-space:nowrap;">앞 시작</span>
+            <input type="range" id="qcStartRange" min="0" max="10" step="0.1" value="0" oninput="onClipSliderChange('start', Number(this.value))" style="flex:1;" />
+            <span id="qcStartVal" style="min-width:34px; text-align:right; color:#e2e8f0;">0.0s</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; background:#111827; padding:5px 8px; border-radius:8px;">
+            <span style="color:#60a5fa; white-space:nowrap;">길이</span>
+            <input type="range" id="qcLenRange" min="0.3" max="10" step="0.1" value="1.5" oninput="onClipSliderChange('len', Number(this.value))" style="flex:1;" />
+            <span id="qcLenVal" style="min-width:34px; text-align:right; color:#e2e8f0;">1.5s</span>
+          </label>
+        </div>
+      </div>
+      <div id="dubAudioBar" style="display:none; background:var(--panel); border:1px solid #059669; border-radius:9px; padding:5px 9px; font-size:11.5px; align-items:center; gap:7px; flex-wrap:wrap; justify-content:space-between;">
       <span id="dubAudioName" style="color:#6ee7b7; font-weight:700; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎙️ 오디오</span>
       <label style="display:flex; align-items:center; gap:4px; color:var(--muted);">볼륨
         <input type="range" id="dubVolRange" min="0" max="1" step="0.05" value="1" oninput="updateDubVol(this.value)" style="width:62px;" />
@@ -3286,6 +3308,66 @@ function setTlZoom(z) {
   if (tr) tr.style.width = (z * 100) + '%';
   renderTimeline();
 }
+let selectedClipIdx = 0;
+function openQuickClipPanel(idx) {
+  selectedClipIdx = idx;
+  const clip = state.clips[idx];
+  const panel = document.getElementById('quickClipPanel');
+  if (!clip || !panel) return;
+  panel.style.display = 'block';
+  const rawMax = Math.max(0.5, clip.rawDuration || (clip.trimStart + clip.clipLen) || 10);
+  document.getElementById('qcTitle').textContent = `🎬 영상 ${idx + 1} 구간 조절 (원본 ${rawMax.toFixed(1)}초)`;
+  const sr = document.getElementById('qcStartRange');
+  const lr = document.getElementById('qcLenRange');
+  sr.max = Math.max(0, rawMax - 0.3).toFixed(1);
+  sr.value = (clip.trimStart || 0).toFixed(1);
+  document.getElementById('qcStartVal').textContent = (clip.trimStart || 0).toFixed(1) + 's';
+  lr.max = Math.max(0.3, rawMax - (clip.trimStart || 0)).toFixed(1);
+  lr.value = (clip.clipLen || 1.5).toFixed(1);
+  document.getElementById('qcLenVal').textContent = (clip.clipLen || 1.5).toFixed(1) + 's';
+}
+
+function onClipSliderChange(kind, val) {
+  const clip = state.clips[selectedClipIdx];
+  if (!clip) return;
+  const rawMax = Math.max(0.5, clip.rawDuration || 10);
+  if (kind === 'start') {
+    const maxS = Math.max(0, rawMax - 0.3);
+    clip.trimStart = Number(Math.min(maxS, Math.max(0, val)).toFixed(2));
+    if (clip.trimStart + clip.clipLen > rawMax) {
+      clip.clipLen = Number(Math.max(0.3, rawMax - clip.trimStart).toFixed(2));
+    }
+  } else {
+    const maxL = Math.max(0.3, rawMax - (clip.trimStart || 0));
+    clip.clipLen = Number(Math.min(maxL, Math.max(0.3, val)).toFixed(2));
+  }
+  openQuickClipPanel(selectedClipIdx);
+  if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
+  if (typeof renderClipsList === 'function') renderClipsList();
+  drawFrame();
+}
+
+function trimSelectedClipToPlayhead(side) {
+  const clip = state.clips[selectedClipIdx];
+  if (!clip) return;
+  let clipStartT = 0;
+  for (let i = 0; i < selectedClipIdx; i++) clipStartT += state.clips[i].clipLen;
+  const rel = state.currentTime - clipStartT;
+  const rawMax = Math.max(0.5, clip.rawDuration || 10);
+  if (side === 'start') {
+    const nextS = Math.max(0, Math.min(clip.trimStart + clip.clipLen - 0.3, clip.trimStart + rel));
+    const diff = nextS - clip.trimStart;
+    clip.trimStart = Number(nextS.toFixed(2));
+    clip.clipLen = Number(Math.max(0.3, clip.clipLen - diff).toFixed(2));
+  } else {
+    clip.clipLen = Number(Math.max(0.3, Math.min(rawMax - clip.trimStart, rel)).toFixed(2));
+  }
+  openQuickClipPanel(selectedClipIdx);
+  if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
+  if (typeof renderClipsList === 'function') renderClipsList();
+  drawFrame();
+}
+
 function startClipTrimDrag(e, clipIdx, side, clipStartT) {
   e.preventDefault();
   e.stopPropagation();
@@ -3431,6 +3513,7 @@ function renderTimeline() {
       delBtn.onclick = (ev) => { ev.stopPropagation(); removeClip(idx, true); };
       seg.onclick = (ev) => {
         ev.stopPropagation();
+        openQuickClipPanel(idx);
         onSeek(startT + 0.01);
         seekBar.value = state.currentTime;
       };
