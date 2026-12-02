@@ -3344,6 +3344,47 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
   window.addEventListener('pointercancel', onUp);
 }
 
+function startOvTrimDrag(e, ov, side) {
+  e.preventDefault();
+  e.stopPropagation();
+  const tracks = document.getElementById('timelineTracks');
+  const trackW = Math.max(200, tracks.clientWidth - 20);
+  const totalDur = Math.max(0.5, state.duration || 10);
+  const startX = e.clientX;
+  const origS = ov.start;
+  const origE = ov.end;
+  const segEl = e.currentTarget && e.currentTarget.parentElement;
+  const lblEl = segEl ? segEl.querySelector('span') : null;
+
+  const onMove = (mv) => {
+    const dt = ((mv.clientX - startX) / trackW) * totalDur;
+    if (side === 'left') {
+      ov.start = Number(Math.max(0, Math.min(origE - 0.2, origS + dt)).toFixed(2));
+    } else {
+      ov.end = Number(Math.min(totalDur, Math.max(origS + 0.2, origE + dt)).toFixed(2));
+    }
+    if (segEl) {
+      segEl.style.left = ((ov.start / totalDur) * 100) + '%';
+      segEl.style.width = Math.max(2, ((ov.end - ov.start) / totalDur) * 100) + '%';
+    }
+    if (lblEl) {
+      const idx = state.overlays.indexOf(ov);
+      lblEl.textContent = `${ov.kind === 'video' ? '🎬' : '🖼️'} 오버레이${idx + 1} (${ov.start.toFixed(1)}~${ov.end.toFixed(1)}s)`;
+    }
+    drawFrame();
+  };
+  const onUp = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    if (typeof renderOverlayList === 'function') renderOverlayList();
+    renderTimeline();
+  };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+}
+
 function renderTimeline() {
   const tracks = document.getElementById('tlTracks');
   const maxLbl = document.getElementById('tlMaxLabel');
@@ -3410,6 +3451,58 @@ function renderTimeline() {
       vRow.appendChild(seg);
     });
     tracks.appendChild(vRow);
+  }
+
+  // Overlay (PIP) track
+  if (state.overlays && state.overlays.length) {
+    const oRow = document.createElement('div');
+    oRow.className = 'tl-row';
+    oRow.style.height = '26px';
+    state.overlays.forEach((ov, idx) => {
+      const seg = document.createElement('div');
+      seg.className = 'tl-bar' + (ov.id === state.selectedOverlayId ? ' active' : '');
+      const leftPct = Math.max(0, (ov.start / totalDur) * 100);
+      const widthPct = Math.max(2, ((ov.end - ov.start) / totalDur) * 100);
+      seg.style.cssText = `left:${leftPct}%; width:${widthPct}%; background:linear-gradient(90deg,#0284c7,#0ea5e9); color:#fff; border:1px solid #7dd3fc; display:flex; align-items:center; justify-content:space-between; padding:0 10px; font-size:10.5px; cursor:pointer;`;
+      const lbl = document.createElement('span');
+      lbl.textContent = `${ov.kind === 'video' ? '🎬' : '🖼️'} 오버레이${idx + 1} (${ov.start.toFixed(1)}~${ov.end.toFixed(1)}s)`;
+      lbl.style.cssText = 'pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+      const delBtn = document.createElement('button');
+      delBtn.textContent = '✕';
+      delBtn.title = '오버레이 삭제';
+      delBtn.style.cssText = 'padding:0 4px; font-size:10px; line-height:14px; background:rgba(220,38,38,0.88); border:none; color:#fff; border-radius:4px; flex-shrink:0; margin-left:3px; cursor:pointer;';
+      delBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        state.overlays = state.overlays.filter(o => o.id !== ov.id);
+        if (state.selectedOverlayId === ov.id) state.selectedOverlayId = state.overlays[0]?.id || null;
+        if (typeof renderOverlayList === 'function') renderOverlayList();
+        renderTimeline();
+        drawFrame();
+      };
+      seg.onclick = (ev) => {
+        ev.stopPropagation();
+        state.selectedOverlayId = ov.id;
+        if (typeof selectTab === 'function') selectTab('sticker');
+        if (typeof renderOverlayList === 'function') renderOverlayList();
+        onSeek(ov.start + 0.01);
+        seekBar.value = state.currentTime;
+        renderTimeline();
+      };
+      const oLeft = document.createElement('div');
+      oLeft.className = 'tl-handle left';
+      oLeft.style.cssText = 'width:10px; background:rgba(255,224,51,0.9); z-index:6; touch-action:none; cursor:ew-resize;';
+      oLeft.onpointerdown = (ev) => startOvTrimDrag(ev, ov, 'left');
+      const oRight = document.createElement('div');
+      oRight.className = 'tl-handle right';
+      oRight.style.cssText = 'width:10px; background:rgba(255,224,51,0.9); z-index:6; touch-action:none; cursor:ew-resize;';
+      oRight.onpointerdown = (ev) => startOvTrimDrag(ev, ov, 'right');
+      seg.appendChild(oLeft);
+      seg.appendChild(lbl);
+      seg.appendChild(delBtn);
+      seg.appendChild(oRight);
+      oRow.appendChild(seg);
+    });
+    tracks.appendChild(oRow);
   }
 
   if (!state.subtitles.length && !state.sfxEvents.length && !state.clips.length) {
