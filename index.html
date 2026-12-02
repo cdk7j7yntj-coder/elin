@@ -5209,23 +5209,34 @@ async function exportVideo() {
   }
   const combined = new MediaStream(tracks);
   const chunks = [];
-  const mimeCandidates = [
-    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-    'video/mp4;codecs=avc1',
-    'video/mp4',
-    'video/webm;codecs=vp9,opus',
-    'video/webm;codecs=vp8,opus',
-    'video/webm',
-  ];
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const isMobileDev = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  const mimeCandidates = isAndroid
+    ? [
+        'video/webm;codecs=vp8,opus',
+        'video/webm;codecs=vp9,opus',
+        'video/webm',
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4',
+      ]
+    : [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4;codecs=avc1',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm',
+      ];
   const mime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
-  const recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 6000000 });
-  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+  const cleanMime = mime.split(';')[0];
+  const recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: isMobileDev ? 3500000 : 6000000 });
+  recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
   recorder.onstop = () => {
-    const ext = mime.includes('mp4') ? 'mp4' : 'webm';
-    const blob = new Blob(chunks, { type: mime });
+    const ext = cleanMime.includes('mp4') ? 'mp4' : 'webm';
+    const blob = new Blob(chunks, { type: cleanMime });
     const filename = `reels-edited-${Date.now()}.${ext}`;
     const url = URL.createObjectURL(blob);
-    window._lastExported = { blob, filename, url, mime };
+    window._lastExported = { blob, filename, url, mime: cleanMime };
 
     const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     if (!isMobile) {
@@ -5245,7 +5256,7 @@ async function exportVideo() {
     showToast(isMobile ? '완성! 아래 버튼으로 갤러리에 저장하세요' : '영상 저장이 완료되었어요!');
   };
 
-  recorder.start();
+  recorder.start(250);
   if (state.clips.length) {
     state.activeClipIdx = -1;
     let expLastTs = performance.now();
