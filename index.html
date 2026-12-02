@@ -827,7 +827,9 @@
             <button onclick="setClipSpeed(1)" style="padding:2px 6px; font-size:10.5px;">1.0x</button>
             <button onclick="setClipSpeed(1.5)" style="padding:2px 6px; font-size:10.5px;">1.5x</button>
             <button onclick="setClipSpeed(2)" style="padding:2px 6px; font-size:10.5px;">2.0x</button>
-            <input type="range" id="qcSpeedRange" min="0.25" max="3.0" step="0.05" value="1" oninput="setClipSpeed(Number(this.value))" style="flex:1; min-width:70px;" />
+            <button onclick="setClipSpeed(4)" style="padding:2px 6px; font-size:10.5px;">4.0x</button>
+            <button onclick="setClipSpeed(7)" style="padding:2px 6px; font-size:10.5px;">7.0x</button>
+            <input type="range" id="qcSpeedRange" min="0.25" max="7.0" step="0.05" value="1" oninput="setClipSpeed(Number(this.value))" style="flex:1; min-width:70px;" />
             <span id="qcSpeedVal" style="min-width:34px; text-align:right; color:#34d399;">1.0x</span>
           </div>
         </div>
@@ -1136,7 +1138,7 @@
           </div>
                     <label id="ovSpeedWrap" style="grid-column:1/-1; display:flex; align-items:center; gap:6px;">
             <span style="color:#34d399; white-space:nowrap;">⚡ 영상 배속</span>
-            <input type="range" id="ovSpeedRange" min="0.25" max="3.0" step="0.05" value="1" oninput="updateSelectedOverlay('speed', Number(this.value)); const el=document.getElementById('ovSpeedVal'); if(el) el.textContent=Number(this.value).toFixed(2)+'x';" style="flex:1;" />
+            <input type="range" id="ovSpeedRange" min="0.25" max="7.0" step="0.05" value="1" oninput="updateSelectedOverlay('speed', Number(this.value)); const el=document.getElementById('ovSpeedVal'); if(el) el.textContent=Number(this.value).toFixed(2)+'x';" style="flex:1;" />
             <span id="ovSpeedVal" style="min-width:36px; text-align:right; color:#34d399;">1.00x</span>
           </label>
           <label>틀 안 사진 확대 <input type="range" id="ovImgZoomRange" min="0.5" max="5.0" step="0.05" value="1" oninput="updateSelectedOverlay('imgZoom', Number(this.value))" /></label>
@@ -3422,11 +3424,11 @@ function setClipSpeed(spd) {
   const clip = state.clips[selectedClipIdx];
   if (!clip) return;
   const oldSpd = clip.speed || 1;
-  const newSpd = Number(Math.max(0.25, Math.min(3.0, spd)).toFixed(2));
+  const newSpd = Number(Math.max(0.25, Math.min(7.0, spd)).toFixed(2));
   const rawSlice = (clip.clipLen || 1.5) * oldSpd;
   clip.speed = newSpd;
   clip.clipLen = Number(Math.max(0.2, Math.min((clip.rawDuration - (clip.trimStart || 0)) / newSpd, rawSlice / newSpd)).toFixed(2));
-  if (clip.videoEl) clip.videoEl.playbackRate = newSpd;
+  if (clip.videoEl) clip.videoEl.playbackRate = Math.min(4.0, newSpd);
   openQuickClipPanel(selectedClipIdx);
   if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
   if (typeof renderClipsList === 'function') renderClipsList();
@@ -4350,7 +4352,7 @@ function drawOverlays(W, H, forExport) {
     if (ov.kind === 'video' && ov.el) {
       const vd = ov.el.duration || 1;
       const ospd = ov.speed || 1;
-      if (ov.el.playbackRate !== ospd) ov.el.playbackRate = ospd;
+      if (ov.el.playbackRate !== ospd) ov.el.playbackRate = Math.min(4.0, ospd);
       const targetT = Math.max(0, ((state.currentTime - ov.start) * ospd) % vd);
       if (state.playing) {
         if (ov.el.paused) ov.el.play().catch(() => {});
