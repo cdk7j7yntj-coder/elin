@@ -3421,6 +3421,7 @@ function openQuickClipPanel(idx) {
 }
 
 function setClipSpeed(spd) {
+  if (typeof pushHistory === 'function') pushHistory();
   const clip = state.clips[selectedClipIdx];
   if (!clip) return;
   const oldSpd = clip.speed || 1;
@@ -3585,6 +3586,7 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
 }
 
 function startOvTrimDrag(e, ov, side) {
+  if (typeof pushHistory === 'function') pushHistory();
   e.preventDefault();
   e.stopPropagation();
   const tracks = document.getElementById('tlTracks') || document.getElementById('timelineTracks');
@@ -3638,6 +3640,7 @@ function startOvTrimDrag(e, ov, side) {
 }
 
 function splitSelectedOverlay() {
+  if (typeof pushHistory === 'function') pushHistory();
   const ov = state.overlays.find(x => x.id === state.selectedOverlayId) || state.overlays[0];
   if (!ov) { showToast('분할할 오버레이가 없어요!'); return; }
   const t = Number(state.currentTime.toFixed(2));
@@ -4137,6 +4140,7 @@ function handleOverlayUpload(input) {
       start: stT,
       end: Math.min(Math.max(state.duration || 5, stT + 3.0), enT),
     };
+    if (typeof pushHistory === 'function') pushHistory();
     state.overlays.push(ov);
     selectOverlay(id);
     renderTimeline();
@@ -4162,7 +4166,8 @@ function handleOverlayUpload(input) {
         start: Number(state.currentTime.toFixed(1)),
         end: Number(state.duration.toFixed(1)),
       };
-      state.overlays.push(ov);
+      if (typeof pushHistory === 'function') pushHistory();
+    state.overlays.push(ov);
       selectOverlay(id);
       renderTimeline();
       render();
@@ -4205,6 +4210,7 @@ function updateSelectedOverlay(prop, val) {
 }
 
 function deleteSelectedOverlay() {
+  if (typeof pushHistory === 'function') pushHistory();
   if (!state.selectedOverlayId) return;
   const idx = state.overlays.findIndex(x => x.id === state.selectedOverlayId);
   if (idx !== -1) {
@@ -5304,14 +5310,35 @@ const historyStack = [];
 let historyIdx = -1;
 let isRestoringHistory = false;
 
+window._histMediaMap = window._histMediaMap || {};
 function captureSnapshot() {
+  const clipsMeta = (state.clips || []).map(c => {
+    if (c.videoEl) window._histMediaMap['clip_' + c.id] = c.videoEl;
+    return {
+      id: c.id, name: c.name, url: c.url, rawDuration: c.rawDuration,
+      trimStart: c.trimStart, clipLen: c.clipLen, speed: c.speed || 1, ready: c.ready
+    };
+  });
+  const overlaysMeta = (state.overlays || []).map(o => {
+    if (o.el) window._histMediaMap['ov_' + o.id] = o.el;
+    return {
+      id: o.id, kind: o.kind, name: o.name, url: o.url, wRatio: o.wRatio,
+      x: o.x, y: o.y, widthPct: o.widthPct, opacity: o.opacity, radius: o.radius,
+      shape: o.shape, feather: o.feather, anim: o.anim, customRatio: o.customRatio,
+      imgZoom: o.imgZoom, imgPanX: o.imgPanX, imgPanY: o.imgPanY, speed: o.speed || 1,
+      start: o.start, end: o.end
+    };
+  });
   return JSON.stringify({
     subtitles: state.subtitles,
     sfxEvents: state.sfxEvents,
+    clips: clipsMeta,
+    overlays: overlaysMeta,
     filterCss: state.filterCss,
     filterObj: state.filterObj,
     filterIntensity: state.filterIntensity,
     selectedSubId: state.selectedSubId,
+    selectedOverlayId: state.selectedOverlayId,
   });
 }
 
@@ -5339,14 +5366,27 @@ function applySnapshot(snapStr) {
     const data = JSON.parse(snapStr);
     state.subtitles = data.subtitles || [];
     state.sfxEvents = data.sfxEvents || [];
+    if (Array.isArray(data.clips)) {
+      state.clips = data.clips.map(cm => Object.assign({}, cm, {
+        videoEl: window._histMediaMap['clip_' + cm.id] || null
+      }));
+    }
+    if (Array.isArray(data.overlays)) {
+      state.overlays = data.overlays.map(om => Object.assign({}, om, {
+        el: window._histMediaMap['ov_' + om.id] || null
+      })).filter(o => o.el);
+    }
     state.filterCss = data.filterCss || 'none';
     state.filterObj = data.filterObj || null;
     state.filterIntensity = data.filterIntensity ?? 100;
     canvas.style.filter = state.filterCss;
+    state.selectedOverlayId = data.selectedOverlayId || null;
     const sel = (data.selectedSubId && state.subtitles.some(x => x.id === data.selectedSubId))
       ? data.selectedSubId
       : (state.subtitles[0] ? state.subtitles[0].id : null);
     selectSubtitle(sel);
+    if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
+    if (typeof renderOverlayList === 'function') renderOverlayList();
     renderChips();
     renderTimeline();
     render();
