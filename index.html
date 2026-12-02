@@ -2044,58 +2044,7 @@ function setShortCutLen(len) {
   document.querySelectorAll('.short-len-btn').forEach(b => {
     b.classList.toggle('btn-accent', Number(b.dataset.len) === len);
   });
-  // Overlay (PIP) track
-  const qDel = document.getElementById('quickDelOvBtn'); if (qDel) qDel.style.display = (state.overlays && state.overlays.length) ? 'inline-flex' : 'none';
-  if (state.overlays && state.overlays.length) {
-    const oRow = document.createElement('div');
-    oRow.className = 'tl-row';
-    oRow.style.height = '26px';
-    state.overlays.forEach((ov, idx) => {
-      const seg = document.createElement('div');
-      seg.className = 'tl-bar' + (ov.id === state.selectedOverlayId ? ' active' : '');
-      const leftPct = Math.max(0, (ov.start / Math.max(0.5, state.duration || 10)) * 100);
-      const widthPct = Math.max(2, ((ov.end - ov.start) / Math.max(0.5, state.duration || 10)) * 100);
-      seg.style.cssText = `left:${leftPct}%; width:${widthPct}%; background:linear-gradient(90deg,#0284c7,#0ea5e9); color:#fff; border:1px solid #7dd3fc; display:flex; align-items:center; justify-content:space-between; padding:0 10px; font-size:10.5px; cursor:pointer;`;
-      const lbl = document.createElement('span');
-      lbl.textContent = `${ov.kind === 'video' ? '🎬' : '🖼️'} 오버레이${idx + 1} (${ov.start.toFixed(1)}~${ov.end.toFixed(1)}s)`;
-      lbl.style.cssText = 'pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
-      const delBtn = document.createElement('button');
-      delBtn.textContent = '✕';
-      delBtn.title = '오버레이 삭제';
-      delBtn.style.cssText = 'padding:0 5px; font-size:10px; line-height:15px; background:rgba(220,38,38,0.95); border:none; color:#fff; border-radius:4px; flex-shrink:0; margin-left:3px; margin-right:12px; z-index:25; position:relative; cursor:pointer;';
-      delBtn.onclick = (ev) => {
-        ev.stopPropagation();
-        state.overlays = state.overlays.filter(o => o.id !== ov.id);
-        if (state.selectedOverlayId === ov.id) state.selectedOverlayId = state.overlays[0]?.id || null;
-        if (typeof renderOverlayList === 'function') renderOverlayList();
-        renderTimeline();
-        render();
-      };
-      seg.onclick = (ev) => {
-        ev.stopPropagation();
-        state.selectedOverlayId = ov.id;
-        if (typeof selectTab === 'function') selectTab('sticker');
-        if (typeof renderOverlayList === 'function') renderOverlayList();
-        onSeek(ov.start + 0.01);
-        seekBar.value = state.currentTime;
-        renderTimeline();
-      };
-      const oLeft = document.createElement('div');
-      oLeft.className = 'tl-handle left';
-      oLeft.style.cssText = 'width:10px; background:rgba(255,224,51,0.9); z-index:6; touch-action:none; cursor:ew-resize;';
-      oLeft.onpointerdown = (ev) => startOvTrimDrag(ev, ov, 'left');
-      const oRight = document.createElement('div');
-      oRight.className = 'tl-handle right';
-      oRight.style.cssText = 'width:10px; background:rgba(255,224,51,0.9); z-index:6; touch-action:none; cursor:ew-resize;';
-      oRight.onpointerdown = (ev) => startOvTrimDrag(ev, ov, 'right');
-      seg.appendChild(oLeft);
-      seg.appendChild(lbl);
-      seg.appendChild(delBtn);
-      seg.appendChild(oRight);
-      oRow.appendChild(seg);
-    });
-    tracks.appendChild(oRow);
-  }
+
 
   if (state.clips.length) {
     state.clips.forEach(c => {
@@ -3445,7 +3394,7 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
   const clip = state.clips[clipIdx];
   if (!clip) return;
   if (typeof pushHistory === 'function') pushHistory();
-  const tracks = document.getElementById('timelineTracks');
+  const tracks = document.getElementById('tlTracks') || document.getElementById('timelineTracks');
   const trackW = Math.max(200, tracks.clientWidth - 20);
   const frozenTotalDur = Math.max(0.5, state.duration || 10);
   const startX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
@@ -3513,6 +3462,59 @@ function renderTimeline() {
   ph.id = 'tlPlayhead';
   ph.style.left = Math.min(100, Math.max(0, (state.currentTime / state.duration) * 100)) + '%';
   tracks.appendChild(ph);
+
+  // Overlay (PIP) track
+  const qDel = document.getElementById('quickDelOvBtn'); if (qDel) qDel.style.display = (state.overlays && state.overlays.length) ? 'inline-flex' : 'none';
+  if (state.overlays && state.overlays.length) {
+    const oRow = document.createElement('div');
+    oRow.className = 'tl-row';
+    oRow.style.height = '26px';
+    state.overlays.forEach((ov, idx) => {
+      const seg = document.createElement('div');
+      seg.className = 'tl-bar' + (ov.id === state.selectedOverlayId ? ' active' : '');
+      const leftPct = Math.max(0, (ov.start / Math.max(0.5, state.duration || 10)) * 100);
+      const widthPct = Math.max(2, ((ov.end - ov.start) / Math.max(0.5, state.duration || 10)) * 100);
+      seg.style.cssText = `left:${leftPct}%; width:${widthPct}%; background:linear-gradient(90deg,#0284c7,#0ea5e9); color:#fff; border:1px solid #7dd3fc; display:flex; align-items:center; justify-content:space-between; padding:0 10px; font-size:10.5px; cursor:pointer;`;
+      const lbl = document.createElement('span');
+      lbl.textContent = `${ov.kind === 'video' ? '🎬' : '🖼️'} 오버레이${idx + 1} (${ov.start.toFixed(1)}~${ov.end.toFixed(1)}s)`;
+      lbl.style.cssText = 'pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+      const delBtn = document.createElement('button');
+      delBtn.textContent = '✕';
+      delBtn.title = '오버레이 삭제';
+      delBtn.style.cssText = 'padding:0 5px; font-size:10px; line-height:15px; background:rgba(220,38,38,0.95); border:none; color:#fff; border-radius:4px; flex-shrink:0; margin-left:3px; margin-right:12px; z-index:25; position:relative; cursor:pointer;';
+      delBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        state.overlays = state.overlays.filter(o => o.id !== ov.id);
+        if (state.selectedOverlayId === ov.id) state.selectedOverlayId = state.overlays[0]?.id || null;
+        if (typeof renderOverlayList === 'function') renderOverlayList();
+        renderTimeline();
+        render();
+      };
+      seg.onclick = (ev) => {
+        ev.stopPropagation();
+        state.selectedOverlayId = ov.id;
+        if (typeof selectTab === 'function') selectTab('sticker');
+        if (typeof renderOverlayList === 'function') renderOverlayList();
+        onSeek(ov.start + 0.01);
+        seekBar.value = state.currentTime;
+        renderTimeline();
+      };
+      const oLeft = document.createElement('div');
+      oLeft.className = 'tl-handle left';
+      oLeft.style.cssText = 'width:10px; background:rgba(255,224,51,0.9); z-index:6; touch-action:none; cursor:ew-resize;';
+      oLeft.onpointerdown = (ev) => startOvTrimDrag(ev, ov, 'left');
+      const oRight = document.createElement('div');
+      oRight.className = 'tl-handle right';
+      oRight.style.cssText = 'width:10px; background:rgba(255,224,51,0.9); z-index:6; touch-action:none; cursor:ew-resize;';
+      oRight.onpointerdown = (ev) => startOvTrimDrag(ev, ov, 'right');
+      seg.appendChild(oLeft);
+      seg.appendChild(lbl);
+      seg.appendChild(delBtn);
+      seg.appendChild(oRight);
+      oRow.appendChild(seg);
+    });
+    tracks.appendChild(oRow);
+  }
 
   // Render video clip segments track at top of timeline
   if (state.clips.length) {
