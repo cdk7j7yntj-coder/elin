@@ -653,6 +653,7 @@
   <div class="mid-col">
     <div style="display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap;">
       <button class="btn-accent" onclick="addBlankSubtitle()" style="padding:5px 11px; font-size:12px;">➕ 새 자막 추가</button>
+      <button id="autoSubBtn" onclick="autoFillSubtitlesBySpeech()" style="padding:5px 10px; font-size:11.5px; background:#0284c7; border-color:#0284c7; color:#fff;">🎙️ 음성구간 자막채우기</button>
       <div class="timeline-chips" id="groupDeleteBar" style="justify-content:center;"></div>
     </div>
     <div id="dubAudioBar" style="display:none; background:var(--panel); border:1px solid #059669; border-radius:9px; padding:5px 9px; font-size:11.5px; align-items:center; gap:7px; flex-wrap:wrap; justify-content:space-between;">
@@ -924,6 +925,18 @@ const SFX_LIST = [
   { id: 'shutter', name: '📸 찰칵! (셔터)' },
   { id: 'boom', name: '🥁 두둥! (강조)' },
   { id: 'type', name: '⌨️ 타닥! (타자)' },
+  { id: 'chat', name: '💬 까톡! (메시지)' },
+  { id: 'sparkle', name: '🪄 뾰로롱~ (반짝)' },
+  { id: 'correct', name: '⭕ 딩동댕! (정답)' },
+  { id: 'wrong', name: '❌ 땡! (오답)' },
+  { id: 'click', name: '👆 딸깍! (클릭)' },
+  { id: 'whistle', name: '😙 휘유~ (감탄)' },
+  { id: 'drumroll', name: '🥁 두구두구 (긴장)' },
+  { id: 'confetti', name: '🎉 팡! (폭죽)' },
+  { id: 'swipe', name: '⚡ 휙! (빠른전환)' },
+  { id: 'coin', name: '🪙 띠링! (득템)' },
+  { id: 'bulb', name: '💡 띵! (아이디어)' },
+  { id: 'sigh', name: '😮‍💨 삐질~ (당황)' },
 ];
 
 const state = {
@@ -1079,6 +1092,134 @@ function playSfx(id, destNode = null) {
       osc.connect(g); connectOut(g);
       osc.start(now + offset); osc.stop(now + offset + 0.035);
     });
+  } else if (id === 'chat') {
+    [987.77, 1318.51].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.055);
+      g.gain.setValueAtTime(0.32, now + i * 0.055);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.14);
+      osc.connect(g); connectOut(g);
+      osc.start(now + i * 0.055); osc.stop(now + i * 0.055 + 0.15);
+    });
+  } else if (id === 'sparkle') {
+    [1046.5, 1318.5, 1568, 2093, 2637].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.045);
+      g.gain.setValueAtTime(0.22, now + i * 0.045);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.25);
+      osc.connect(g); connectOut(g);
+      osc.start(now + i * 0.045); osc.stop(now + i * 0.045 + 0.26);
+    });
+  } else if (id === 'correct') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.08);
+      g.gain.setValueAtTime(0.3, now + i * 0.08);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+      osc.connect(g); connectOut(g);
+      osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.26);
+    });
+  } else if (id === 'wrong') {
+    [220, 175].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now + i * 0.14);
+      g.gain.setValueAtTime(0.24, now + i * 0.14);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.18);
+      osc.connect(g); connectOut(g);
+      osc.start(now + i * 0.14); osc.stop(now + i * 0.14 + 0.19);
+    });
+  } else if (id === 'click') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1400, now);
+    osc.frequency.exponentialRampToValueAtTime(300, now + 0.025);
+    g.gain.setValueAtTime(0.45, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.035);
+  } else if (id === 'whistle') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(750, now);
+    osc.frequency.exponentialRampToValueAtTime(1550, now + 0.22);
+    osc.frequency.exponentialRampToValueAtTime(1180, now + 0.36);
+    g.gain.setValueAtTime(0.28, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.39);
+  } else if (id === 'drumroll') {
+    for (let i = 0; i < 8; i++) {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(160 + i * 8, now + i * 0.065);
+      g.gain.setValueAtTime(0.25, now + i * 0.065);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.055);
+      osc.connect(g); connectOut(g);
+      osc.start(now + i * 0.065); osc.stop(now + i * 0.065 + 0.06);
+    }
+  } else if (id === 'confetti') {
+    const bufSize = audioCtx.sampleRate * 0.16;
+    const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.8);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.55, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    src.connect(g); connectOut(g);
+    src.start(now);
+  } else if (id === 'swipe') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(950, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.12);
+    g.gain.setValueAtTime(0.32, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.14);
+  } else if (id === 'coin') {
+    [987.77, 1318.51].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, now + i * 0.075);
+      g.gain.setValueAtTime(0.14, now + i * 0.075);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.25);
+      osc.connect(g); connectOut(g);
+      osc.start(now + i * 0.075); osc.stop(now + i * 0.075 + 0.26);
+    });
+  } else if (id === 'bulb') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1760, now);
+    g.gain.setValueAtTime(0.3, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.46);
+  } else if (id === 'sigh') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(160, now + 0.45);
+    g.gain.setValueAtTime(0.3, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.48);
   }
 }
 
@@ -2038,6 +2179,126 @@ function snapSelectedSubToCurrentClip() {
   renderTimeline();
   render();
   showToast(`🧲 현재 장면(${sub.start.toFixed(1)}s~${sub.end.toFixed(1)}s)에 딱 맞췄어요!`);
+}
+
+async function autoFillSubtitlesBySpeech() {
+  if (!state.clips.length && !state.hasVideo) {
+    showToast('먼저 영상을 넣어주세요!');
+    return;
+  }
+  const btn = document.getElementById('autoSubBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 음성 분석중...'; }
+  showToast('🎙️ 말소리 구간을 분석해서 자막 틀을 채우는 중...');
+  try {
+    ensureAudio();
+    const ctxA = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const sources = state.clips.length
+      ? state.clips
+      : [{ url: video.src, trimStart: 0, clipLen: state.duration }];
+    const decodedCache = new Map();
+    const speechRanges = [];
+    let globalOffset = 0;
+
+    for (const c of sources) {
+      let buf = decodedCache.get(c.url);
+      if (!buf) {
+        const res = await fetch(c.url);
+        const ab = await res.arrayBuffer();
+        buf = await ctxA.decodeAudioData(ab);
+        decodedCache.set(c.url, buf);
+      }
+      if (!buf || buf.numberOfChannels === 0) {
+        globalOffset += c.clipLen;
+        continue;
+      }
+      const sr = buf.sampleRate;
+      const ch = buf.getChannelData(0);
+      const s0 = Math.max(0, Math.floor(c.trimStart * sr));
+      const s1 = Math.min(buf.length, Math.floor((c.trimStart + c.clipLen) * sr));
+      const winSec = 0.05;
+      const winSamples = Math.max(1, Math.floor(winSec * sr));
+      const energies = [];
+      let maxRms = 0;
+      for (let i = s0; i < s1; i += winSamples) {
+        const stop = Math.min(s1, i + winSamples);
+        let sum = 0;
+        for (let j = i; j < stop; j++) sum += ch[j] * ch[j];
+        const rms = Math.sqrt(sum / Math.max(1, stop - i));
+        if (rms > maxRms) maxRms = rms;
+        energies.push(rms);
+      }
+      if (maxRms >= 0.004) {
+        const threshold = Math.max(0.012, maxRms * 0.09);
+        const active = energies.map(r => r >= threshold);
+        // Bridge gaps < 0.35s
+        let gapStart = -1;
+        for (let i = 0; i < active.length; i++) {
+          if (!active[i] && gapStart === -1) gapStart = i;
+          if ((active[i] || i === active.length - 1) && gapStart !== -1) {
+            const gapEnd = active[i] ? i : i + 1;
+            if (gapEnd - gapStart < 7) {
+              for (let k = gapStart; k < gapEnd; k++) active[k] = true;
+            }
+            gapStart = -1;
+          }
+        }
+        let segS = -1;
+        for (let i = 0; i < active.length; i++) {
+          if (active[i] && segS === -1) segS = i;
+          if ((!active[i] || i === active.length - 1) && segS !== -1) {
+            const segE = active[i] ? i + 1 : i;
+            const st = Number((globalOffset + Math.max(0, segS * winSec - 0.08)).toFixed(1));
+            const en = Number((globalOffset + Math.min(c.clipLen, segE * winSec + 0.08)).toFixed(1));
+            if (en - st >= 0.35) {
+              speechRanges.push({ start: st, end: en });
+            }
+            segS = -1;
+          }
+        }
+      }
+      globalOffset += c.clipLen;
+    }
+
+    if (!speechRanges.length) {
+      showToast('음성이 감지된 구간이 없어요!');
+      return;
+    }
+
+    const refSub = state.subtitles.find(s => s.id === state.selectedSubId) || state.subtitles[state.subtitles.length - 1];
+    let firstNewId = null;
+    speechRanges.forEach((rg, idx) => {
+      const id = 'sub_' + Date.now() + '_' + idx;
+      if (!firstNewId) firstNewId = id;
+      state.subtitles.push({
+        id,
+        text: `자막 ${state.subtitles.length + 1}`,
+        font: refSub ? refSub.font : 'Pretendard',
+        size: refSub ? refSub.size : 68,
+        weight: refSub ? refSub.weight : 700,
+        color: refSub ? refSub.color : '#FFFFFF',
+        accentColor: refSub ? (refSub.accentColor || '#FFE047') : '#FFE047',
+        stroke: refSub ? refSub.stroke : '#111827',
+        thinStroke: refSub ? !!refSub.thinStroke : true,
+        bg: refSub ? refSub.bg : null,
+        bgRadius: refSub ? (refSub.bgRadius || 8) : 8,
+        x: refSub ? refSub.x : 0.5,
+        y: refSub ? refSub.y : 0.72,
+        start: rg.start,
+        end: rg.end,
+        anim: refSub ? (refSub.anim || 'none') : 'none',
+        effect: refSub ? (refSub.effect || 'softShadow') : 'softShadow',
+      });
+    });
+    saveDraft();
+    if (firstNewId) selectSubtitle(firstNewId);
+    renderChips();
+    render();
+    showToast(`🎙️ 말소리 구간 ${speechRanges.length}곳에 자막 틀을 자동으로 채웠어요!`);
+  } catch (err) {
+    showToast('오디오를 읽을 수 없어요. 소리가 있는 MP4 영상인지 확인해 주세요!');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🎙️ 음성구간 자막채우기'; }
+  }
 }
 
 function addBlankSubtitle() {
