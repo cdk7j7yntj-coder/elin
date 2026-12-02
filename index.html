@@ -703,13 +703,13 @@
         <button onclick="snapSelectedSubToCurrentClip()" style="padding:2px 7px; font-size:10.5px; background:#0f766e; border-color:#14b8a6; color:#fff;">🧲 이 장면에 맞추기</button>
         <button onclick="applyStyleToAllSubtitles()" style="padding:2px 7px; font-size:10.5px; background:#6d28d9; border-color:#8b5cf6; color:#fff;">📋 전체 자막 스타일 통일</button>
       </div>
-      <div style="display:flex; gap:8px; align-items:center; font-size:11px; color:var(--muted);">
-        <span style="min-width:26px;">시작</span>
-        <input type="range" id="quickStartRange" min="0" max="15" step="0.05" value="0" oninput="updateSelected('start', Number(this.value))" style="flex:1;" />
-        <span id="quickStartVal" style="min-width:30px; color:var(--text);">0.0s</span>
-        <span style="min-width:16px;">끝</span>
-        <input type="range" id="quickEndRange" min="0.1" max="15" step="0.05" value="3" oninput="updateSelected('end', Number(this.value))" style="flex:1;" />
-        <span id="quickEndVal" style="min-width:30px; color:var(--text);">3.0s</span>
+      <div style="display:flex; gap:5px; align-items:center; font-size:11px; color:var(--muted); flex-wrap:wrap;">
+        <button onclick="snapStartToPlayhead()" style="padding:2px 6px; font-size:10px; background:#7f1d1d; border-color:#ef4444; color:#fecaca;" title="시작을 빨간 기둥 위치에 맞추기">📍시작</button>
+        <input type="range" id="quickStartRange" min="0" max="15" step="0.05" value="0" oninput="updateSelected('start', Number(this.value))" style="flex:1; min-width:50px;" />
+        <span id="quickStartVal" style="min-width:28px; color:var(--text);">0.0s</span>
+        <button onclick="snapEndToPlayhead()" style="padding:2px 6px; font-size:10px; background:#7f1d1d; border-color:#ef4444; color:#fecaca;" title="끝을 빨간 기둥 위치에 맞추기">📍끝</button>
+        <input type="range" id="quickEndRange" min="0.1" max="15" step="0.05" value="3" oninput="updateSelected('end', Number(this.value))" style="flex:1; min-width:50px;" />
+        <span id="quickEndVal" style="min-width:28px; color:var(--text);">3.0s</span>
       </div>
     </div>
     <div class="transport">
@@ -2109,6 +2109,7 @@ function getClipBoundaries() {
 
 function snapTimeToClip(t, threshold = 0.25, excludeSubId = null) {
   const pts = state.clips.length ? getClipBoundaries() : [0, Number(state.duration.toFixed(2))];
+  pts.push(Number(state.currentTime.toFixed(2)));
   state.subtitles.forEach(sb => {
     if (sb.id === excludeSubId) return;
     pts.push(Number(sb.start.toFixed(2)));
@@ -2155,6 +2156,22 @@ function applyStyleToAllSubtitles() {
   saveDraft();
   render();
   showToast(`📋 총 ${state.subtitles.length}개 자막을 전부 똑같은 스타일·위치로 맞췄어요!`);
+}
+
+function snapStartToPlayhead() {
+  const sub = state.subtitles.find(s => s.id === state.selectedSubId);
+  if (!sub) return;
+  const t = Number(Math.min(sub.end - 0.1, Math.max(0, state.currentTime)).toFixed(1));
+  updateSelected('start', t);
+  showToast(`📍 시작을 빨간바(${t.toFixed(1)}s)에 맞췄어요!`);
+}
+
+function snapEndToPlayhead() {
+  const sub = state.subtitles.find(s => s.id === state.selectedSubId);
+  if (!sub) return;
+  const t = Number(Math.max(sub.start + 0.1, Math.min(state.duration, state.currentTime)).toFixed(1));
+  updateSelected('end', t);
+  showToast(`📍 끝을 빨간바(${t.toFixed(1)}s)에 맞췄어요!`);
 }
 
 function snapSelectedSubToCurrentClip() {
