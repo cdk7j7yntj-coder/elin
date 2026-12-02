@@ -1699,6 +1699,7 @@ function openTrimPicker(url, fileName, rawDur, cutLen, allowSliceAll = true) {
     desc.textContent = `${fileName} (${trimModalRawDur.toFixed(1)}s)`;
     if (sliceBtn) sliceBtn.style.display = allowSliceAll ? '' : 'none';
 
+    initFilmstripDrag();
     updateFilmstripUI();
     generateFilmstripThumbs(url, trimModalRawDur);
     modal.style.display = 'flex';
@@ -4314,10 +4315,10 @@ if (document.fonts && document.fonts.ready) {
       <div id="filmDimLeft" style="position:absolute; top:0; bottom:0; left:0; background:rgba(0,0,0,0.65); pointer-events:none;"></div>
       <div id="filmDimRight" style="position:absolute; top:0; bottom:0; right:0; background:rgba(0,0,0,0.65); pointer-events:none;"></div>
       <div id="filmSelBox" style="position:absolute; top:0; bottom:0; border-top:3px solid #FACC15; border-bottom:3px solid #FACC15; box-sizing:border-box; cursor:grab;">
-        <div id="filmHandleL" style="position:absolute; left:0; top:0; bottom:0; width:14px; background:#FACC15; display:flex; align-items:center; justify-content:center; cursor:ew-resize; border-radius:4px 0 0 4px;">
+        <div id="filmHandleL" style="position:absolute; left:-4px; top:0; bottom:0; width:20px; touch-action:none; background:#FACC15; display:flex; align-items:center; justify-content:center; cursor:ew-resize; border-radius:4px 0 0 4px;">
           <div style="width:2px; height:18px; background:#111; border-radius:2px;"></div>
         </div>
-        <div id="filmHandleR" style="position:absolute; right:0; top:0; bottom:0; width:14px; background:#FACC15; display:flex; align-items:center; justify-content:center; cursor:ew-resize; border-radius:0 4px 4px 0;">
+        <div id="filmHandleR" style="position:absolute; right:-4px; top:0; bottom:0; width:20px; touch-action:none; background:#FACC15; display:flex; align-items:center; justify-content:center; cursor:ew-resize; border-radius:0 4px 4px 0;">
           <div style="width:2px; height:18px; background:#111; border-radius:2px;"></div>
         </div>
       </div>
