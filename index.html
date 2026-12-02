@@ -1037,6 +1037,19 @@ function ensureAudio() {
   }
 }
 
+
+function connectClipAudio(vEl) {
+  if (!vEl || vEl._audioConnected) return;
+  ensureAudio();
+  if (!audioCtx || !sfxDest) return;
+  try {
+    const src = audioCtx.createMediaElementSource(vEl);
+    src.connect(audioCtx.destination);
+    src.connect(sfxDest);
+    vEl._audioConnected = true;
+  } catch (_) {}
+}
+
 function playSfx(id, destNode = null) {
   ensureAudio();
   const now = audioCtx.currentTime;
@@ -3017,6 +3030,7 @@ function tick(ts) {
       if (state.activeClipIdx !== info.idx) {
         state.clips.forEach((c, i) => { if (i !== info.idx) c.videoEl.pause(); });
         state.activeClipIdx = info.idx;
+        connectClipAudio(info.clip.videoEl);
         info.clip.videoEl.muted = false;
         info.clip.videoEl.currentTime = info.localTime;
         info.clip.videoEl.play().catch(() => { info.clip.videoEl.muted = true; info.clip.videoEl.play().catch(() => {}); });
@@ -3674,7 +3688,8 @@ async function exportVideo() {
   lastSfxCheckTime = -0.01;
 
   const canvasStream = canvas.captureStream(30);
-  if (!videoSourceNode && audioCtx) {
+  state.clips.forEach(c => connectClipAudio(c.videoEl));
+  if (!state.clips.length && !videoSourceNode && audioCtx) {
     try {
       videoSourceNode = audioCtx.createMediaElementSource(video);
       videoSourceNode.connect(audioCtx.destination);
@@ -3695,11 +3710,14 @@ async function exportVideo() {
   }
   const combined = new MediaStream(tracks);
   const chunks = [];
-  const mime = MediaRecorder.isTypeSupported('video/mp4')
-    ? 'video/mp4'
-    : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
-      ? 'video/webm;codecs=vp9,opus'
-      : 'video/webm');
+  const mimeCandidates = [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/mp4',
+    'video/webm',
+  ];
+  const mime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
   const recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 6000000 });
   recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
   recorder.onstop = () => {
@@ -3727,7 +3745,9 @@ async function exportVideo() {
       if (info && state.activeClipIdx !== info.idx) {
         state.clips.forEach((c, i) => { if (i !== info.idx) c.videoEl.pause(); });
         state.activeClipIdx = info.idx;
-        info.clip.videoEl.muted = true;
+        connectClipAudio(info.clip.videoEl);
+        info.clip.videoEl.muted = false;
+        info.clip.videoEl.volume = 1;
         info.clip.videoEl.currentTime = info.localTime;
         info.clip.videoEl.play().catch(() => {});
       }
