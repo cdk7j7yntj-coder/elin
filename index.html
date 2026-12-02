@@ -1070,6 +1070,15 @@
           <label>크기 <input type="range" id="ovWidthRange" min="0.12" max="0.95" step="0.02" value="0.36" oninput="updateSelectedOverlay('widthPct', Number(this.value))" /></label>
           <label>투명도 <input type="range" id="ovOpacityRange" min="0.1" max="1" step="0.05" value="1" oninput="updateSelectedOverlay('opacity', Number(this.value))" /></label>
           <label>모서리 둥글기 <input type="range" id="ovRadiusRange" min="0" max="80" step="2" value="16" oninput="updateSelectedOverlay('radius', Number(this.value))" /></label>
+          <label>페더(부드러운 번짐) <input type="range" id="ovFeatherRange" min="0" max="45" step="1" value="0" oninput="updateSelectedOverlay('feather', Number(this.value))" /></label>
+          <div style="grid-column:1/-1; display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <span style="color:#94a3b8; font-size:11px;">모양:</span>
+            <button type="button" class="ov-shape-btn" data-shape="rect" onclick="updateSelectedOverlay('shape', 'rect')" style="padding:3px 7px; font-size:11px;">⬜ 사각</button>
+            <button type="button" class="ov-shape-btn" data-shape="circle" onclick="updateSelectedOverlay('shape', 'circle')" style="padding:3px 7px; font-size:11px;">⚪ 원형</button>
+            <button type="button" class="ov-shape-btn" data-shape="heart" onclick="updateSelectedOverlay('shape', 'heart')" style="padding:3px 7px; font-size:11px;">❤️ 하트</button>
+            <button type="button" class="ov-shape-btn" data-shape="star" onclick="updateSelectedOverlay('shape', 'star')" style="padding:3px 7px; font-size:11px;">⭐ 별</button>
+            <button type="button" class="ov-shape-btn" data-shape="diamond" onclick="updateSelectedOverlay('shape', 'diamond')" style="padding:3px 7px; font-size:11px;">💎 다이아</button>
+          </div>
           <div style="display:flex; gap:4px; align-items:center;">
             <input type="number" id="ovStartInput" step="0.1" min="0" style="padding:3px 5px; font-size:11px;" onchange="updateSelectedOverlay('start', Number(this.value))" />~
             <input type="number" id="ovEndInput" step="0.1" min="0.1" style="padding:3px 5px; font-size:11px;" onchange="updateSelectedOverlay('end', Number(this.value))" />초
@@ -3754,6 +3763,41 @@ function renderOverlayList() {
   });
 }
 
+function buildOvShapePath(c, x, y, w, h, shape, r) {
+  c.beginPath();
+  if (shape === 'circle') {
+    c.ellipse(x + w / 2, y + h / 2, Math.max(1, w / 2), Math.max(1, h / 2), 0, 0, Math.PI * 2);
+  } else if (shape === 'diamond') {
+    c.moveTo(x + w / 2, y);
+    c.lineTo(x + w, y + h / 2);
+    c.lineTo(x + w / 2, y + h);
+    c.lineTo(x, y + h / 2);
+    c.closePath();
+  } else if (shape === 'star') {
+    const cx = x + w / 2, cy = y + h / 2;
+    const rx = w / 2, ry = h / 2;
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+      const rad = i % 2 === 0 ? 1 : 0.44;
+      const px = cx + Math.cos(ang) * rx * rad;
+      const py = cy + Math.sin(ang) * ry * rad;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath();
+  } else if (shape === 'heart') {
+    const cx = x + w / 2;
+    c.moveTo(cx, y + h * 0.92);
+    c.bezierCurveTo(x + w * 0.05, y + h * 0.62, x, y + h * 0.25, x + w * 0.28, y + h * 0.14);
+    c.bezierCurveTo(x + w * 0.44, y + h * 0.08, cx, y + h * 0.26, cx, y + h * 0.30);
+    c.bezierCurveTo(cx, y + h * 0.26, x + w * 0.56, y + h * 0.08, x + w * 0.72, y + h * 0.14);
+    c.bezierCurveTo(x + w, y + h * 0.25, x + w * 0.95, y + h * 0.62, cx, y + h * 0.92);
+    c.closePath();
+  } else {
+    if (c.roundRect) c.roundRect(x, y, w, h, r);
+    else c.rect(x, y, w, h);
+  }
+}
+
 function drawOverlays(W, H, forExport) {
   state.overlays.forEach(ov => {
     if (state.currentTime < ov.start || state.currentTime > ov.end) {
@@ -3780,12 +3824,34 @@ function drawOverlays(W, H, forExport) {
 
     ctx.save();
     ctx.globalAlpha = ov.opacity ?? 1;
+    const shape = ov.shape || 'rect';
+    const feather = Number(ov.feather || 0);
     const r = Math.min(ov.radius || 0, dw / 2, dh / 2);
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(dx, dy, dw, dh, r);
-    else ctx.rect(dx, dy, dw, dh);
-    ctx.clip();
-    ctx.drawImage(ov.el, dx, dy, dw, dh);
+    if (feather > 0) {
+      if (!window._ovMaskCvs) window._ovMaskCvs = document.createElement('canvas');
+      const mc = window._ovMaskCvs;
+      const cw = Math.max(4, Math.round(dw));
+      const ch = Math.max(4, Math.round(dh));
+      if (mc.width !== cw || mc.height !== ch) { mc.width = cw; mc.height = ch; }
+      const mctx = mc.getContext('2d');
+      mctx.clearRect(0, 0, cw, ch);
+      mctx.save();
+      const pad = Math.min(feather * 1.15, cw * 0.25, ch * 0.25);
+      mctx.filter = `blur(${feather}px)`;
+      mctx.fillStyle = '#fff';
+      buildOvShapePath(mctx, pad, pad, cw - pad * 2, ch - pad * 2, shape, r);
+      mctx.fill();
+      mctx.restore();
+      mctx.save();
+      mctx.globalCompositeOperation = 'source-in';
+      mctx.drawImage(ov.el, 0, 0, cw, ch);
+      mctx.restore();
+      ctx.drawImage(mc, dx, dy, dw, dh);
+    } else {
+      buildOvShapePath(ctx, dx, dy, dw, dh, shape, r);
+      ctx.clip();
+      ctx.drawImage(ov.el, dx, dy, dw, dh);
+    }
     ctx.restore();
 
     if (!forExport && ov.id === state.selectedOverlayId) {
