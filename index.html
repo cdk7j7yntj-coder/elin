@@ -5209,24 +5209,15 @@ async function exportVideo() {
   }
   const combined = new MediaStream(tracks);
   const chunks = [];
-  const isAndroid = /Android/i.test(navigator.userAgent);
   const isMobileDev = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  const mimeCandidates = isAndroid
-    ? [
-        'video/webm;codecs=vp8,opus',
-        'video/webm;codecs=vp9,opus',
-        'video/webm',
-        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-        'video/mp4',
-      ]
-    : [
-        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-        'video/mp4;codecs=avc1',
-        'video/mp4',
-        'video/webm;codecs=vp9,opus',
-        'video/webm;codecs=vp8,opus',
-        'video/webm',
-      ];
+  const mimeCandidates = [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4;codecs=avc1',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm',
+  ];
   const mime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
   const cleanMime = mime.split(';')[0];
   const recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: isMobileDev ? 3500000 : 6000000 });
