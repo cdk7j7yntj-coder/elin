@@ -1134,6 +1134,11 @@
             <input type="number" id="ovStartInput" step="0.1" min="0" style="padding:3px 5px; font-size:11px;" onchange="updateSelectedOverlay('start', Number(this.value))" />~
             <input type="number" id="ovEndInput" step="0.1" min="0.1" style="padding:3px 5px; font-size:11px;" onchange="updateSelectedOverlay('end', Number(this.value))" />초
           </div>
+          <label style="grid-column:1/-1; display:flex; align-items:center; gap:6px;">
+            <span style="color:#38bdf8; white-space:nowrap;">구간</span>
+            <input type="range" id="ovStartRange" min="0" max="30" step="0.1" value="0" oninput="setOvTimeRange('start', Number(this.value))" style="flex:1;" />
+            <input type="range" id="ovEndRange" min="0.1" max="30" step="0.1" value="3" oninput="setOvTimeRange('end', Number(this.value))" style="flex:1;" />
+          </label>
         </div>
       </div>
 
@@ -3526,13 +3531,13 @@ function startOvTrimDrag(e, ov, side) {
     const curX = mv.clientX !== undefined ? mv.clientX : (mv.touches && mv.touches[0] ? mv.touches[0].clientX : startX);
     const dt = ((curX - startX) / trackW) * totalDur;
     if (side === 'left') {
-      let nS = Math.max(0, Math.min(origE - 0.2, origS + dt)); if (Math.abs(nS - state.currentTime) <= 0.35 && state.currentTime <= origE - 0.2) nS = state.currentTime; ov.start = Number(nS.toFixed(2));
+      let nS = Math.max(0, Math.min(origE - 0.1, origS + dt)); if (Math.abs(nS - state.currentTime) <= 0.35 && state.currentTime <= origE - 0.1) nS = state.currentTime; ov.start = Number(nS.toFixed(2));
     } else {
-      let nE = Math.min(totalDur, Math.max(origS + 0.2, origE + dt)); if (Math.abs(nE - state.currentTime) <= 0.35 && state.currentTime >= origS + 0.2) nE = state.currentTime; ov.end = Number(nE.toFixed(2));
+      let nE = Math.min(totalDur, Math.max(origS + 0.1, origE + dt)); if (Math.abs(nE - state.currentTime) <= 0.35 && state.currentTime >= origS + 0.1) nE = state.currentTime; ov.end = Number(nE.toFixed(2));
     }
     if (segEl) {
       segEl.style.left = ((ov.start / totalDur) * 100) + '%';
-      segEl.style.width = Math.max(2, ((ov.end - ov.start) / totalDur) * 100) + '%';
+      segEl.style.width = Math.max(0.4, ((ov.end - ov.start) / totalDur) * 100) + '%';
     }
     if (lblEl) {
       const idx = state.overlays.indexOf(ov);
@@ -3602,7 +3607,7 @@ function renderTimeline() {
       const seg = document.createElement('div');
       seg.className = 'tl-bar' + (ov.id === state.selectedOverlayId ? ' active' : '');
       const leftPct = Math.max(0, (ov.start / Math.max(0.5, state.duration || 10)) * 100);
-      const widthPct = Math.max(2, ((ov.end - ov.start) / Math.max(0.5, state.duration || 10)) * 100);
+      const widthPct = Math.max(0.4, ((ov.end - ov.start) / Math.max(0.5, state.duration || 10)) * 100);
       seg.style.cssText = `left:${leftPct}%; width:${widthPct}%; background:linear-gradient(90deg,#0284c7,#0ea5e9); color:#fff; border:1px solid #7dd3fc; display:flex; align-items:center; justify-content:space-between; padding:0 10px; font-size:10.5px; cursor:pointer;`;
       const lbl = document.createElement('span');
       lbl.textContent = `${ov.kind === 'video' ? '🎬' : '🖼️'} 오버레이${idx + 1} (${ov.start.toFixed(1)}~${ov.end.toFixed(1)}s)`;
@@ -4168,6 +4173,20 @@ function buildOvShapePath(c, x, y, w, h, shape, r) {
   }
 }
 
+function setOvTimeRange(which, val) {
+  const ov = state.overlays.find(x => x.id === state.selectedOverlayId);
+  if (!ov) return;
+  const maxD = Math.max(0.5, state.duration || 10);
+  if (which === 'start') {
+    ov.start = Number(Math.max(0, Math.min(ov.end - 0.1, val)).toFixed(2));
+  } else {
+    ov.end = Number(Math.min(maxD, Math.max(ov.start + 0.1, val)).toFixed(2));
+  }
+  const si = document.getElementById('ovStartInput'); if (si) si.value = ov.start.toFixed(1);
+  const ei = document.getElementById('ovEndInput'); if (ei) ei.value = ov.end.toFixed(1);
+  renderTimeline();
+  render();
+}
 function setOvAspect(val) {
   const ov = state.overlays.find(x => x.id === state.selectedOverlayId);
   if (!ov) return;
