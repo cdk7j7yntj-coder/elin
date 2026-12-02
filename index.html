@@ -1423,22 +1423,7 @@ function applyComboSet(setObj) {
 }
 
 
-const FILTERS = [
-  { name: '원본', css: 'none', tint: null },
-  { name: '🧈 버터 크림', css: 'brightness(1.07) contrast(0.94) saturate(1.08) sepia(0.14)', tint: 'rgba(255, 232, 160, 0.16)' },
-  { name: '🥛 밀키 파스텔', css: 'brightness(1.12) contrast(0.88) saturate(0.92)', tint: 'rgba(255, 250, 245, 0.16)' },
-  { name: '🍑 피치 블러쉬', css: 'brightness(1.06) saturate(1.15) hue-rotate(-8deg)', tint: 'rgba(255, 175, 165, 0.14)' },
-  { name: '🌆 골든아워', css: 'brightness(1.04) contrast(1.06) saturate(1.22) sepia(0.22)', tint: 'rgba(255, 170, 80, 0.16)' },
-  { name: '🎞️ 코닥 필름', css: 'contrast(1.12) saturate(1.15) sepia(0.26)', tint: 'rgba(220, 145, 70, 0.18)' },
-  { name: '🌿 포레스트 민트', css: 'brightness(1.03) contrast(1.02) saturate(1.08) hue-rotate(8deg)', tint: 'rgba(130, 230, 195, 0.12)' },
-  { name: '✨ 화사하게', css: 'brightness(1.08) contrast(1.05) saturate(1.12)', tint: 'rgba(255, 255, 255, 0.10)' },
-  { name: '🍽️ 음식 선명', css: 'contrast(1.12) saturate(1.28) brightness(1.04)', tint: 'rgba(255, 120, 60, 0.08)' },
-  { name: '☀️ 따뜻한 필름', css: 'sepia(0.18) saturate(1.18) brightness(1.05)', tint: 'rgba(255, 190, 90, 0.14)' },
-  { name: '🌊 시원한 모던', css: 'saturate(1.05) contrast(1.08) hue-rotate(-6deg)', tint: 'rgba(56, 189, 248, 0.14)' },
-  { name: '🎞️ 빈티지', css: 'sepia(0.35) contrast(0.95) brightness(0.98)', tint: 'rgba(180, 120, 60, 0.24)' },
-  { name: '🖤 감성 흑백', css: 'grayscale(1) contrast(1.12)', tint: 'rgba(20, 20, 25, 0.25)' },
-  { name: '🌙 차분한 무드', css: 'brightness(0.94) contrast(1.1) saturate(0.85)', tint: 'rgba(15, 23, 42, 0.22)' },
-];
+
 
 function setAspectRatio(w, h, cssRatio, btnEl) {
   setTimeout(saveDraft, 0);
@@ -4003,6 +3988,23 @@ window.addEventListener('keydown', (e) => {
     showToast('🗑 선택한 자막을 삭제했어요!');
   }
 });
+
+const FILTERS = [
+  { name: '원본', css: 'none', tint: null },
+  { name: '🧈 버터 크림', css: 'brightness(1.07) contrast(0.94) saturate(1.08) sepia(0.14)', tint: 'rgba(255, 232, 160, 0.16)' },
+  { name: '🥛 밀키 파스텔', css: 'brightness(1.12) contrast(0.88) saturate(0.92)', tint: 'rgba(255, 250, 245, 0.16)' },
+  { name: '🍑 피치 블러쉬', css: 'brightness(1.06) saturate(1.15) hue-rotate(-8deg)', tint: 'rgba(255, 175, 165, 0.14)' },
+  { name: '🌆 골든아워', css: 'brightness(1.04) contrast(1.06) saturate(1.22) sepia(0.22)', tint: 'rgba(255, 170, 80, 0.16)' },
+  { name: '🎞️ 코닥 필름', css: 'contrast(1.12) saturate(1.15) sepia(0.26)', tint: 'rgba(220, 145, 70, 0.18)' },
+  { name: '🌿 포레스트 민트', css: 'brightness(1.03) contrast(1.02) saturate(1.08) hue-rotate(8deg)', tint: 'rgba(130, 230, 195, 0.12)' },
+  { name: '✨ 화사하게', css: 'brightness(1.08) contrast(1.05) saturate(1.12)', tint: 'rgba(255, 255, 255, 0.10)' },
+  { name: '🍽️ 음식 선명', css: 'contrast(1.12) saturate(1.28) brightness(1.04)', tint: 'rgba(255, 120, 60, 0.08)' },
+  { name: '☀️ 따뜻한 필름', css: 'sepia(0.18) saturate(1.18) brightness(1.05)', tint: 'rgba(255, 190, 90, 0.14)' },
+  { name: '🌊 시원한 모던', css: 'saturate(1.05) contrast(1.08) hue-rotate(-6deg)', tint: 'rgba(56, 189, 248, 0.14)' },
+  { name: '🎞️ 빈티지', css: 'sepia(0.35) contrast(0.95) brightness(0.98)', tint: 'rgba(180, 120, 60, 0.24)' },
+  { name: '🖤 감성 흑백', css: 'grayscale(1) contrast(1.12)', tint: 'rgba(20, 20, 25, 0.25)' },
+  { name: '🌙 차분한 무드', css: 'brightness(0.94) contrast(1.1) saturate(0.85)', tint: 'rgba(15, 23, 42, 0.22)' },
+];
 
 initUI();
 openEditorTab('frames');
