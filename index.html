@@ -993,6 +993,12 @@
           <option value="stopmotion">⚡ 키치 스톱모션 (뚝뚝 흔들)</option>
           <option value="rainbow">🌈 파스텔 무지개 순환</option>
           </select>
+          <div style="display:flex; align-items:center; gap:6px; margin-top:5px;">
+            <span style="font-size:11.5px; color:var(--muted);">애니메이션 속도:</span>
+            <button onclick="changeAnimSpeed(-0.2)" style="padding:3px 9px; font-size:12px;">-</button>
+            <strong id="subAnimSpeedVal" style="min-width:34px; text-align:center; color:#38bdf8; font-size:12.5px;">1.0x</strong>
+            <button onclick="changeAnimSpeed(0.2)" style="padding:3px 9px; font-size:12px;">+</button>
+          </div>
         </div>
         <div class="field full">
           <label>글자 꾸미기 효과</label>
@@ -2707,6 +2713,7 @@ function selectSubtitle(id) {
     document.getElementById('quickFont').value = sub.font;
     const qa = document.getElementById('quickAnim'); if (qa) qa.value = sub.anim || 'none';
     const qas = document.getElementById('qpAnimSpeedVal'); if (qas) qas.textContent = ((sub.animSpeed || 1.0)).toFixed(1) + 'x';
+    const sas = document.getElementById('subAnimSpeedVal'); if (sas) sas.textContent = ((sub.animSpeed || 1.0)).toFixed(1) + 'x';
     const qcp = document.getElementById('quickColorPicker');
     if (qcp && /^#[0-9a-fA-F]{6}$/.test(sub.color || '')) qcp.value = sub.color;
     document.getElementById('quickSizeRange').value = sub.size;
@@ -3103,6 +3110,8 @@ function changeAnimSpeed(delta) {
   sub.animSpeed = next;
   const el = document.getElementById('qpAnimSpeedVal');
   if (el) el.textContent = next.toFixed(1) + 'x';
+  const el2 = document.getElementById('subAnimSpeedVal');
+  if (el2) el2.textContent = next.toFixed(1) + 'x';
   saveDraft();
   triggerAnimPreview();
 }
@@ -4659,12 +4668,17 @@ document.getElementById('projInput').addEventListener('change', (e) => {
         canvas.width = data.width;
         canvas.height = data.height;
       }
+      if (state.subtitles.length) {
+        const eo = document.getElementById('emptyOverlay');
+        if (eo) eo.classList.add('hidden');
+      }
       saveDraft();
       selectSubtitle(state.subtitles[0] ? state.subtitles[0].id : null);
       renderChips();
+      renderTimeline();
       renderSfxList();
       render();
-      showToast('저장된 작업을 불러왔어요!');
+      showToast('✅ 자막·설정을 불러왔어요! 이제 📁 영상 넣기로 영상만 다시 넣어주세요.');
     } catch (_) {
       showToast('올바른 작업 파일(.json)이 아니에요');
     }
