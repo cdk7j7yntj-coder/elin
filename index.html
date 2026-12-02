@@ -701,10 +701,10 @@
       </div>
       <div style="display:flex; gap:8px; align-items:center; font-size:11px; color:var(--muted);">
         <span style="min-width:26px;">시작</span>
-        <input type="range" id="quickStartRange" min="0" max="15" step="0.1" value="0" oninput="updateSelected('start', Number(this.value))" style="flex:1;" />
+        <input type="range" id="quickStartRange" min="0" max="15" step="0.05" value="0" oninput="updateSelected('start', Number(this.value))" style="flex:1;" />
         <span id="quickStartVal" style="min-width:30px; color:var(--text);">0.0s</span>
         <span style="min-width:16px;">끝</span>
-        <input type="range" id="quickEndRange" min="0.5" max="15" step="0.1" value="3" oninput="updateSelected('end', Number(this.value))" style="flex:1;" />
+        <input type="range" id="quickEndRange" min="0.1" max="15" step="0.05" value="3" oninput="updateSelected('end', Number(this.value))" style="flex:1;" />
         <span id="quickEndVal" style="min-width:30px; color:var(--text);">3.0s</span>
       </div>
     </div>
@@ -1269,7 +1269,7 @@ function addDecoSticker(d) {
     x: 0.5,
     y: 0.35,
     start,
-    end: Math.max(start + 0.5, end),
+    end: Math.max(start + 0.1, end),
     anim: 'pop',
   });
   selectSubtitle(id);
@@ -1361,7 +1361,7 @@ function applyComboSet(setObj) {
       x: it.x || 0.5,
       y: it.y || 0.5,
       start,
-      end: Math.max(start + 0.5, end),
+      end: Math.max(start + 0.1, end),
       anim: 'pop',
       groupId: gid,
       groupName: setObj.name,
@@ -2019,7 +2019,7 @@ function addSubtitleWithFrame(frame) {
     x: 0.5,
     y: frame.y,
     start,
-    end: Math.max(start + 0.5, end),
+    end: Math.max(start + 0.1, end),
     anim: 'pop',
   };
   state.subtitles.push(sub);
@@ -2332,7 +2332,7 @@ function addBlankSubtitle() {
     x: refSub ? refSub.x : 0.5,
     y: refSub ? refSub.y : 0.5,
     start,
-    end: Math.max(start + 0.5, end),
+    end: Math.max(start + 0.1, end),
     anim: refSub ? (refSub.anim || 'none') : 'none',
     effect: refSub ? (refSub.effect || 'softShadow') : 'softShadow',
   });
@@ -2483,7 +2483,7 @@ function renderTimeline() {
     const bar = document.createElement('div');
     bar.className = 'tl-bar' + (s.id === state.selectedSubId ? ' active' : '');
     const leftPct = Math.max(0, (s.start / state.duration) * 100);
-    const widthPct = Math.max(4, ((s.end - s.start) / state.duration) * 100);
+    const widthPct = Math.max(1.5, ((s.end - s.start) / state.duration) * 100);
     bar.style.left = leftPct + '%';
     bar.style.width = Math.min(100 - leftPct, widthPct) + '%';
     bar.textContent = (s.text || '자막').replace(/\n/g, ' ').slice(0, 12);
@@ -3004,11 +3004,11 @@ window.addEventListener('pointermove', (e) => {
     const sub = state.subtitles.find(s => s.id === d.id);
     if (sub) {
       if (d.mode === 'left') {
-        const rawS = Math.max(0, Math.min(d.origEnd - 0.3, d.origStart + dt));
-        sub.start = Number(Math.min(d.origEnd - 0.3, snapTimeToClip(rawS)).toFixed(1));
+        const rawS = Math.max(0, Math.min(d.origEnd - 0.1, d.origStart + dt));
+        sub.start = Number(Math.min(d.origEnd - 0.1, snapTimeToClip(rawS)).toFixed(1));
       } else if (d.mode === 'right') {
-        const rawE = Math.min(state.duration, Math.max(d.origStart + 0.3, d.origEnd + dt));
-        sub.end = Number(Math.max(d.origStart + 0.3, snapTimeToClip(rawE)).toFixed(1));
+        const rawE = Math.min(state.duration, Math.max(d.origStart + 0.1, d.origEnd + dt));
+        sub.end = Number(Math.max(d.origStart + 0.1, snapTimeToClip(rawE)).toFixed(1));
       } else {
         const len = d.origEnd - d.origStart;
         let ns = Math.max(0, Math.min(state.duration - len, d.origStart + dt));
