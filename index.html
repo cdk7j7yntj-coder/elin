@@ -642,6 +642,7 @@
         <button onclick="updateSelected('accentColor','#4ADE80')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#4ADE80;border:1.5px solid #64748b;" title="부분 강조 민트"></button>
         <input type="color" id="quickAccentPicker" value="#ffe047" oninput="updateSelected('accentColor', this.value)" style="width:24px;height:20px;padding:0;border:none;background:transparent;cursor:pointer;" title="부분 강조색 직접 고르기" />
         <button onclick="wrapAccentStar()" style="padding:2px 7px; font-size:10.5px; background:#1e293b; border-color:#475569; color:#FFE047;">*강조* 넣기</button>
+        <button onclick="snapSelectedSubToCurrentClip()" style="padding:2px 7px; font-size:10.5px; background:#0f766e; border-color:#14b8a6; color:#fff;">🧲 이 장면에 맞추기</button>
       </div>
       <div style="display:flex; gap:8px; align-items:center; font-size:11px; color:var(--muted);">
         <span style="min-width:26px;">시작</span>
@@ -1876,10 +1877,78 @@ function stepFontSize(delta) {
   render();
 }
 
+function getClipBoundaries() {
+  const pts = [0];
+  let acc = 0;
+  state.clips.forEach(c => {
+    acc = Number((acc + c.clipLen).toFixed(2));
+    pts.push(acc);
+  });
+  return pts;
+}
+
+function snapTimeToClip(t, threshold = 0.28) {
+  if (!state.clips.length) return t;
+  const pts = getClipBoundaries();
+  let best = t;
+  let minD = threshold;
+  for (const b of pts) {
+    const d = Math.abs(t - b);
+    if (d <= minD) {
+      minD = d;
+      best = b;
+    }
+  }
+  return best;
+}
+
+function snapSelectedSubToCurrentClip() {
+  const sub = state.subtitles.find(s => s.id === state.selectedSubId);
+  if (!sub) return;
+  if (!state.clips.length) {
+    sub.start = 0;
+    sub.end = Number(state.duration.toFixed(1));
+  } else {
+    let acc = 0;
+    let found = null;
+    for (let i = 0; i < state.clips.length; i++) {
+      const c = state.clips[i];
+      const st = Number(acc.toFixed(1));
+      const en = Number((acc + c.clipLen).toFixed(1));
+      if (state.currentTime <= acc + c.clipLen || i === state.clips.length - 1) {
+        found = { st, en };
+        break;
+      }
+      acc += c.clipLen;
+    }
+    if (found) {
+      sub.start = found.st;
+      sub.end = Math.max(found.st + 0.3, found.en);
+    }
+  }
+  saveDraft();
+  selectSubtitle(sub.id);
+  renderTimeline();
+  render();
+  showToast(`🧲 현재 장면(${sub.start.toFixed(1)}s~${sub.end.toFixed(1)}s)에 딱 맞췄어요!`);
+}
+
 function addBlankSubtitle() {
   const id = 'sub_' + Date.now();
-  const start = Number(state.currentTime.toFixed(1));
-  const end = Number(Math.min(state.duration, start + 3.0).toFixed(1));
+  let start = Number(state.currentTime.toFixed(1));
+  let end = Number(Math.min(state.duration, start + 3.0).toFixed(1));
+  if (state.clips.length) {
+    let acc = 0;
+    for (let i = 0; i < state.clips.length; i++) {
+      const c = state.clips[i];
+      if (state.currentTime <= acc + c.clipLen || i === state.clips.length - 1) {
+        start = Number(acc.toFixed(1));
+        end = Number((acc + c.clipLen).toFixed(1));
+        break;
+      }
+      acc += c.clipLen;
+    }
+  }
   state.subtitles.push({
     id,
     text: '새 자막 입력',
@@ -2565,14 +2634,20 @@ window.addEventListener('pointermove', (e) => {
     const sub = state.subtitles.find(s => s.id === d.id);
     if (sub) {
       if (d.mode === 'left') {
-        sub.start = Number(Math.max(0, Math.min(d.origEnd - 0.3, d.origStart + dt)).toFixed(1));
+        const rawS = Math.max(0, Math.min(d.origEnd - 0.3, d.origStart + dt));
+        sub.start = Number(Math.min(d.origEnd - 0.3, snapTimeToClip(rawS)).toFixed(1));
       } else if (d.mode === 'right') {
-        sub.end = Number(Math.min(state.duration, Math.max(d.origStart + 0.3, d.origEnd + dt)).toFixed(1));
+        const rawE = Math.min(state.duration, Math.max(d.origStart + 0.3, d.origEnd + dt));
+        sub.end = Number(Math.max(d.origStart + 0.3, snapTimeToClip(rawE)).toFixed(1));
       } else {
         const len = d.origEnd - d.origStart;
-        const ns = Math.max(0, Math.min(state.duration - len, d.origStart + dt));
+        let ns = Math.max(0, Math.min(state.duration - len, d.origStart + dt));
+        const snapS = snapTimeToClip(ns, 0.25);
+        const snapE = snapTimeToClip(ns + len, 0.25);
+        if (snapS !== ns) ns = snapS;
+        else if (snapE !== ns + len) ns = Math.max(0, snapE - len);
         sub.start = Number(ns.toFixed(1));
-        sub.end = Number((ns + len).toFixed(1));
+        sub.end = Number(Math.min(state.duration, ns + len).toFixed(1));
       }
       document.getElementById('subStart').value = sub.start;
       document.getElementById('subEnd').value = sub.end;
