@@ -720,11 +720,20 @@
 
   <!-- Right: Simple 3-Step Controls -->
   <div class="controls-col">
+    <div id="bookmarkBar" style="position:sticky; top:0; z-index:15; background:var(--bg); padding:4px 0 8px; display:flex; gap:5px; flex-wrap:wrap; border-bottom:1px solid var(--border); margin-bottom:4px;">
+      <button class="tl-chip bm-btn active" data-target="frames" onclick="openEditorTab('frames', this)">💬 프레임·색</button>
+      <button class="tl-chip bm-btn" data-target="subedit" onclick="openEditorTab('subedit', this)">✏️ 자막수정</button>
+      <button class="tl-chip bm-btn" data-target="filter" onclick="openEditorTab('filter', this)">🎨 필터</button>
+      <button class="tl-chip bm-btn" data-target="clips" onclick="openEditorTab('clips', this)">✂️ 컷순서</button>
+      <button class="tl-chip bm-btn" data-target="sticker" onclick="openEditorTab('sticker', this)">✨ 스티커</button>
+      <button class="tl-chip bm-btn" data-target="sfx" onclick="openEditorTab('sfx', this)">🔊 효과음</button>
+      <button class="tl-chip bm-btn" data-target="all" onclick="openEditorTab('all', this)">📑 전체</button>
+    </div>
     
     
     
     <!-- Multi-Cut Sequence Section -->
-    <div class="section" id="clipsSection">
+    <div class="section" id="clipsSection" data-tab="clips">
       <div class="section-title">
         <span>✂️ 1~2초 컷 이어붙이기</span>
         <small id="clipsSummary">여러 영상을 넣으면 1.5초씩 자동 연결돼요</small>
@@ -739,7 +748,7 @@
     </div>
 
     <!-- Video Filter Section -->
-    <div class="section">
+    <div class="section" data-tab="filter">
       <div class="section-title">
         <span>🎨 영상 색감 필터</span>
         <small>음식·브이로그 톤 맞추기</small>
@@ -753,7 +762,7 @@
     </div>
 
     <!-- Step 1: Frame Presets -->
-    <div class="section">
+    <div class="section" data-tab="frames">
       <div class="section-title">
         <span>1️⃣ 자막 프레임 (14종)</span>
         <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--accent); cursor:pointer;">
@@ -764,7 +773,7 @@
     </div>
 
     <!-- Step 2: Edit Selected Subtitle -->
-    <div class="section" id="subEditorSection">
+    <div class="section" id="subEditorSection" data-tab="subedit">
       <div class="section-title">
         <span>2️⃣ 선택한 자막 수정</span>
         <button class="btn-danger" id="delSubBtn" onclick="deleteSelectedSubtitle()" style="padding:4px 9px; font-size:12px;" disabled>🗑 삭제</button>
@@ -819,7 +828,7 @@
 
     
     <!-- Step 4: Deco Stickers & Ornaments -->
-    <div class="section">
+    <div class="section" data-tab="sticker">
       <div class="section-title">
         <span>4️⃣ 꾸미기 아이콘 · 특수문자 스티커</span>
         <small>누르면 화면에 얹혀서 드래그·크기조절 돼요</small>
@@ -828,7 +837,7 @@
     </div>
 
     <!-- Step 3: Sound Effects -->
-    <div class="section">
+    <div class="section" data-tab="sfx">
       <div class="section-title">
         <span>3️⃣ 효과음 넣기</span>
         <small>현재 재생 위치에 쏙 들어가요</small>
@@ -1651,6 +1660,19 @@ function deleteGroup(groupId) {
   renderChips();
   render();
   showToast('세트를 한 번에 삭제했어요!');
+}
+
+function openEditorTab(tabName, btnEl) {
+  document.querySelectorAll('.bm-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) {
+    btnEl.classList.add('active');
+  } else {
+    const match = document.querySelector(`.bm-btn[data-target="${tabName}"]`);
+    if (match) match.classList.add('active');
+  }
+  document.querySelectorAll('.controls-col .section[data-tab]').forEach(sec => {
+    sec.style.display = (tabName === 'all' || sec.dataset.tab === tabName) ? 'flex' : 'none';
+  });
 }
 
 function initUI() {
@@ -3160,6 +3182,7 @@ document.getElementById('projInput').addEventListener('change', (e) => {
 });
 
 initUI();
+openEditorTab('frames');
 renderClipList();
 loadDraft();
 render();
