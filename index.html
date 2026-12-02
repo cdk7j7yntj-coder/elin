@@ -3661,7 +3661,7 @@ function renderTimeline() {
         ev.stopPropagation();
         lastSelectedKind = 'overlay';
         state.selectedOverlayId = ov.id;
-        if (typeof selectTab === 'function') selectTab('sticker');
+        if (typeof switchTab === 'function') switchTab('sticker'); else if (typeof selectTab === 'function') selectTab('sticker');
         if (typeof renderOverlayList === 'function') renderOverlayList();
         onSeek(ov.start + 0.01);
         seekBar.value = state.currentTime;
@@ -4126,8 +4126,15 @@ function handleOverlayUpload(input) {
 }
 
 function selectOverlay(id) {
+  if (id) {
+    lastSelectedKind = 'overlay';
+    state.selectedSubId = null;
+    const qp = document.getElementById('quickClipPanel'); if (qp) qp.style.display = 'none';
+    const qep = document.getElementById('quickEditPanel'); if (qep) qep.style.display = 'none';
+    if (typeof switchTab === 'function') switchTab('sticker');
+    else if (typeof switchTab === 'function') switchTab('sticker'); else if (typeof selectTab === 'function') selectTab('sticker');
+  }
   state.selectedOverlayId = id;
-  if (id) state.selectedSubId = null;
   renderOverlayList();
   const ov = state.overlays.find(x => x.id === id);
   const box = document.getElementById('overlayCtrlBox');
