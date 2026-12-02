@@ -3677,6 +3677,43 @@ function tick(ts) {
   if (state.playing) requestAnimationFrame(tick);
 }
 
+function handleCollageUpload(inp) {
+  const files = [...(inp.files || [])];
+  if (!files.length) return;
+  if (typeof pushHistory === 'function') pushHistory();
+  const baseT = Number((state.currentTime || 0).toFixed(2));
+  const presets = [
+    { x: 0.30, y: 0.32, w: 0.38 }, { x: 0.70, y: 0.38, w: 0.38 },
+    { x: 0.32, y: 0.62, w: 0.38 }, { x: 0.68, y: 0.66, w: 0.38 },
+    { x: 0.50, y: 0.48, w: 0.40 }, { x: 0.50, y: 0.25, w: 0.36 }
+  ];
+  const activeShapeBtn = [...document.querySelectorAll('.ov-shape-btn')].find(b => b.style.background.includes('rgb(2, 132, 199)') || b.style.background.includes('#0284c7'));
+  const curShape = activeShapeBtn ? activeShapeBtn.dataset.shape : 'rect';
+  files.slice(0, 6).forEach((f, idx) => {
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      const pos = presets[idx % presets.length];
+      const id = 'ov_' + Date.now() + '_' + idx;
+      const st = Number((baseT + idx * 0.35).toFixed(2));
+      const en = Number(Math.min(state.duration || 10, baseT + 3.5).toFixed(2));
+      state.overlays.push({
+        id, kind: 'image', name: f.name, el: img,
+        x: pos.x, y: pos.y, widthPct: pos.w,
+        wRatio: img.naturalHeight / Math.max(1, img.naturalWidth),
+        opacity: 1, radius: curShape === 'rect' ? 18 : 0,
+        shape: curShape, feather: 0, anim: 'pop',
+        start: st, end: Math.max(st + 0.8, en)
+      });
+      state.selectedOverlayId = id;
+      if (typeof renderOverlayList === 'function') renderOverlayList();
+      drawFrame();
+    };
+    img.src = url;
+  });
+  inp.value = '';
+}
+
 function handleOverlayUpload(input) {
   const file = input && input.files && input.files[0];
   if (!file) return;
