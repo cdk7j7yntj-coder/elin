@@ -2451,12 +2451,36 @@ function wrapAccentStar() {
   qt.focus();
 }
 
+let animPreviewRaf = null;
+function triggerAnimPreview(sub) {
+  if (!sub) return;
+  if (animPreviewRaf) cancelAnimationFrame(animPreviewRaf);
+  const startWall = performance.now();
+  const baseT = Math.min(sub.end - 0.05, Math.max(0, sub.start));
+  const dur = Math.min(1.5, Math.max(0.6, sub.end - sub.start));
+  function step(now) {
+    const dt = (now - startWall) / 1000;
+    if (dt >= dur) {
+      state.currentTime = Number(Math.min(sub.end - 0.05, sub.start + Math.min(0.4, dur * 0.5)).toFixed(2));
+      seekBar.value = state.currentTime;
+      render();
+      animPreviewRaf = null;
+      return;
+    }
+    state.currentTime = Number((baseT + dt).toFixed(3));
+    seekBar.value = state.currentTime;
+    render();
+    animPreviewRaf = requestAnimationFrame(step);
+  }
+  animPreviewRaf = requestAnimationFrame(step);
+}
+
 function updateSelected(key, val) {
   setTimeout(saveDraft, 0);
   const sub = state.subtitles.find(s => s.id === state.selectedSubId);
   if (!sub) return;
   sub[key] = val;
-  if (key === 'anim') { const sa = document.getElementById('subAnim'); const qa = document.getElementById('quickAnim'); if (sa) sa.value = val; if (qa) qa.value = val; }
+  if (key === 'anim') { const sa = document.getElementById('subAnim'); const qa = document.getElementById('quickAnim'); if (sa) sa.value = val; if (qa) qa.value = val; triggerAnimPreview(sub); }
   if (key === 'font') {
     document.getElementById('subFont').value = val;
     document.getElementById('quickFont').value = val;
