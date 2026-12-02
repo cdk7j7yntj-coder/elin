@@ -3892,20 +3892,30 @@ function handleOverlayUpload(input) {
     v.loop = true;
     v.playsInline = true;
     v.setAttribute('webkit-playsinline', '');
+    const stT = Number(Math.max(0, state.currentTime).toFixed(1));
+    const enT = Number(Math.max(stT + 3.0, state.duration || 5).toFixed(1));
+    const ov = {
+      id, kind: 'video', name: file.name, url, el: v,
+      wRatio: 16 / 9,
+      x: 0.5, y: 0.34, widthPct: 0.38, opacity: 1.0, radius: 18,
+      shape: 'rect', feather: 0, anim: 'pop',
+      start: stT,
+      end: Math.min(Math.max(state.duration || 5, stT + 3.0), enT),
+    };
+    state.overlays.push(ov);
+    selectOverlay(id);
+    renderTimeline();
+    render();
     v.onloadedmetadata = () => {
-      const ov = {
-        id, kind: 'video', name: file.name, url, el: v,
-        wRatio: (v.videoHeight || 16) / (v.videoWidth || 9),
-        x: 0.5, y: 0.34, widthPct: 0.38, opacity: 1.0, radius: 18,
-        start: Number(state.currentTime.toFixed(1)),
-        end: Number(state.duration.toFixed(1)),
-      };
-      state.overlays.push(ov);
-      selectOverlay(id); renderTimeline(); 
-      renderTimeline();
-      render();
+      ov.wRatio = (v.videoHeight || 16) / (v.videoWidth || 9);
+      v.play().then(() => {
+        v.pause();
+        v.currentTime = 0.05;
+        render();
+      }).catch(() => render());
       showToast('🎬 영상 오버레이가 추가됐어요! 화면에서 드래그하세요.');
     };
+    v.onloadeddata = () => render();
     v.load();
   } else {
     const img = new Image();
@@ -4042,14 +4052,14 @@ function drawOverlays(W, H, forExport) {
     let animAlpha = 1;
     let animScale = 1;
     let animOffY = 0;
-    if (animType === 'pop' && elapsed < 0.32) {
+    if (state.playing && animType === 'pop' && elapsed < 0.32) {
       const p = elapsed / 0.32;
       // Overshoot bounce: 0 -> 1.14 -> 1.0
       animScale = p < 0.65 ? (p / 0.65) * 1.14 : 1.14 - ((p - 0.65) / 0.35) * 0.14;
       animAlpha = Math.min(1, p * 2.2);
-    } else if (animType === 'fade' && elapsed < 0.35) {
+    } else if (state.playing && animType === 'fade' && elapsed < 0.35) {
       animAlpha = elapsed / 0.35;
-    } else if (animType === 'up' && elapsed < 0.35) {
+    } else if (state.playing && animType === 'up' && elapsed < 0.35) {
       const p = 1 - Math.pow(1 - elapsed / 0.35, 3);
       animOffY = (1 - p) * (H * 0.08);
       animAlpha = Math.min(1, (elapsed / 0.35) * 1.8);
