@@ -822,6 +822,19 @@
           <strong id="qpAnimSpeedVal" style="min-width:26px; text-align:center; color:#38bdf8;">1.0x</strong>
           <button onclick="changeAnimSpeed(0.2)" style="padding:1px 5px; font-size:10px;">+</button>
         </span>
+        <select id="quickAnimOut" onchange="updateSelected('animOut', this.value); triggerAnimPreview(true);" style="padding:2px 4px; font-size:10.5px; width:auto; max-width:110px;">
+            <option value="none">사라짐: 없음 (바로)</option>
+            <option value="fadeOut">✨ 페이드 아웃</option>
+            <option value="popOut">🫧 쏙 작아지며 사라짐</option>
+            <option value="slideDownOut">⬇ 아래로 내려가며 사라짐</option>
+            <option value="slideUpOut">⬆ 위로 날아가며 사라짐</option>
+            <option value="slideLeftOut">⬅ 왼쪽으로 휙 나감</option>
+            <option value="slideRightOut">➡ 오른쪽으로 휙 나감</option>
+            <option value="zoomOutFade">🔍 커지며 흐려짐</option>
+            <option value="spinOut">🌀 빙글 작아짐</option>
+            <option value="eraseOut">⌨️ 뒤에서부터 지워짐</option>
+            <option value="bounceOut">💥 톡 튕기며 사라짐</option>
+        </select>
                 <button id="quickSizeDown" onclick="stepFontSize(-8)">A-</button>
         <input type="range" id="quickSizeRange" min="22" max="240" value="56" oninput="updateSelected('size', Number(this.value))" style="width:68px; flex:0 0 auto;" />
         <span id="quickSizeVal" style="font-size:11.5px; color:var(--accent); min-width:24px;">56</span>
@@ -999,6 +1012,20 @@
             <strong id="subAnimSpeedVal" style="min-width:34px; text-align:center; color:#38bdf8; font-size:12.5px;">1.0x</strong>
             <button onclick="changeAnimSpeed(0.2)" style="padding:3px 9px; font-size:12px;">+</button>
           </div>
+          <label style="margin-top:6px;">사라지는 애니메이션 (Out)</label>
+          <select id="subAnimOut" onchange="updateSelected('animOut', this.value); triggerAnimPreview(true);" disabled>
+            <option value="none">사라짐: 없음 (바로)</option>
+            <option value="fadeOut">✨ 페이드 아웃</option>
+            <option value="popOut">🫧 쏙 작아지며 사라짐</option>
+            <option value="slideDownOut">⬇ 아래로 내려가며 사라짐</option>
+            <option value="slideUpOut">⬆ 위로 날아가며 사라짐</option>
+            <option value="slideLeftOut">⬅ 왼쪽으로 휙 나감</option>
+            <option value="slideRightOut">➡ 오른쪽으로 휙 나감</option>
+            <option value="zoomOutFade">🔍 커지며 흐려짐</option>
+            <option value="spinOut">🌀 빙글 작아짐</option>
+            <option value="eraseOut">⌨️ 뒤에서부터 지워짐</option>
+            <option value="bounceOut">💥 톡 튕기며 사라짐</option>
+          </select>
         </div>
         <div class="field full">
           <label>글자 꾸미기 효과</label>
@@ -2702,7 +2729,7 @@ function selectSubtitle(id) {
   const disabled = !sub;
   const asEl = document.getElementById('qpAccentScaleVal');
   if (asEl) asEl.textContent = ((sub && sub.accentScale) ? sub.accentScale : 1.0).toFixed(1) + 'x';
-  ['subText', 'subFont', 'subSize', 'subStart', 'subEnd', 'subAnim', 'subEffect', 'delSubBtn', 'quickFont', 'quickAnim', 'quickSizeDown', 'quickSizeUp', 'quickDelBtn'].forEach(elId => {
+  ['subText', 'subFont', 'subSize', 'subStart', 'subEnd', 'subAnim', 'subAnimOut', 'subEffect', 'delSubBtn', 'quickFont', 'quickAnim', 'quickSizeDown', 'quickSizeUp', 'quickDelBtn'].forEach(elId => {
     document.getElementById(elId).disabled = disabled;
   });
   if (sub) {
@@ -2712,6 +2739,7 @@ function selectSubtitle(id) {
     document.getElementById('subFont').value = sub.font;
     document.getElementById('quickFont').value = sub.font;
     const qa = document.getElementById('quickAnim'); if (qa) qa.value = sub.anim || 'none';
+    const qao = document.getElementById('quickAnimOut'); if (qao) qao.value = sub.animOut || 'none';
     const qas = document.getElementById('qpAnimSpeedVal'); if (qas) qas.textContent = ((sub.animSpeed || 1.0)).toFixed(1) + 'x';
     const sas = document.getElementById('subAnimSpeedVal'); if (sas) sas.textContent = ((sub.animSpeed || 1.0)).toFixed(1) + 'x';
     const qcp = document.getElementById('quickColorPicker');
@@ -2738,6 +2766,7 @@ function selectSubtitle(id) {
     document.getElementById('subStart').value = sub.start;
     document.getElementById('subEnd').value = sub.end;
     document.getElementById('subAnim').value = sub.anim || 'none';
+    const sao = document.getElementById('subAnimOut'); if (sao) { sao.value = sub.animOut || 'none'; sao.disabled = false; }
     document.getElementById('subEffect').value = sub.effect || 'none';
     document.querySelectorAll('.swatch').forEach(sw => {
       sw.classList.toggle('active', sw.dataset.color === sub.color);
@@ -3848,6 +3877,45 @@ function drawSubtitle(sub, isSelected) {
   const cy = sub.y * H + offsetY;
   const lineHeight = sub.size * 1.28;
   const totalH = lines.length * lineHeight;
+
+
+  const animOut = sub.animOut || 'none';
+  const remain = Math.max(0, (sub.end - state.currentTime) * (sub.animSpeed || 1.0));
+  const outDur = 0.35;
+  if (animOut !== 'none' && remain < outDur) {
+    const pOut = Math.min(1, 1 - remain / outDur); // 0 -> 1 as it disappears
+    if (animOut === 'fadeOut') {
+      alpha *= (1 - pOut);
+    } else if (animOut === 'popOut') {
+      alpha *= (1 - pOut);
+      scale *= Math.max(0.1, 1 - pOut * 0.75);
+    } else if (animOut === 'slideDownOut') {
+      alpha *= (1 - pOut);
+      offsetY += pOut * 65;
+    } else if (animOut === 'slideUpOut') {
+      alpha *= (1 - pOut);
+      offsetY -= pOut * 65;
+    } else if (animOut === 'slideLeftOut') {
+      alpha *= (1 - pOut);
+      offsetX -= pOut * 140;
+    } else if (animOut === 'slideRightOut') {
+      alpha *= (1 - pOut);
+      offsetX += pOut * 140;
+    } else if (animOut === 'zoomOutFade') {
+      alpha *= (1 - pOut);
+      scale *= (1 + pOut * 0.55);
+    } else if (animOut === 'spinOut') {
+      alpha *= (1 - pOut);
+      scale *= Math.max(0.1, 1 - pOut * 0.7);
+      rot += pOut * 0.8;
+    } else if (animOut === 'eraseOut') {
+      const len = Math.max(0, Math.ceil(textToDraw.length * (1 - pOut)));
+      textToDraw = textToDraw.slice(0, len);
+    } else if (animOut === 'bounceOut') {
+      alpha *= (1 - pOut * pOut);
+      scale *= (pOut < 0.35 ? 1 + pOut * 0.4 : Math.max(0.1, 1.14 - (pOut - 0.35) * 1.5));
+    }
+  }
 
   ctx.save();
   ctx.globalAlpha = alpha;
