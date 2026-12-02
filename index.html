@@ -590,6 +590,8 @@
     <label class="btn file-label">📂 불러오기<input type="file" id="projInput" accept=".json,application/json" /></label>
     <button onclick="removeAllVideos()" title="넣은 영상 빼기">🎬✕ 영상빼기</button>
     <button onclick="clearDraft()" title="전체 초기화">🧹</button>
+    <label class="btn file-label" style="background:#059669; border-color:#059669; color:#fff;">🎙️ 오디오 넣기<input type="file" id="audioInput" accept="audio/*" /></label>
+    <button onclick="extractAudioFromVideo()" id="extractAudioBtn" style="background:#0284c7; border-color:#0284c7; color:#fff;">🎵 음성 추출</button>
     <button class="btn-accent" id="exportBtn" onclick="exportVideo()">⬇ 영상 저장</button>
   </div>
 </header>
@@ -624,6 +626,16 @@
     <div style="display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap;">
       <button class="btn-accent" onclick="addBlankSubtitle()" style="padding:5px 11px; font-size:12px;">➕ 새 자막 추가</button>
       <div class="timeline-chips" id="groupDeleteBar" style="justify-content:center;"></div>
+    </div>
+    <div id="dubAudioBar" style="display:none; background:var(--panel); border:1px solid #059669; border-radius:9px; padding:5px 9px; font-size:11.5px; align-items:center; gap:7px; flex-wrap:wrap; justify-content:space-between;">
+      <span id="dubAudioName" style="color:#6ee7b7; font-weight:700; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎙️ 오디오</span>
+      <label style="display:flex; align-items:center; gap:4px; color:var(--muted);">볼륨
+        <input type="range" id="dubVolRange" min="0" max="1" step="0.05" value="1" oninput="updateDubVol(this.value)" style="width:62px;" />
+      </label>
+      <label style="display:flex; align-items:center; gap:4px; color:var(--muted);">시작(초)
+        <input type="number" id="dubOffsetInput" min="0" step="0.1" value="0" onchange="state.dubOffset=Math.max(0, Number(this.value)||0)" style="width:50px; padding:2px 4px; font-size:11px; border-radius:5px;" />
+      </label>
+      <button onclick="removeDubAudio()" style="padding:2px 6px; font-size:10.5px; background:#dc2626; border-color:#dc2626; color:#fff;">삭제</button>
     </div>
     <div id="quickPanel" style="display:none; background:var(--panel); border:1.5px solid var(--accent); border-radius:10px; padding:7px 9px; flex-direction:column; gap:6px;">
       <div style="display:flex; gap:5px; align-items:center;">
@@ -2304,6 +2316,7 @@ function togglePlay() {
     requestAnimationFrame(tick);
   } else {
     if (state.clips.length) { state.clips.forEach(c => c.videoEl.pause()); } else if (state.hasVideo) video.pause();
+    syncDubAudio(false, 0);
   }
 }
 
@@ -2720,6 +2733,161 @@ window.addEventListener('pointerup', () => {
   }
 });
 
+
+let dubAudioEl = null;
+let dubSourceNode = null;
+state.dubOffset = 0;
+state.dubVol = 1;
+
+document.getElementById('audioInput').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (dubAudioEl) { try { dubAudioEl.pause(); URL.revokeObjectURL(dubAudioEl.src); } catch(_){} }
+  const url = URL.createObjectURL(file);
+  dubAudioEl = new Audio(url);
+  dubAudioEl.preload = 'auto';
+  dubAudioEl.volume = state.dubVol;
+  if (audioCtx && sfxDest && !dubSourceNode) {
+    try {
+      dubSourceNode = audioCtx.createMediaElementSource(dubAudioEl);
+      dubSourceNode.connect(audioCtx.destination);
+      dubSourceNode.connect(sfxDest);
+    } catch (_) {}
+  }
+  document.getElementById('dubAudioName').textContent = '🎙️ ' + file.name;
+  document.getElementById('dubAudioBar').style.display = 'flex';
+  showToast('🎙️ 오디오가 들어갔어요! 재생 및 영상 저장 시 함께 합쳐져요');
+});
+
+function updateDubVol(v) {
+  state.dubVol = Number(v);
+  if (dubAudioEl) dubAudioEl.volume = state.dubVol;
+}
+
+function removeDubAudio() {
+  if (dubAudioEl) {
+    try { dubAudioEl.pause(); } catch (_) {}
+    dubAudioEl = null;
+    dubSourceNode = null;
+  }
+  document.getElementById('dubAudioBar').style.display = 'none';
+  document.getElementById('audioInput').value = '';
+  showToast('오디오를 뺐어요!');
+}
+
+function syncDubAudio(playing, t) {
+  if (!dubAudioEl) return;
+  const rel = t - (state.dubOffset || 0);
+  if (!playing || rel < 0) {
+    if (!dubAudioEl.paused) dubAudioEl.pause();
+    return;
+  }
+  if (dubAudioEl.duration && rel >= dubAudioEl.duration) {
+    if (!dubAudioEl.paused) dubAudioEl.pause();
+    return;
+  }
+  if (Math.abs(dubAudioEl.currentTime - rel) > 0.25) {
+    dubAudioEl.currentTime = rel;
+  }
+  if (dubAudioEl.paused) {
+    dubAudioEl.play().catch(() => {});
+  }
+}
+
+async function extractAudioFromVideo() {
+  if (!state.clips.length && !state.hasVideo) {
+    showToast('먼저 영상을 넣어주세요!');
+    return;
+  }
+  const btn = document.getElementById('extractAudioBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 추출중...'; }
+  showToast('🎵 영상에서 음성만 추출하는 중...');
+  try {
+    ensureAudio();
+    const ctxA = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const sources = state.clips.length
+      ? state.clips
+      : [{ url: video.src, trimStart: 0, clipLen: state.duration }];
+
+    const decodedMap = new Map();
+    let sampleRate = 44100;
+    let numCh = 1;
+    const chunks = [];
+    let totalSamples = 0;
+
+    for (const c of sources) {
+      let buf = decodedMap.get(c.url);
+      if (!buf) {
+        const res = await fetch(c.url);
+        const ab = await res.arrayBuffer();
+        buf = await ctxA.decodeAudioData(ab);
+        decodedMap.set(c.url, buf);
+      }
+      sampleRate = buf.sampleRate;
+      numCh = Math.min(2, buf.numberOfChannels);
+      const s0 = Math.max(0, Math.floor(c.trimStart * sampleRate));
+      const s1 = Math.min(buf.length, Math.floor((c.trimStart + c.clipLen) * sampleRate));
+      const len = Math.max(0, s1 - s0);
+      if (len > 0) {
+        const chData = [];
+        for (let ch = 0; ch < numCh; ch++) {
+          chData.push(buf.getChannelData(ch).subarray(s0, s1));
+        }
+        chunks.push({ len, chData });
+        totalSamples += len;
+      }
+    }
+
+    if (totalSamples === 0) {
+      showToast('영상에 추출할 오디오가 없어요!');
+      return;
+    }
+
+    // Encode PCM 16-bit WAV
+    const bytesPerSample = 2;
+    const blockAlign = numCh * bytesPerSample;
+    const dataByteLen = totalSamples * blockAlign;
+    const wavBuf = new ArrayBuffer(44 + dataByteLen);
+    const view = new DataView(wavBuf);
+    const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + dataByteLen, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numCh, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, dataByteLen, true);
+
+    let offset = 44;
+    for (const ck of chunks) {
+      for (let i = 0; i < ck.len; i++) {
+        for (let ch = 0; ch < numCh; ch++) {
+          const sample = Math.max(-1, Math.min(1, ck.chData[ch][i]));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+    }
+
+    const blob = new Blob([wavBuf], { type: 'audio/wav' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `extracted-audio-${Date.now()}.wav`;
+    a.click();
+    showToast('🎵 음성 추출 완료! WAV 파일로 저장됐어요');
+  } catch (err) {
+    showToast('영상에 오디오 트랙이 없거나 추출할 수 없어요!');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🎵 음성 추출'; }
+  }
+}
+
 // Export video with canvas + SFX + video audio
 async function exportVideo() {
   if (!state.hasVideo) {
@@ -2747,6 +2915,13 @@ async function exportVideo() {
   }
 
   const tracks = [...canvasStream.getVideoTracks()];
+  if (dubAudioEl && audioCtx && sfxDest && !dubSourceNode) {
+    try {
+      dubSourceNode = audioCtx.createMediaElementSource(dubAudioEl);
+      dubSourceNode.connect(audioCtx.destination);
+      dubSourceNode.connect(sfxDest);
+    } catch (_) {}
+  }
   if (sfxDest && sfxDest.stream.getAudioTracks().length) {
     tracks.push(...sfxDest.stream.getAudioTracks());
   }
@@ -2768,6 +2943,7 @@ async function exportVideo() {
     a.click();
     btn.disabled = false;
     btn.textContent = '⬇ 영상 저장';
+    syncDubAudio(false, 0);
     showToast('영상 저장이 완료되었어요!');
   };
 
@@ -2791,6 +2967,7 @@ async function exportVideo() {
         if (ev.time > lastSfxCheckTime && ev.time <= state.currentTime) playSfx(ev.id);
       });
       lastSfxCheckTime = state.currentTime;
+      syncDubAudio(true, state.currentTime);
       const pct = Math.min(99, Math.max(0, Math.round((state.currentTime / Math.max(0.1, state.duration)) * 100)));
       btn.textContent = `⏳ 저장 중 ${pct}%`;
       seekBar.value = state.currentTime;
@@ -2814,6 +2991,7 @@ async function exportVideo() {
         }
       });
       lastSfxCheckTime = state.currentTime;
+      syncDubAudio(true, state.currentTime);
       const pct = Math.min(99, Math.max(0, Math.round((state.currentTime / Math.max(0.1, state.duration)) * 100)));
       btn.textContent = `⏳ 저장 중 ${pct}%`;
       seekBar.value = state.currentTime;
