@@ -4487,6 +4487,16 @@ function render(forExport = false) {
     ctx.restore();
   }
 
+  // Magnetic snap guide lines while dragging (overlay)
+  if (!forExport && state.draggingOverlayId && (state.ovSnapX || state.ovSnapY)) {
+    ctx.save();
+    ctx.strokeStyle = '#ff4d6d';
+    ctx.lineWidth = 3;
+    if (state.ovSnapX) { ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); }
+    if (state.ovSnapY) { ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke(); }
+    ctx.restore();
+  }
+
   // Magnetic snap guide lines while dragging
   if (!forExport && state.draggingId) {
     ctx.save();
@@ -4934,8 +4944,16 @@ window.addEventListener('pointermove', (e) => {
     const pos = getCanvasPos(e);
     const ov = state.overlays.find(o => o.id === state.draggingOverlayId);
     if (ov) {
-      ov.x = Math.max(0.05, Math.min(0.95, pos.x - state.dragOffsetX));
-      ov.y = Math.max(0.05, Math.min(0.95, pos.y - state.dragOffsetY));
+      let nx = Math.max(0.05, Math.min(0.95, pos.x - state.dragOffsetX));
+      let ny = Math.max(0.05, Math.min(0.95, pos.y - state.dragOffsetY));
+      state.ovSnapX = false;
+      state.ovSnapY = false;
+      if (state.snapEnabled !== false) {
+        if (Math.abs(nx - 0.5) < 0.025) { nx = 0.5; state.ovSnapX = true; }
+        if (Math.abs(ny - 0.5) < 0.025) { ny = 0.5; state.ovSnapY = true; }
+      }
+      ov.x = nx;
+      ov.y = ny;
       render();
     }
     return;
@@ -4982,7 +5000,7 @@ window.addEventListener('pointermove', (e) => {
 window.addEventListener('pointerup', () => {
   state.draggingId = null;
   state.resizingId = null;
-  state.draggingOverlayId = null;
+  state.draggingOverlayId = null; state.ovSnapX = false; state.ovSnapY = false;
   state.resizingOverlayId = null;
   state.tlDrag = null;
   state.scrubbing = false;
