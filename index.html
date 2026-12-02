@@ -1113,6 +1113,14 @@
             <button type="button" class="ov-shape-btn" data-shape="star" onclick="updateSelectedOverlay('shape', 'star')" style="padding:3px 7px; font-size:11px;">⭐ 별</button>
             <button type="button" class="ov-shape-btn" data-shape="diamond" onclick="updateSelectedOverlay('shape', 'diamond')" style="padding:3px 7px; font-size:11px;">💎 다이아</button>
           </div>
+          <div style="grid-column:1/-1; display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <span style="color:#94a3b8; font-size:11px;">비율:</span>
+            <button type="button" class="ov-ratio-btn" data-ratio="orig" onclick="setOvAspect('orig')" style="padding:2px 7px; font-size:11px;">원본</button>
+            <button type="button" class="ov-ratio-btn" data-ratio="1" onclick="setOvAspect(1)" style="padding:2px 7px; font-size:11px;">1:1 정원</button>
+            <button type="button" class="ov-ratio-btn" data-ratio="1.25" onclick="setOvAspect(1.25)" style="padding:2px 7px; font-size:11px;">4:5 세로</button>
+            <button type="button" class="ov-ratio-btn" data-ratio="0.5625" onclick="setOvAspect(0.5625)" style="padding:2px 7px; font-size:11px;">16:9 가로</button>
+            <input type="range" id="ovAspectRange" min="0.4" max="2.0" step="0.05" value="1" oninput="setOvAspect(Number(this.value))" style="width:76px;" title="모양 세로/가로 비율 미세조절" />
+          </div>
           <div style="display:flex; gap:4px; align-items:center;">
             <input type="number" id="ovStartInput" step="0.1" min="0" style="padding:3px 5px; font-size:11px;" onchange="updateSelectedOverlay('start', Number(this.value))" />~
             <input type="number" id="ovEndInput" step="0.1" min="0.1" style="padding:3px 5px; font-size:11px;" onchange="updateSelectedOverlay('end', Number(this.value))" />초
@@ -4023,6 +4031,40 @@ function buildOvShapePath(c, x, y, w, h, shape, r) {
   }
 }
 
+function setOvAspect(val) {
+  const ov = state.overlays.find(x => x.id === state.selectedOverlayId);
+  if (!ov) return;
+  if (val === 'orig') {
+    ov.customRatio = null;
+  } else {
+    ov.customRatio = Number(val);
+    const ar = document.getElementById('ovAspectRange');
+    if (ar) ar.value = ov.customRatio;
+  }
+  document.querySelectorAll('.ov-ratio-btn').forEach(b => {
+    const active = (val === 'orig' && b.dataset.ratio === 'orig') || (ov.customRatio && Number(b.dataset.ratio) === ov.customRatio);
+    b.style.background = active ? '#0284c7' : '#1e293b';
+    b.style.color = active ? '#fff' : '#cbd5e1';
+  });
+  render();
+}
+
+function drawOvCover(c, el, x, y, w, h) {
+  const nw = el.naturalWidth || el.videoWidth || w;
+  const nh = el.naturalHeight || el.videoHeight || h;
+  const srcR = nw / Math.max(1, nh);
+  const dstR = w / Math.max(1, h);
+  let sx = 0, sy = 0, sw = nw, sh = nh;
+  if (srcR > dstR) {
+    sw = nh * dstR;
+    sx = (nw - sw) / 2;
+  } else {
+    sh = nw / dstR;
+    sy = (nh - sh) / 2;
+  }
+  c.drawImage(el, sx, sy, sw, sh, x, y, w, h);
+}
+
 function drawOverlays(W, H, forExport) {
   state.overlays.forEach(ov => {
     if (state.currentTime < ov.start || state.currentTime > ov.end) {
@@ -4042,7 +4084,7 @@ function drawOverlays(W, H, forExport) {
       if (ov.el.readyState < 1) return;
     }
     let dw = W * (ov.widthPct || 0.36);
-    let dh = dw * (ov.wRatio || 1);
+    let dh = dw * (ov.customRatio || ov.wRatio || 1);
     let dx = ov.x * W - dw / 2;
     let dy = ov.y * H - dh / 2;
     ov._box = { x: dx / W, y: dy / H, w: dw / W, h: dh / H };
@@ -4090,13 +4132,13 @@ function drawOverlays(W, H, forExport) {
       mctx.restore();
       mctx.save();
       mctx.globalCompositeOperation = 'source-in';
-      mctx.drawImage(ov.el, 0, 0, cw, ch);
+      drawOvCover(mctx, ov.el, 0, 0, cw, ch);
       mctx.restore();
       ctx.drawImage(mc, dx, dy, dw, dh);
     } else {
       buildOvShapePath(ctx, dx, dy, dw, dh, shape, r);
       ctx.clip();
-      ctx.drawImage(ov.el, dx, dy, dw, dh);
+      drawOvCover(ctx, ov.el, dx, dy, dw, dh);
     }
     ctx.restore();
 
