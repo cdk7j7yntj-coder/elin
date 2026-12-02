@@ -820,6 +820,16 @@
             <input type="range" id="qcLenRange" min="0.3" max="10" step="0.1" value="1.5" oninput="onClipSliderChange('len', Number(this.value))" style="flex:1;" />
             <span id="qcLenVal" style="min-width:34px; text-align:right; color:#e2e8f0;">1.5s</span>
           </label>
+          <div style="grid-column:1/-1; display:flex; align-items:center; gap:5px; flex-wrap:wrap; background:#111827; padding:5px 8px; border-radius:8px;">
+            <span style="color:#34d399; white-space:nowrap;">⚡ 배속</span>
+            <button onclick="setClipSpeed(0.5)" style="padding:2px 6px; font-size:10.5px;">0.5x</button>
+            <button onclick="setClipSpeed(0.75)" style="padding:2px 6px; font-size:10.5px;">0.75x</button>
+            <button onclick="setClipSpeed(1)" style="padding:2px 6px; font-size:10.5px;">1.0x</button>
+            <button onclick="setClipSpeed(1.5)" style="padding:2px 6px; font-size:10.5px;">1.5x</button>
+            <button onclick="setClipSpeed(2)" style="padding:2px 6px; font-size:10.5px;">2.0x</button>
+            <input type="range" id="qcSpeedRange" min="0.25" max="3.0" step="0.05" value="1" oninput="setClipSpeed(Number(this.value))" style="flex:1; min-width:70px;" />
+            <span id="qcSpeedVal" style="min-width:34px; text-align:right; color:#34d399;">1.0x</span>
+          </div>
         </div>
       </div>
       <div id="dubAudioBar" style="display:none; background:var(--panel); border:1px solid #059669; border-radius:9px; padding:5px 9px; font-size:11.5px; align-items:center; gap:7px; flex-wrap:wrap; justify-content:space-between;">
@@ -1124,6 +1134,11 @@
             <button type="button" class="ov-ratio-btn" data-ratio="0.5625" onclick="setOvAspect(0.5625)" style="padding:2px 7px; font-size:11px;">16:9 가로</button>
             <input type="range" id="ovAspectRange" min="0.4" max="2.0" step="0.05" value="1" oninput="setOvAspect(Number(this.value))" style="width:76px;" title="모양 세로/가로 비율 미세조절" />
           </div>
+                    <label id="ovSpeedWrap" style="grid-column:1/-1; display:flex; align-items:center; gap:6px;">
+            <span style="color:#34d399; white-space:nowrap;">⚡ 영상 배속</span>
+            <input type="range" id="ovSpeedRange" min="0.25" max="3.0" step="0.05" value="1" oninput="updateSelectedOverlay('speed', Number(this.value)); const el=document.getElementById('ovSpeedVal'); if(el) el.textContent=Number(this.value).toFixed(2)+'x';" style="flex:1;" />
+            <span id="ovSpeedVal" style="min-width:36px; text-align:right; color:#34d399;">1.00x</span>
+          </label>
           <label>틀 안 사진 확대 <input type="range" id="ovImgZoomRange" min="0.5" max="5.0" step="0.05" value="1" oninput="updateSelectedOverlay('imgZoom', Number(this.value))" /></label>
           <div style="display:flex; gap:4px; align-items:center;">
             <span style="color:#94a3b8;">위치</span>
@@ -3399,6 +3414,23 @@ function openQuickClipPanel(idx) {
   lr.max = Math.max(0.3, rawMax - (clip.trimStart || 0)).toFixed(1);
   lr.value = (clip.clipLen || 1.5).toFixed(1);
   document.getElementById('qcLenVal').textContent = (clip.clipLen || 1.5).toFixed(1) + 's';
+  const qsr = document.getElementById('qcSpeedRange'); const qsv = document.getElementById('qcSpeedVal');
+  if (qsr && qsv) { const sp = clip.speed || 1; qsr.value = sp; qsv.textContent = sp.toFixed(2).replace(/\.00$/, '.0') + 'x'; }
+}
+
+function setClipSpeed(spd) {
+  const clip = state.clips[selectedClipIdx];
+  if (!clip) return;
+  const oldSpd = clip.speed || 1;
+  const newSpd = Number(Math.max(0.25, Math.min(3.0, spd)).toFixed(2));
+  const rawSlice = (clip.clipLen || 1.5) * oldSpd;
+  clip.speed = newSpd;
+  clip.clipLen = Number(Math.max(0.2, Math.min((clip.rawDuration - (clip.trimStart || 0)) / newSpd, rawSlice / newSpd)).toFixed(2));
+  if (clip.videoEl) clip.videoEl.playbackRate = newSpd;
+  openQuickClipPanel(selectedClipIdx);
+  if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
+  if (typeof renderClipsList === 'function') renderClipsList();
+  render();
 }
 
 function onClipSliderChange(kind, val) {
@@ -4264,7 +4296,9 @@ function drawOverlays(W, H, forExport) {
     }
     if (ov.kind === 'video' && ov.el) {
       const vd = ov.el.duration || 1;
-      const targetT = Math.max(0, (state.currentTime - ov.start) % vd);
+      const ospd = ov.speed || 1;
+      if (ov.el.playbackRate !== ospd) ov.el.playbackRate = ospd;
+      const targetT = Math.max(0, ((state.currentTime - ov.start) * ospd) % vd);
       if (state.playing) {
         if (ov.el.paused) ov.el.play().catch(() => {});
         if (Math.abs(ov.el.currentTime - targetT) > 0.35) ov.el.currentTime = targetT;
