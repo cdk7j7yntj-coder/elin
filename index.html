@@ -616,6 +616,8 @@
     <label class="btn file-label">📂 불러오기<input type="file" id="projInput" accept=".json,application/json" /></label>
     <button onclick="removeAllVideos()" title="넣은 영상 빼기">🎬✕ 영상빼기</button>
     <button onclick="clearDraft()" title="전체 초기화">🧹</button>
+    <button id="undoBtn" onclick="undoEdit()" title="뒤로가기 (Ctrl+Z)" disabled>↩️ 뒤로</button>
+    <button id="redoBtn" onclick="redoEdit()" title="앞으로가기 (Ctrl+Y)" disabled>↪️ 앞으로</button>
     <label class="btn file-label" style="background:#059669; border-color:#059669; color:#fff;">🎙️ 오디오 넣기<input type="file" id="audioInput" accept="audio/*" /></label>
     <button onclick="extractAudioFromVideo()" id="extractAudioBtn" style="background:#0284c7; border-color:#0284c7; color:#fff;">🎵 음성 추출</button>
     <button class="btn-accent" id="exportBtn" onclick="exportVideo()">⬇ 영상 저장</button>
@@ -3358,9 +3360,81 @@ async function exportVideo() {
 }
 
 
+
+const historyStack = [];
+let historyIdx = -1;
+let isRestoringHistory = false;
+
+function captureSnapshot() {
+  return JSON.stringify({
+    subtitles: state.subtitles,
+    sfxEvents: state.sfxEvents,
+    filterCss: state.filterCss,
+    filterObj: state.filterObj,
+    filterIntensity: state.filterIntensity,
+    selectedSubId: state.selectedSubId,
+  });
+}
+
+function pushHistory() {
+  if (isRestoringHistory) return;
+  const snap = captureSnapshot();
+  if (historyIdx >= 0 && historyStack[historyIdx] === snap) return;
+  historyStack.splice(historyIdx + 1);
+  historyStack.push(snap);
+  if (historyStack.length > 45) historyStack.shift();
+  historyIdx = historyStack.length - 1;
+  updateHistoryBtns();
+}
+
+function updateHistoryBtns() {
+  const ub = document.getElementById('undoBtn');
+  const rb = document.getElementById('redoBtn');
+  if (ub) ub.disabled = historyIdx <= 0;
+  if (rb) rb.disabled = historyIdx < 0 || historyIdx >= historyStack.length - 1;
+}
+
+function applySnapshot(snapStr) {
+  isRestoringHistory = true;
+  try {
+    const data = JSON.parse(snapStr);
+    state.subtitles = data.subtitles || [];
+    state.sfxEvents = data.sfxEvents || [];
+    state.filterCss = data.filterCss || 'none';
+    state.filterObj = data.filterObj || null;
+    state.filterIntensity = data.filterIntensity ?? 100;
+    canvas.style.filter = state.filterCss;
+    const sel = (data.selectedSubId && state.subtitles.some(x => x.id === data.selectedSubId))
+      ? data.selectedSubId
+      : (state.subtitles[0] ? state.subtitles[0].id : null);
+    selectSubtitle(sel);
+    renderChips();
+    renderTimeline();
+    render();
+  } finally {
+    isRestoringHistory = false;
+    updateHistoryBtns();
+  }
+}
+
+function undoEdit() {
+  if (historyIdx <= 0) { showToast('더 이상 뒤로 갈 내역이 없어요'); return; }
+  historyIdx -= 1;
+  applySnapshot(historyStack[historyIdx]);
+  showToast('↩️ 방금 전으로 되돌렸어요');
+}
+
+function redoEdit() {
+  if (historyIdx >= historyStack.length - 1) { showToast('앞으로 갈 내역이 없어요'); return; }
+  historyIdx += 1;
+  applySnapshot(historyStack[historyIdx]);
+  showToast('↪️ 다시 앞으로 복구했어요');
+}
+
 const STORAGE_KEY = 'elin_reels_editor_draft_v1';
 
 function saveDraft() {
+  pushHistory();
   try {
     const payload = {
       subtitles: state.subtitles,
@@ -3485,6 +3559,16 @@ document.getElementById('projInput').addEventListener('change', (e) => {
 window.addEventListener('keydown', (e) => {
   const tag = (document.activeElement && document.activeElement.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    if (e.shiftKey) redoEdit(); else undoEdit();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+    e.preventDefault();
+    redoEdit();
+    return;
+  }
   if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedSubId) {
     e.preventDefault();
     deleteSelectedSubtitle();
@@ -3496,6 +3580,7 @@ initUI();
 openEditorTab('frames');
 renderClipList();
 loadDraft();
+pushHistory();
 render();
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => render());
