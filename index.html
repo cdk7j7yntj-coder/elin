@@ -889,7 +889,7 @@
       <button class="tl-chip bm-btn" data-target="subedit" onclick="openEditorTab('subedit', this)">✏️ 자막수정</button>
       <button class="tl-chip bm-btn" data-target="filter" onclick="openEditorTab('filter', this)">🎨 필터</button>
       <button class="tl-chip bm-btn" data-target="clips" onclick="openEditorTab('clips', this)">✂️ 컷순서</button>
-      <button class="tl-chip bm-btn" data-target="sticker" onclick="openEditorTab('sticker', this)">✨ 스티커</button>
+      <button class="tl-chip bm-btn" data-target="sticker" onclick="openEditorTab('sticker', this)">✨ 스티커·오버레이</button>
       <button class="tl-chip bm-btn" data-target="sfx" onclick="openEditorTab('sfx', this)">🔊 효과음</button>
       <button class="tl-chip bm-btn" data-target="all" onclick="openEditorTab('all', this)">📑 전체</button>
     </div>
@@ -1008,6 +1008,33 @@
     <!-- Step 4: Deco Stickers & Ornaments -->
     <div class="section" data-tab="sticker">
       <div class="section-title">
+        <span>🖼️ 영상·이미지 오버레이 (PIP)</span>
+        <small>메인 영상 위에 얹고 드래그·크기 조절</small>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+        <label style="position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:5px; padding:7px 12px; border-radius:9px; background:#0284c7; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">
+          🖼️/🎬 오버레이 추가 (사진·영상)
+          <input type="file" id="overlayInput" accept="image/*,video/*" onchange="handleOverlayUpload(this)" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
+        </label>
+      </div>
+      <div id="overlayList" class="timeline-chips" style="margin-bottom:8px;"></div>
+      <div id="overlayCtrlBox" style="display:none; background:#10131a; border:1px solid #334155; border-radius:10px; padding:9px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong id="ovSelectedTitle" style="font-size:12px; color:#38bdf8;">오버레이 설정</strong>
+          <button onclick="deleteSelectedOverlay()" style="padding:3px 8px; font-size:11px; background:#7f1d1d; border-color:#dc2626; color:#fecaca;">🗑️ 삭제</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11px;">
+          <label>크기 <input type="range" id="ovWidthRange" min="0.12" max="0.95" step="0.02" value="0.36" oninput="updateSelectedOverlay('widthPct', Number(this.value))" /></label>
+          <label>투명도 <input type="range" id="ovOpacityRange" min="0.1" max="1" step="0.05" value="1" oninput="updateSelectedOverlay('opacity', Number(this.value))" /></label>
+          <label>모서리 둥글기 <input type="range" id="ovRadiusRange" min="0" max="80" step="2" value="16" oninput="updateSelectedOverlay('radius', Number(this.value))" /></label>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <input type="number" id="ovStartInput" step="0.1" min="0" style="padding:3px 5px; font-size:11px;" onchange="updateSelectedOverlay('start', Number(this.value))" />~
+            <input type="number" id="ovEndInput" step="0.1" min="0.1" style="padding:3px 5px; font-size:11px;" onchange="updateSelectedOverlay('end', Number(this.value))" />초
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
         <span>4️⃣ 꾸미기 아이콘 · 특수문자 스티커</span>
         <small>누르면 화면에 얹혀서 드래그·크기조절 돼요</small>
       </div>
@@ -1122,6 +1149,10 @@ const SFX_LIST = [
 
 const state = {
   hasVideo: false,
+  overlays: [],
+  selectedOverlayId: null,
+  draggingOverlayId: null,
+  resizingOverlayId: null,
   exportW: 1080,
   exportH: 1920,
   editorMode: 'normal',
@@ -3483,6 +3514,158 @@ function tick(ts) {
   if (state.playing) requestAnimationFrame(tick);
 }
 
+function handleOverlayUpload(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const isVid = file.type.startsWith('video') || /\.(mp4|mov|m4v|webm)$/i.test(file.name);
+  const id = Date.now() + Math.random();
+  if (isVid) {
+    const v = document.createElement('video');
+    v.src = url;
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.setAttribute('webkit-playsinline', '');
+    v.onloadedmetadata = () => {
+      const ov = {
+        id, kind: 'video', name: file.name, url, el: v,
+        wRatio: (v.videoHeight || 16) / (v.videoWidth || 9),
+        x: 0.5, y: 0.34, widthPct: 0.38, opacity: 1.0, radius: 18,
+        start: Number(state.currentTime.toFixed(1)),
+        end: Number(state.duration.toFixed(1)),
+      };
+      state.overlays.push(ov);
+      selectOverlay(id);
+      render();
+      showToast('🎬 영상 오버레이가 추가됐어요! 화면에서 드래그하세요.');
+    };
+    v.load();
+  } else {
+    const img = new Image();
+    img.onload = () => {
+      const ov = {
+        id, kind: 'image', name: file.name, url, el: img,
+        wRatio: (img.naturalHeight || 1) / (img.naturalWidth || 1),
+        x: 0.5, y: 0.34, widthPct: 0.38, opacity: 1.0, radius: 18,
+        start: Number(state.currentTime.toFixed(1)),
+        end: Number(state.duration.toFixed(1)),
+      };
+      state.overlays.push(ov);
+      selectOverlay(id);
+      render();
+      showToast('🖼️ 이미지 오버레이가 추가됐어요! 화면에서 드래그하세요.');
+    };
+    img.src = url;
+  }
+  input.value = '';
+}
+
+function selectOverlay(id) {
+  state.selectedOverlayId = id;
+  if (id) state.selectedSubId = null;
+  renderOverlayList();
+  const ov = state.overlays.find(x => x.id === id);
+  const box = document.getElementById('overlayCtrlBox');
+  if (box) box.style.display = ov ? 'block' : 'none';
+  if (ov) {
+    document.getElementById('ovSelectedTitle').textContent = (ov.kind === 'video' ? '🎬 ' : '🖼️ ') + ov.name;
+    document.getElementById('ovWidthRange').value = ov.widthPct;
+    document.getElementById('ovOpacityRange').value = ov.opacity;
+    document.getElementById('ovRadiusRange').value = ov.radius;
+    document.getElementById('ovStartInput').value = ov.start;
+    document.getElementById('ovEndInput').value = ov.end;
+  }
+}
+
+function updateSelectedOverlay(prop, val) {
+  const ov = state.overlays.find(x => x.id === state.selectedOverlayId);
+  if (!ov) return;
+  ov[prop] = val;
+  render();
+}
+
+function deleteSelectedOverlay() {
+  if (!state.selectedOverlayId) return;
+  const idx = state.overlays.findIndex(x => x.id === state.selectedOverlayId);
+  if (idx !== -1) {
+    const ov = state.overlays[idx];
+    if (ov.kind === 'video' && ov.el) { ov.el.pause(); ov.el.src = ''; }
+    state.overlays.splice(idx, 1);
+  }
+  selectOverlay(null);
+  render();
+  showToast('오버레이를 삭제했어요.');
+}
+
+function renderOverlayList() {
+  const list = document.getElementById('overlayList');
+  if (!list) return;
+  list.innerHTML = '';
+  state.overlays.forEach((ov, i) => {
+    const b = document.createElement('button');
+    b.className = 'tl-chip' + (ov.id === state.selectedOverlayId ? ' active' : '');
+    b.textContent = `${ov.kind === 'video' ? '🎬' : '🖼️'} ${i + 1}. ${ov.name.slice(0, 12)}`;
+    b.onclick = () => { selectOverlay(ov.id); render(); };
+    list.appendChild(b);
+  });
+}
+
+function drawOverlays(W, H, forExport) {
+  state.overlays.forEach(ov => {
+    if (state.currentTime < ov.start || state.currentTime > ov.end) {
+      if (ov.kind === 'video' && ov.el && !ov.el.paused) ov.el.pause();
+      return;
+    }
+    if (ov.kind === 'video' && ov.el) {
+      const vd = ov.el.duration || 1;
+      const targetT = Math.max(0, (state.currentTime - ov.start) % vd);
+      if (state.playing) {
+        if (ov.el.paused) ov.el.play().catch(() => {});
+        if (Math.abs(ov.el.currentTime - targetT) > 0.35) ov.el.currentTime = targetT;
+      } else {
+        if (!ov.el.paused) ov.el.pause();
+        if (Math.abs(ov.el.currentTime - targetT) > 0.08) ov.el.currentTime = targetT;
+      }
+      if (ov.el.readyState < 1) return;
+    }
+    const dw = W * (ov.widthPct || 0.36);
+    const dh = dw * (ov.wRatio || 1);
+    const dx = ov.x * W - dw / 2;
+    const dy = ov.y * H - dh / 2;
+    ov._box = { x: dx / W, y: dy / H, w: dw / W, h: dh / H };
+
+    ctx.save();
+    ctx.globalAlpha = ov.opacity ?? 1;
+    const r = Math.min(ov.radius || 0, dw / 2, dh / 2);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(dx, dy, dw, dh, r);
+    else ctx.rect(dx, dy, dw, dh);
+    ctx.clip();
+    ctx.drawImage(ov.el, dx, dy, dw, dh);
+    ctx.restore();
+
+    if (!forExport && ov.id === state.selectedOverlayId) {
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 6]);
+      ctx.strokeRect(dx - 4, dy - 4, dw + 8, dh + 8);
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(dx + dw + 4, dy + dh + 4, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090b10';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('↘', dx + dw + 4, dy + dh + 4);
+      ctx.restore();
+    }
+  });
+}
+
 function render(forExport = false) {
   const W = state.exportW || 1080;
   const H = state.exportH || 1920;
@@ -3543,6 +3726,9 @@ function render(forExport = false) {
     }
     ctx.restore();
   }
+
+  // Draw active overlays (PIP)
+  drawOverlays(W, H, forExport);
 
   // Draw active subtitles
   state.subtitles.forEach(sub => {
@@ -3850,8 +4036,31 @@ canvas.addEventListener('pointerdown', (e) => {
       state.draggingId = s.id;
       state.dragOffsetX = pos.x - s.x;
       state.dragOffsetY = pos.y - s.y;
+      selectOverlay(null);
       selectSubtitle(s.id);
       return;
+    }
+  }
+  const activeOvs = state.overlays.filter(o => state.currentTime >= o.start && state.currentTime <= o.end);
+  for (let i = activeOvs.length - 1; i >= 0; i--) {
+    const ov = activeOvs[i];
+    if (ov._box) {
+      const hx = ov._box.x + ov._box.w;
+      const hy = ov._box.y + ov._box.h;
+      if (ov.id === state.selectedOverlayId && Math.abs(pos.x - hx) < 0.08 && Math.abs(pos.y - hy) < 0.06) {
+        state.resizingOverlayId = ov.id;
+        state.ovResizeStartX = pos.x;
+        state.ovResizeStartW = ov.widthPct;
+        return;
+      }
+      if (pos.x >= ov._box.x && pos.x <= hx && pos.y >= ov._box.y && pos.y <= hy) {
+        state.draggingOverlayId = ov.id;
+        state.dragOffsetX = pos.x - ov.x;
+        state.dragOffsetY = pos.y - ov.y;
+        selectOverlay(ov.id);
+        render();
+        return;
+      }
     }
   }
 });
@@ -3887,6 +4096,27 @@ window.addEventListener('pointermove', (e) => {
       document.getElementById('subStart').value = sub.start;
       document.getElementById('subEnd').value = sub.end;
       renderChips();
+      render();
+    }
+    return;
+  }
+  if (state.resizingOverlayId) {
+    const pos = getCanvasPos(e);
+    const ov = state.overlays.find(o => o.id === state.resizingOverlayId);
+    if (ov) {
+      ov.widthPct = Number(Math.max(0.12, Math.min(0.95, state.ovResizeStartW + (pos.x - state.ovResizeStartX) * 1.4)).toFixed(2));
+      const rEl = document.getElementById('ovWidthRange');
+      if (rEl) rEl.value = ov.widthPct;
+      render();
+    }
+    return;
+  }
+  if (state.draggingOverlayId) {
+    const pos = getCanvasPos(e);
+    const ov = state.overlays.find(o => o.id === state.draggingOverlayId);
+    if (ov) {
+      ov.x = Math.max(0.05, Math.min(0.95, pos.x - state.dragOffsetX));
+      ov.y = Math.max(0.05, Math.min(0.95, pos.y - state.dragOffsetY));
       render();
     }
     return;
@@ -3933,6 +4163,8 @@ window.addEventListener('pointermove', (e) => {
 window.addEventListener('pointerup', () => {
   state.draggingId = null;
   state.resizingId = null;
+  state.draggingOverlayId = null;
+  state.resizingOverlayId = null;
   state.tlDrag = null;
   state.scrubbing = false;
   if (state.snapX || state.snapY) {
