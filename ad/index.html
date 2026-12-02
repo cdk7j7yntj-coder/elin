@@ -293,6 +293,11 @@
         <button class="chip" onclick="setTpl('card', this)">🃏 화이트 카드형</button>
         <button class="chip" onclick="setTpl('magazine', this)">✨ 매거진 클린</button>
         <button class="chip" onclick="setTpl('split', this)">⚡ 반반 분할형</button>
+        <button class="chip" onclick="setTpl('diagonal', this)">💥 대각선 팝형</button>
+        <button class="chip" onclick="setTpl('bubble', this)">💬 후기·말풍선형</button>
+        <button class="chip" onclick="setTpl('editorial', this)">📰 좌측 에디토리얼</button>
+        <button class="chip" onclick="setTpl('polaroid', this)">📸 폴라로이드 감성</button>
+        <button class="chip" onclick="setTpl('neonframe', this)">✨ 네온·스파크형</button>
       </div>
       <div class="chip-row" style="align-items:center;">
         <span style="font-size:11.5px; color:var(--muted);">포인트색:</span>
@@ -730,6 +735,132 @@ function drawAdCanvas(canvasId) {
     return;
   }
 
+  if (state.tpl === 'diagonal') {
+    ctx.fillStyle = `rgba(9,11,16,${state.dim * 0.55})`;
+    ctx.fillRect(0, 0, W, H);
+    // Diagonal corner ribbon
+    ctx.save();
+    ctx.translate(W * 0.16, H * 0.12);
+    ctx.rotate(-0.35);
+    ctx.fillStyle = state.accent;
+    ctx.fillRect(-W * 0.4, -baseUnit * 0.045, W * 0.9, baseUnit * 0.09);
+    ctx.fillStyle = state.accentFg;
+    ctx.font = `900 ${Math.round(baseUnit * 0.036)}px "${state.fontFamily}", Pretendard, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(state.badge || 'HOT DEAL', 0, 0);
+    ctx.restore();
+
+    // Tilted punchy copy block at bottom
+    ctx.save();
+    const yC = state.textPos === 'top' ? H * 0.28 : (state.textPos === 'mid' ? H * 0.52 : H * 0.76);
+    ctx.translate(W / 2, yC);
+    ctx.rotate(-0.04);
+    const savedBadge = state.badge;
+    state.badge = '';
+    drawCopyBlock(ctx, 0, 0, W * 0.84, baseUnit * (isWide ? 0.84 : 0.96), 'center', true);
+    state.badge = savedBadge;
+    ctx.restore();
+    return;
+  }
+
+  if (state.tpl === 'bubble') {
+    ctx.fillStyle = `rgba(9,11,16,${state.dim * 0.5})`;
+    ctx.fillRect(0, 0, W, H);
+    const pad = W * 0.06;
+    const bw = W - pad * 2;
+    const bh = isWide ? H * 0.50 : (isTall ? H * 0.30 : H * 0.36);
+    const by = state.textPos === 'top' ? H * 0.08 : (state.textPos === 'mid' ? (H - bh) / 2 : H - bh - (isTall ? H * 0.12 : pad));
+    // Speech bubble box + tail
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 24;
+    roundRectPath(ctx, pad, by, bw, bh, 28);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(pad + bw * 0.18, by + bh - 2);
+    ctx.lineTo(pad + bw * 0.12, by + bh + 28);
+    ctx.lineTo(pad + bw * 0.28, by + bh - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    // Star rating strip
+    ctx.save();
+    ctx.fillStyle = '#F59E0B';
+    ctx.font = `800 ${Math.round(baseUnit * 0.032)}px Pretendard, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('★★★★★ 4.9 리얼 추천', W / 2, by + bh * 0.14);
+    ctx.restore();
+    drawCopyBlock(ctx, W / 2, by + bh * 0.56, bw * 0.86, baseUnit * (isWide ? 0.72 : 0.82), 'center', false);
+    return;
+  }
+
+  if (state.tpl === 'editorial') {
+    const grad = ctx.createLinearGradient(0, 0, W * 0.85, H);
+    grad.addColorStop(0, `rgba(9,11,16,${Math.min(0.9, state.dim + 0.35)})`);
+    grad.addColorStop(1, 'rgba(9,11,16,0.15)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    const leftX = W * 0.08;
+    const yC = state.textPos === 'top' ? H * 0.28 : (state.textPos === 'mid' ? H * 0.52 : H * 0.72);
+    // Bold vertical accent bar on left
+    ctx.fillStyle = state.accent;
+    ctx.fillRect(leftX, yC - baseUnit * 0.16, Math.max(8, W * 0.012), baseUnit * 0.32);
+    drawCopyBlock(ctx, leftX + Math.max(24, W * 0.035), yC, W * 0.78, baseUnit * (isWide ? 0.80 : 0.92), 'left', true);
+    return;
+  }
+
+  if (state.tpl === 'polaroid') {
+    ctx.fillStyle = '#181c26';
+    ctx.fillRect(0, 0, W, H);
+    const imgSrc = (state.imgs[canvasId] || state.img);
+    const frameW = isWide ? W * 0.46 : W * 0.78;
+    const frameH = isWide ? H * 0.84 : (isTall ? H * 0.54 : H * 0.66);
+    const fx = isWide ? W * 0.05 : (W - frameW) / 2;
+    const fy = isWide ? H * 0.08 : H * 0.07;
+    ctx.save();
+    ctx.translate(fx + frameW / 2, fy + frameH / 2);
+    ctx.rotate(-0.045);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 32;
+    roundRectPath(ctx, -frameW / 2, -frameH / 2, frameW, frameH, 10);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    const padP = frameW * 0.055;
+    drawCover(ctx, imgSrc, -frameW / 2 + padP, -frameH / 2 + padP, frameW - padP * 2, frameH - padP * 3.4);
+    ctx.restore();
+
+    const copyX = isWide ? W * 0.74 : W / 2;
+    const copyY = isWide ? H * 0.5 : (isTall ? H * 0.78 : H * 0.83);
+    drawCopyBlock(ctx, copyX, copyY, isWide ? W * 0.42 : W * 0.86, baseUnit * (isWide ? 0.74 : 0.84), 'center', true);
+    return;
+  }
+
+  if (state.tpl === 'neonframe') {
+    ctx.fillStyle = `rgba(9,11,16,${state.dim * 0.6})`;
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.strokeStyle = state.accent;
+    ctx.lineWidth = Math.max(6, W * 0.008);
+    ctx.shadowColor = state.accent;
+    ctx.shadowBlur = 24;
+    roundRectPath(ctx, W * 0.045, H * 0.045, W * 0.91, H * 0.91, 28);
+    ctx.stroke();
+    ctx.restore();
+    // Sparkle accents
+    ctx.save();
+    ctx.fillStyle = state.accent;
+    ctx.font = `900 ${Math.round(baseUnit * 0.055)}px sans-serif`;
+    ctx.fillText('✦', W * 0.1, H * 0.12);
+    ctx.fillText('✦', W * 0.88, H * 0.14);
+    ctx.restore();
+    const yC = state.textPos === 'top' ? H * 0.28 : (state.textPos === 'mid' ? H * 0.50 : H * 0.74);
+    drawCopyBlock(ctx, W / 2, yC, W * 0.82, baseUnit * (isWide ? 0.82 : 0.95), 'center', true);
+    return;
+  }
+
   // Default: 'gradient' (Bottom Gradient)
   const gStart = isWide ? H * 0.15 : H * 0.38;
   const grad = ctx.createLinearGradient(0, gStart, 0, H);
@@ -763,10 +894,13 @@ function drawCopyBlock(ctx, cx, cy, maxW, unit, align, darkBg) {
     const bw = ctx.measureText(state.badge).width + badgeSz * 1.8;
     const bh = badgeSz * 1.75;
     ctx.fillStyle = state.accent;
-    roundRectPath(ctx, cx - bw / 2, y, bw, bh, bh / 2);
+    const bx = align === 'left' ? cx : cx - bw / 2;
+    roundRectPath(ctx, bx, y, bw, bh, bh / 2);
     ctx.fill();
     ctx.fillStyle = state.accentFg;
-    ctx.fillText(state.badge, cx, y + bh / 2 + 1);
+    ctx.textAlign = 'center';
+    ctx.fillText(state.badge, align === 'left' ? cx + bw / 2 : cx, y + bh / 2 + 1);
+    ctx.textAlign = align;
     y += bh + badgeSz * 0.9;
   }
 
@@ -831,10 +965,13 @@ function drawCopyBlock(ctx, cx, cy, maxW, unit, align, darkBg) {
     const cw = Math.min(maxW, ctx.measureText(state.cta).width + ctaSz * 2.4);
     const ch = ctaSz * 2.1;
     ctx.fillStyle = darkBg ? state.accent : '#111827';
-    roundRectPath(ctx, cx - cw / 2, y, cw, ch, 14);
+    const cxBox = align === 'left' ? cx : cx - cw / 2;
+    roundRectPath(ctx, cxBox, y, cw, ch, 14);
     ctx.fill();
     ctx.fillStyle = darkBg ? state.accentFg : '#FFFFFF';
-    ctx.fillText(state.cta, cx, y + ch / 2 + 1);
+    ctx.textAlign = 'center';
+    ctx.fillText(state.cta, align === 'left' ? cx + cw / 2 : cx, y + ch / 2 + 1);
+    ctx.textAlign = align;
   }
 }
 
