@@ -3474,6 +3474,41 @@ function trimSelectedClipToPlayhead(side) {
   render();
 }
 
+function startClipMoveDrag(e, clipIdx) {
+  if (e.target.classList && e.target.classList.contains('tl-handle')) return;
+  if (state.clips.length <= 1) return;
+  const startX = e.clientX;
+  let moved = false;
+  const tracks = document.getElementById('tlTracks') || document.getElementById('timelineTracks');
+  const trackW = Math.max(200, tracks.getBoundingClientRect().width);
+  const totalDur = Math.max(0.5, state.duration || 10);
+  const onMove = (mv) => {
+    const dx = mv.clientX - startX;
+    if (!moved && Math.abs(dx) < 14) return;
+    moved = true;
+    const dt = (dx / trackW) * totalDur;
+    if (dt > 0.8 && clipIdx < state.clips.length - 1) {
+      const tmp = state.clips[clipIdx]; state.clips[clipIdx] = state.clips[clipIdx + 1]; state.clips[clipIdx + 1] = tmp;
+      clipIdx++; selectedClipIdx = clipIdx;
+      recalcClipsDuration(); render();
+    } else if (dt < -0.8 && clipIdx > 0) {
+      const tmp = state.clips[clipIdx]; state.clips[clipIdx] = state.clips[clipIdx - 1]; state.clips[clipIdx - 1] = tmp;
+      clipIdx--; selectedClipIdx = clipIdx;
+      recalcClipsDuration(); render();
+    }
+  };
+  const onUp = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
+  };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+}
+
 function startClipTrimDrag(e, clipIdx, side, clipStartT) {
   e.preventDefault();
   e.stopPropagation();
@@ -3657,6 +3692,10 @@ function renderTimeline() {
         renderTimeline();
         render();
       };
+      seg.onpointerdown = (ev) => {
+        if (ev.target.classList && ev.target.classList.contains('tl-handle')) return;
+        startOvTrimDrag(ev, ov, 'move');
+      };
       seg.onclick = (ev) => {
         ev.stopPropagation();
         lastSelectedKind = 'overlay';
@@ -3716,6 +3755,7 @@ function renderTimeline() {
       delBtn.title = '이 구간 삭제';
       delBtn.style.cssText = 'padding:0 4px; font-size:10px; line-height:14px; background:rgba(220,38,38,0.85); border:none; color:#fff; border-radius:4px; flex-shrink:0; margin-left:3px; margin-right:10px; z-index:10;';
       delBtn.onclick = (ev) => { ev.stopPropagation(); removeClip(idx, true); };
+      seg.onpointerdown = (ev) => startClipMoveDrag(ev, idx);
       seg.onclick = (ev) => {
         ev.stopPropagation();
         lastSelectedKind = 'clip';
@@ -4420,7 +4460,8 @@ function render(forExport = false) {
     const hasNativeFilter = typeof ctx.filter !== 'undefined';
     ctx.save();
     if (hasNativeFilter && (forExport || window.innerWidth > 900)) ctx.filter = state.filterCss || 'none';
-    ctx.drawImage(activeVid, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    const vxOff = (state.videoPanX || 0) * W; const vyOff = (state.videoPanY || 0) * H;
+    ctx.drawImage(activeVid, (W - dw) / 2 + vxOff, (H - dh) / 2 + vyOff, dw, dh);
     ctx.restore();
     if (state.filterTint) {
       ctx.save();
