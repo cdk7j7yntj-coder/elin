@@ -1556,37 +1556,68 @@ function openTrimPicker(url, fileName, rawDur, cutLen, allowSliceAll = true) {
     trimModalRawDur = rawDur;
     const modal = document.getElementById('trimModal');
     const vid = document.getElementById('trimPreviewVideo');
-    const slider = document.getElementById('trimStartSlider');
+    const sSlider = document.getElementById('trimStartSlider');
+    const eSlider = document.getElementById('trimEndSlider');
     const sliceBtn = document.getElementById('trimSliceAllBtn');
     const desc = document.getElementById('trimModalDesc');
-    const maxStart = Math.max(0, Number((rawDur - cutLen).toFixed(1)));
-    slider.min = 0;
-    slider.max = maxStart;
-    slider.value = 0;
+    sSlider.min = 0;
+    sSlider.max = Math.max(0, Number((rawDur - 0.2).toFixed(1)));
+    sSlider.value = 0;
+    eSlider.min = 0.2;
+    eSlider.max = Number(rawDur.toFixed(1));
+    eSlider.value = Number(Math.min(rawDur, cutLen || rawDur).toFixed(1));
     vid.src = url;
     vid.load();
     vid.onloadedmetadata = () => { vid.currentTime = 0.05; };
-    desc.textContent = `"${fileName}" (전체 ${rawDur.toFixed(1)}초) 중 ${cutLen}초 구간을 골라주세요.`;
+    desc.textContent = `"${fileName}" (전체 ${rawDur.toFixed(1)}초)의 시작과 끝을 양쪽에서 잘라 고르세요.`;
     if (sliceBtn) sliceBtn.style.display = allowSliceAll ? '' : 'none';
-    onTrimSliderInput(0);
+    updateTrimLabels(0, Number(eSlider.value));
     modal.style.display = 'flex';
   });
 }
 
-function onTrimSliderInput(val) {
-  const vid = document.getElementById('trimPreviewVideo');
+function updateTrimLabels(sv, ev) {
   const sl = document.getElementById('trimStartLabel');
+  const el = document.getElementById('trimEndLabel');
   const rl = document.getElementById('trimRangeLabel');
-  const endT = Math.min(trimModalRawDur, val + trimModalCutLen);
-  if (sl) sl.textContent = val.toFixed(1) + '초';
-  if (rl) rl.textContent = `${val.toFixed(1)}초 ~ ${endT.toFixed(1)}초`;
+  const ll = document.getElementById('trimLenLabel');
+  if (sl) sl.textContent = sv.toFixed(1) + '초';
+  if (el) el.textContent = ev.toFixed(1) + '초';
+  if (rl) rl.textContent = `${sv.toFixed(1)}초 ~ ${ev.toFixed(1)}초`;
+  if (ll) ll.textContent = Math.max(0.2, ev - sv).toFixed(1) + '초';
+}
+
+function onTrimStartInput(val) {
+  const eSlider = document.getElementById('trimEndSlider');
+  let ev = Number(eSlider.value);
+  if (val >= ev - 0.2) {
+    ev = Math.min(trimModalRawDur, Number((val + 0.2).toFixed(1)));
+    eSlider.value = ev;
+  }
+  updateTrimLabels(val, ev);
+  const vid = document.getElementById('trimPreviewVideo');
+  if (vid && vid.readyState >= 1) vid.currentTime = val;
+}
+
+function onTrimEndInput(val) {
+  const sSlider = document.getElementById('trimStartSlider');
+  let sv = Number(sSlider.value);
+  if (val <= sv + 0.2) {
+    sv = Math.max(0, Number((val - 0.2).toFixed(1)));
+    sSlider.value = sv;
+  }
+  updateTrimLabels(sv, val);
+  const vid = document.getElementById('trimPreviewVideo');
   if (vid && vid.readyState >= 1) vid.currentTime = val;
 }
 
 function confirmTrimModal(mode) {
-  const slider = document.getElementById('trimStartSlider');
-  const startVal = Number(slider ? slider.value : 0);
-  closeTrimModal({ mode, trimStart: startVal });
+  const sSlider = document.getElementById('trimStartSlider');
+  const eSlider = document.getElementById('trimEndSlider');
+  const startVal = Number(sSlider ? sSlider.value : 0);
+  const endVal = Number(eSlider ? eSlider.value : trimModalRawDur);
+  const cutLen = Number(Math.max(0.2, endVal - startVal).toFixed(2));
+  closeTrimModal({ mode, trimStart: startVal, clipLen: cutLen });
 }
 
 function closeTrimModal(result) {
@@ -1607,6 +1638,7 @@ async function repickClipTrim(clipId) {
   const res = await openTrimPicker(c.url, c.name, c.rawDuration, c.clipLen, false);
   if (!res) return;
   c.trimStart = res.trimStart;
+  if (res.clipLen) { c.clipLen = res.clipLen; recalcClipsDuration(); }
   c.videoEl.currentTime = Math.min(c.rawDuration - 0.05, c.trimStart + 0.05);
   renderClipList();
   renderTimeline();
@@ -2103,7 +2135,7 @@ function handleVideoFile(e) {
               id: Date.now() + Math.random(),
               name: `${file.name} (${pick.trimStart.toFixed(1)}s~)`,
               url, videoEl: vClip, rawDuration: dur,
-              trimStart: pick.trimStart, clipLen: Number(Math.min(step, dur - pick.trimStart).toFixed(2)), ready: true,
+              trimStart: pick.trimStart, clipLen: pick.clipLen || Number(Math.min(step, dur - pick.trimStart).toFixed(2)), ready: true,
             }];
           } else {
             const sliced = [];
@@ -4028,12 +4060,21 @@ if (document.fonts && document.fonts.ready) {
     </div>
     <div id="trimModalDesc" style="font-size:12px; color:var(--muted);">영상의 어느 부분부터 넣을지 슬라이더를 움직여 확인하세요.</div>
     <video id="trimPreviewVideo" muted playsinline style="width:100%; max-height:280px; background:#000; border-radius:10px; object-fit:contain;"></video>
-    <div style="display:flex; flex-direction:column; gap:4px;">
+    <div style="display:flex; flex-direction:column; gap:6px;">
       <div style="display:flex; justify-content:space-between; font-size:11.5px;">
-        <span>시작 위치: <strong id="trimStartLabel" style="color:var(--accent);">0.0초</strong></span>
         <span>선택 구간: <strong id="trimRangeLabel" style="color:#a5f3fc;">0.0초 ~ 1.5초</strong></span>
+        <span>길이: <strong id="trimLenLabel" style="color:var(--accent);">1.5초</strong></span>
       </div>
-      <input type="range" id="trimStartSlider" min="0" max="10" step="0.1" value="0" oninput="onTrimSliderInput(Number(this.value))" />
+      <div style="display:flex; align-items:center; gap:6px; font-size:11px;">
+        <span style="min-width:30px; color:var(--muted);">시작</span>
+        <input type="range" id="trimStartSlider" min="0" max="10" step="0.1" value="0" oninput="onTrimStartInput(Number(this.value))" style="flex:1;" />
+        <strong id="trimStartLabel" style="min-width:34px; color:var(--accent);">0.0초</strong>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; font-size:11px;">
+        <span style="min-width:30px; color:var(--muted);">끝</span>
+        <input type="range" id="trimEndSlider" min="0.2" max="10" step="0.1" value="1.5" oninput="onTrimEndInput(Number(this.value))" style="flex:1;" />
+        <strong id="trimEndLabel" style="min-width:34px; color:#a5f3fc;">1.5초</strong>
+      </div>
     </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
       <button class="btn-accent" onclick="confirmTrimModal('pick')" style="flex:1; padding:8px; font-size:12.5px;">✅ 이 구간만 넣기</button>
