@@ -6,7 +6,7 @@
 <title>릴스 초간단 편집기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@700&family=Gamja+Flower&family=Gowun+Batang:wght@700&family=Hi+Melody&family=Jua&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+KR:wght@700&family=Poor+Story&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Gamja+Flower&family=Gowun+Batang:wght@400;700&family=Hi+Melody&family=Jua&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=Poor+Story&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
 <style id="korean-fonts">
 @font-face {
@@ -633,6 +633,15 @@
         <button onclick="updateSelected('color','#38BDF8')" style="width:20px;height:20px;padding:0;border-radius:50%;background:#38BDF8;border:1.5px solid #64748b;" title="스카이블루"></button>
         <input type="color" id="quickColorPicker" value="#ffffff" oninput="updateSelected('color', this.value)" style="width:26px;height:22px;padding:0;border:none;background:transparent;cursor:pointer;" title="직접 색 고르기" />
       </div>
+      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+        <span style="font-size:11px; color:var(--accent);">부분색(*단어*)</span>
+        <button onclick="updateSelected('accentColor','#FFE047')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#FFE047;border:1.5px solid #64748b;" title="부분 강조 노랑"></button>
+        <button onclick="updateSelected('accentColor','#FF4D6D')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#FF4D6D;border:1.5px solid #64748b;" title="부분 강조 핑크"></button>
+        <button onclick="updateSelected('accentColor','#38BDF8')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#38BDF8;border:1.5px solid #64748b;" title="부분 강조 하늘"></button>
+        <button onclick="updateSelected('accentColor','#4ADE80')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#4ADE80;border:1.5px solid #64748b;" title="부분 강조 민트"></button>
+        <input type="color" id="quickAccentPicker" value="#ffe047" oninput="updateSelected('accentColor', this.value)" style="width:24px;height:20px;padding:0;border:none;background:transparent;cursor:pointer;" title="부분 강조색 직접 고르기" />
+        <button onclick="wrapAccentStar()" style="padding:2px 7px; font-size:10.5px; background:#1e293b; border-color:#475569; color:#FFE047;">*강조* 넣기</button>
+      </div>
       <div style="display:flex; gap:8px; align-items:center; font-size:11px; color:var(--muted);">
         <span style="min-width:26px;">시작</span>
         <input type="range" id="quickStartRange" min="0" max="15" step="0.1" value="0" oninput="updateSelected('start', Number(this.value))" style="flex:1;" />
@@ -780,22 +789,22 @@
 
 <script>
 const FONTS = [
-  { name: 'Pretendard (깔끔 기본)', family: 'Pretendard' },
-  { name: '지마켓 산스 (릴스 제목 1위)', family: 'GmarketSans' },
-  { name: '카페24 서라운드 (통통 예쁜)', family: 'Cafe24Ssurround' },
-  { name: '배민 한나체 Pro (굵은 임팩트)', family: 'BMHANNAPro' },
-  { name: '빙그레 볼드 (부드러운 강조)', family: 'Binggrae-Bold' },
-  { name: '검은고딕 (강렬한 제목)', family: 'Black Han Sans' },
-  { name: '주아체 (둥글 귀염)', family: 'Jua' },
-  { name: '도현체 (또렷 제목)', family: 'Do Hyeon' },
-  { name: 'Noto Sans KR (표준 고딕)', family: 'Noto Sans KR' },
-  { name: '감자꽃체 (캐주얼 손글씨)', family: 'Gamja Flower' },
-  { name: '개구체 (아기자기 손글씨)', family: 'Gaegu' },
-  { name: '하이멜로디 (귀여운 펜글씨)', family: 'Hi Melody' },
-  { name: '서툰이야기 (동화 손글씨)', family: 'Poor Story' },
-  { name: '나눔펜스크립트 (필기체)', family: 'Nanum Pen Script' },
-  { name: '고운바탕 (감성 명조)', family: 'Gowun Batang' },
-  { name: 'Noto Serif KR (진지한 명조)', family: 'Noto Serif KR' },
+  { name: 'Pretendard (깔끔 기본)', family: 'Pretendard', weight: 700 },
+  { name: '지마켓 산스 (릴스 제목 1위)', family: 'GmarketSans', weight: 700 },
+  { name: '카페24 서라운드 (통통 예쁜)', family: 'Cafe24Ssurround', weight: 400 },
+  { name: '배민 한나체 Pro (굵은 임팩트)', family: 'BMHANNAPro', weight: 400 },
+  { name: '빙그레 볼드 (부드러운 강조)', family: 'Binggrae-Bold', weight: 400 },
+  { name: '검은고딕 (강렬한 제목)', family: 'Black Han Sans', weight: 400 },
+  { name: '주아체 (둥글 귀염)', family: 'Jua', weight: 400 },
+  { name: '도현체 (또렷 제목)', family: 'Do Hyeon', weight: 400 },
+  { name: 'Noto Sans KR (표준 고딕)', family: 'Noto Sans KR', weight: 700 },
+  { name: '감자꽃체 (캐주얼 손글씨)', family: 'Gamja Flower', weight: 400 },
+  { name: '개구체 (아기자기 손글씨)', family: 'Gaegu', weight: 700 },
+  { name: '하이멜로디 (귀여운 펜글씨)', family: 'Hi Melody', weight: 400 },
+  { name: '서툰이야기 (동화 손글씨)', family: 'Poor Story', weight: 400 },
+  { name: '나눔펜스크립트 (필기체)', family: 'Nanum Pen Script', weight: 400 },
+  { name: '고운바탕 (감성 명조)', family: 'Gowun Batang', weight: 700 },
+  { name: 'Noto Serif KR (진지한 명조)', family: 'Noto Serif KR', weight: 700 },
 ];
 
 const COLOR_COMBOS = [
@@ -1754,6 +1763,21 @@ function addBlankSubtitle() {
   showToast('➕ 새 자막을 넣었어요! 바로 글자·폰트·색을 고쳐보세요');
 }
 
+function wrapAccentStar() {
+  const qt = document.getElementById('quickText');
+  if (!qt) return;
+  const st = qt.selectionStart || 0;
+  const en = qt.selectionEnd || 0;
+  const v = qt.value;
+  if (en > st) {
+    qt.value = v.slice(0, st) + '*' + v.slice(st, en) + '*' + v.slice(en);
+  } else {
+    qt.value = v + ' *강조*';
+  }
+  updateSelected('text', qt.value);
+  qt.focus();
+}
+
 function updateSelected(key, val) {
   setTimeout(saveDraft, 0);
   const sub = state.subtitles.find(s => s.id === state.selectedSubId);
@@ -1763,7 +1787,7 @@ function updateSelected(key, val) {
     document.getElementById('subFont').value = val;
     document.getElementById('quickFont').value = val;
     if (document.fonts && document.fonts.load) {
-      document.fonts.load(`${sub.weight || 700} 48px "${val}"`).then(() => render()).catch(() => {});
+      const fm = FONTS.find(f => f.family === val); document.fonts.load(`${fm ? fm.weight : 400} 48px "${val}"`).then(() => render()).catch(() => {});
     }
   }
   if (key === 'color') {
@@ -2215,18 +2239,35 @@ function drawSubtitle(sub, isSelected) {
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
   ctx.translate(-cx, -cy);
-  const fw = sub.weight || 700;
+  const fMeta = FONTS.find(f => f.family === sub.font);
+  const fw = fMeta ? fMeta.weight : (sub.weight || 700);
   if (document.fonts && document.fonts.check && !document.fonts.check(`${fw} 48px "${sub.font}"`)) {
     document.fonts.load(`${fw} 48px "${sub.font}"`).then(() => render()).catch(() => {});
   }
-  ctx.font = `${fw} ${sub.size}px "${sub.font}", sans-serif`;
-  ctx.textAlign = 'center';
+  ctx.font = `${fw} ${sub.size}px "${sub.font}", "Noto Sans KR", "Pretendard", sans-serif`;
   ctx.textBaseline = 'middle';
 
+  const parseLineTokens = (l) => {
+    const tokens = [];
+    const parts = l.split(/(\*[^*]+\*)/g);
+    parts.forEach(pt => {
+      if (!pt) return;
+      if (pt.startsWith('*') && pt.endsWith('*') && pt.length >= 3) {
+        tokens.push({ text: pt.slice(1, -1), accent: true });
+      } else {
+        tokens.push({ text: pt, accent: false });
+      }
+    });
+    return tokens.length ? tokens : [{ text: l, accent: false }];
+  };
+
   let maxW = 0;
-  lines.forEach(l => {
-    const w = ctx.measureText(l).width;
+  const parsedLines = lines.map(l => {
+    const toks = parseLineTokens(l);
+    const plain = toks.map(t => t.text).join('');
+    const w = ctx.measureText(plain).width;
     if (w > maxW) maxW = w;
+    return toks;
   });
 
   if (sub.bg) {
@@ -2241,34 +2282,42 @@ function drawSubtitle(sub, isSelected) {
     ctx.fill();
   }
 
-  lines.forEach((line, idx) => {
+  parsedLines.forEach((toks, idx) => {
     const ly = cy - totalH / 2 + lineHeight * (idx + 0.5);
-    ctx.save();
-    if (sub.effect === 'glow') {
-      ctx.shadowColor = sub.glowColor || sub.color;
-      ctx.shadowBlur = 24;
-    } else if (sub.effect === 'shadow') {
-      ctx.shadowColor = 'rgba(0,0,0,0.75)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetX = 4;
-      ctx.shadowOffsetY = 5;
-    } else if (sub.effect === 'softShadow') {
-      ctx.shadowColor = 'rgba(0,0,0,0.9)';
-      ctx.shadowBlur = 22;
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 6;
-    }
-    if (sub.stroke) {
-      ctx.lineWidth = sub.thinStroke ? Math.max(2, sub.size * 0.045) : Math.max(4, sub.size * 0.085);
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.miterLimit = 2;
-      ctx.strokeStyle = sub.stroke;
-      ctx.strokeText(line, cx, ly);
-    }
-    ctx.fillStyle = sub.color;
-    ctx.fillText(line, cx, ly);
-    ctx.restore();
+    const totalLineW = toks.reduce((sum, t) => sum + ctx.measureText(t.text).width, 0);
+    let curX = cx - totalLineW / 2;
+    ctx.textAlign = 'left';
+    toks.forEach(tok => {
+      const tw = ctx.measureText(tok.text).width;
+      const fillC = tok.accent ? (sub.accentColor || '#FFE047') : sub.color;
+      ctx.save();
+      if (sub.effect === 'glow') {
+        ctx.shadowColor = (tok.accent ? fillC : (sub.glowColor || sub.color));
+        ctx.shadowBlur = 24;
+      } else if (sub.effect === 'shadow') {
+        ctx.shadowColor = 'rgba(0,0,0,0.75)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetX = 4;
+        ctx.shadowOffsetY = 5;
+      } else if (sub.effect === 'softShadow') {
+        ctx.shadowColor = 'rgba(0,0,0,0.9)';
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 6;
+      }
+      if (sub.stroke) {
+        ctx.lineWidth = sub.thinStroke ? Math.max(2, sub.size * 0.045) : Math.max(4, sub.size * 0.085);
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.miterLimit = 2;
+        ctx.strokeStyle = sub.stroke;
+        ctx.strokeText(tok.text, curX, ly);
+      }
+      ctx.fillStyle = fillC;
+      ctx.fillText(tok.text, curX, ly);
+      ctx.restore();
+      curX += tw;
+    });
   });
 
   if (isSelected) {
@@ -2666,7 +2715,7 @@ render();
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => render());
   FONTS.forEach(ft => {
-    document.fonts.load(`700 48px "${ft.family}"`).then(() => render()).catch(() => {});
+    document.fonts.load(`${ft.weight || 400} 48px "${ft.family}"`).then(() => render()).catch(() => {});
   });
 }
 </script>
