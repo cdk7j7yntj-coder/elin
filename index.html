@@ -1983,8 +1983,7 @@ function applyColorCombo(cb) {
 }
 
 function addSubtitleWithFrame(frame) {
-  const applyChk = document.getElementById('applyToSelectedChk');
-  if (applyChk && applyChk.checked && state.selectedSubId) {
+  if (state.selectedSubId) {
     const sub = state.subtitles.find(s => s.id === state.selectedSubId);
     if (sub) {
       sub.color = frame.color;
