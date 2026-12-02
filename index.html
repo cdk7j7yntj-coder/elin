@@ -541,9 +541,11 @@
     font-size: 11px;
     color: #fff;
     cursor: grab;
+    box-sizing: border-box;
+    min-width: 4px;
     overflow: hidden;
     white-space: nowrap;
-    padding: 0 10px;
+    padding: 0 2px;
   }
   .tl-bar.active {
     background: rgba(255,224,51,0.28);
@@ -555,8 +557,8 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 18px;
-    background: rgba(255,255,255,0.35);
+    width: 6px;
+    background: rgba(255,255,255,0.45);
     cursor: ew-resize;
   }
   .tl-handle.left { left: 0; border-radius: 5px 0 0 5px; }
@@ -2483,7 +2485,7 @@ function renderTimeline() {
     const bar = document.createElement('div');
     bar.className = 'tl-bar' + (s.id === state.selectedSubId ? ' active' : '');
     const leftPct = Math.max(0, (s.start / state.duration) * 100);
-    const widthPct = Math.max(1.5, ((s.end - s.start) / state.duration) * 100);
+    const widthPct = Math.max(0.2, ((s.end - s.start) / state.duration) * 100);
     bar.style.left = leftPct + '%';
     bar.style.width = Math.min(100 - leftPct, widthPct) + '%';
     bar.textContent = (s.text || '자막').replace(/\n/g, ' ').slice(0, 12);
