@@ -606,6 +606,7 @@
       <span class="time-label" id="timeLabel" style="font-size:11px; min-width:64px; text-align:right;">0.0 / 0.0초</span>
       <button onclick="splitClipAtPlayhead()" style="padding:4px 8px; font-size:11px; background:#3b82f6; border-color:#3b82f6; color:#fff;" title="빨간 기둥 위치에서 영상 자르기">✂️ 분할</button>
       <button onclick="deleteCurrentClip()" style="padding:4px 8px; font-size:11px; background:#dc2626; border-color:#dc2626; color:#fff;" title="현재 구간 삭제하고 바로 붙이기">🗑️ 구간삭제</button>
+      <button id="trimSilenceBtn" onclick="autoTrimSilence()" style="padding:4px 8px; font-size:11px; background:#0ea5e9; border-color:#0ea5e9; color:#fff;" title="소리 비는 무음 구간 자동으로 잘라내기">🔇 무음정리</button>
     </div>
     <div style="display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap;">
       <button class="btn-accent" onclick="addBlankSubtitle()" style="padding:5px 11px; font-size:12px;">➕ 새 자막 추가</button>
@@ -1316,6 +1317,151 @@ function moveClip(idx, dir) {
   state.clips[ni] = tmp;
   renderClipList();
   render();
+}
+
+async function autoTrimSilence() {
+  if (!state.clips.length) {
+    showToast('먼저 영상을 넣어주세요!');
+    return;
+  }
+  const btn = document.getElementById('trimSilenceBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 분석중...'; }
+  showToast('🎧 오디오 비는 구간 분석 중이에요...');
+
+  try {
+    ensureAudio();
+    const ctxAudio = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const decodedCache = new Map();
+    const newClips = [];
+    let removedCount = 0;
+
+    for (const c of state.clips) {
+      let buf = decodedCache.get(c.url);
+      if (!buf) {
+        const res = await fetch(c.url);
+        const ab = await res.arrayBuffer();
+        buf = await ctxAudio.decodeAudioData(ab);
+        decodedCache.set(c.url, buf);
+      }
+      if (!buf || buf.numberOfChannels === 0) {
+        newClips.push(c);
+        continue;
+      }
+
+      const sr = buf.sampleRate;
+      const ch = buf.getChannelData(0);
+      const startSample = Math.max(0, Math.floor(c.trimStart * sr));
+      const endSample = Math.min(ch.length, Math.floor((c.trimStart + c.clipLen) * sr));
+
+      const winSec = 0.05;
+      const winSamples = Math.max(1, Math.floor(winSec * sr));
+      const energies = [];
+      let maxRms = 0;
+      for (let i = startSample; i < endSample; i += winSamples) {
+        const stop = Math.min(endSample, i + winSamples);
+        let sum = 0;
+        for (let j = i; j < stop; j++) sum += ch[j] * ch[j];
+        const rms = Math.sqrt(sum / Math.max(1, stop - i));
+        if (rms > maxRms) maxRms = rms;
+        energies.push({ t: (i - startSample) / sr, rms });
+      }
+
+      if (maxRms < 0.004) {
+        // Silent/no-audio clip: keep as-is so we don't delete B-roll unintentionally
+        newClips.push(c);
+        continue;
+      }
+
+      const threshold = Math.max(0.012, maxRms * 0.09);
+      const minSilenceWins = 7; // ~0.35s silence
+      const padSec = 0.10;
+
+      // Mark active windows
+      const active = energies.map(e => e.rms >= threshold);
+      // Bridge short silences (< minSilenceWins)
+      let sStart = -1;
+      for (let i = 0; i < active.length; i++) {
+        if (!active[i] && sStart === -1) sStart = i;
+        if ((active[i] || i === active.length - 1) && sStart !== -1) {
+          const sEnd = active[i] ? i : i + 1;
+          if (sEnd - sStart < minSilenceWins) {
+            for (let k = sStart; k < sEnd; k++) active[k] = true;
+          }
+          sStart = -1;
+        }
+      }
+
+      // Extract active segments with padding
+      const segs = [];
+      let segS = -1;
+      for (let i = 0; i < active.length; i++) {
+        if (active[i] && segS === -1) segS = i;
+        if ((!active[i] || i === active.length - 1) && segS !== -1) {
+          const segE = active[i] ? i + 1 : i;
+          const t0 = Math.max(0, Number((segS * winSec - padSec).toFixed(2)));
+          const t1 = Math.min(c.clipLen, Number((segE * winSec + padSec).toFixed(2)));
+          if (t1 - t0 >= 0.25) {
+            if (segs.length && t0 <= segs[segs.length - 1].end + 0.05) {
+              segs[segs.length - 1].end = Math.max(segs[segs.length - 1].end, t1);
+            } else {
+              segs.push({ start: t0, end: t1 });
+            }
+          }
+          segS = -1;
+        }
+      }
+
+      if (!segs.length || (segs.length === 1 && segs[0].end - segs[0].start >= c.clipLen - 0.3)) {
+        newClips.push(c);
+      } else {
+        removedCount += 1;
+        try { c.videoEl.pause(); } catch (_) {}
+        segs.forEach((sg, sIdx) => {
+          const vSeg = document.createElement('video');
+          vSeg.src = c.url;
+          vSeg.muted = true;
+          vSeg.playsInline = true;
+          vSeg.setAttribute('playsinline', '');
+          vSeg.preload = 'auto';
+          const trimS = Number((c.trimStart + sg.start).toFixed(2));
+          const lenS = Number((sg.end - sg.start).toFixed(2));
+          vSeg.onseeked = () => render();
+          vSeg.onloadedmetadata = () => { vSeg.currentTime = trimS; };
+          newClips.push({
+            id: Date.now() + Math.random() + sIdx,
+            name: c.name,
+            url: c.url,
+            videoEl: vSeg,
+            rawDuration: c.rawDuration,
+            trimStart: trimS,
+            clipLen: lenS,
+            ready: true,
+          });
+        });
+      }
+    }
+
+    if (removedCount === 0) {
+      showToast('잘라낼 만큼 긴 무음 구간이 없거나 오디오가 없는 영상이에요!');
+    } else {
+      const oldDur = state.duration;
+      state.clips = newClips;
+      state.currentTime = 0;
+      seekBar.value = 0;
+      recalcClipsDuration();
+      renderClipList();
+      renderTimeline();
+      const firstInfo = getClipAtTime(0);
+      if (firstInfo && firstInfo.clip.videoEl) firstInfo.clip.videoEl.currentTime = firstInfo.localTime;
+      render();
+      const saved = Math.max(0, oldDur - state.duration).toFixed(1);
+      showToast(`🔇 무음 ${saved}초를 자동으로 잘라내고 ${newClips.length}개 구간으로 붙였어요!`);
+    }
+  } catch (err) {
+    showToast('오디오 분석 중 오류가 났어요. 소리가 있는 MP4 영상인지 확인해 주세요!');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔇 무음정리'; }
+  }
 }
 
 function splitClipAtPlayhead() {
