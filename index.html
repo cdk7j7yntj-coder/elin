@@ -191,6 +191,7 @@
   @media (min-width: 901px) {
     .workspace {
       align-items: start;
+      grid-template-columns: minmax(420px, 500px) 1fr;
     }
     .stage-col {
       position: sticky;
@@ -198,6 +199,18 @@
       align-self: start;
       max-height: calc(100vh - 28px);
       overflow-y: auto;
+    }
+    .canvas-wrap {
+      flex-shrink: 0;
+      width: auto !important;
+      height: 54vh !important;
+      min-height: 420px;
+      max-height: 620px !important;
+      max-width: 100% !important;
+    }
+    .canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
     }
   }
 
@@ -616,12 +629,12 @@
     </div>
 
     <div class="transport-row" style="background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:5px 9px;">
-      <button id="playBtn" onclick="togglePlay()" style="padding:4px 9px; font-size:12px;">▶ 재생</button>
+      <button id="playBtn" onclick="togglePlay()" style="white-space:nowrap; flex-shrink:0; padding:4px 9px; font-size:12px;">▶ 재생</button>
       <input type="range" id="seekBar" min="0" max="15" step="0.05" value="0" oninput="onSeek(this.value)" />
       <span class="time-label" id="timeLabel" style="font-size:11px; min-width:64px; text-align:right;">0.0 / 0.0초</span>
-      <button onclick="splitClipAtPlayhead()" style="padding:4px 8px; font-size:11px; background:#3b82f6; border-color:#3b82f6; color:#fff;" title="빨간 기둥 위치에서 영상 자르기">✂️ 분할</button>
-      <button onclick="deleteCurrentClip()" style="padding:4px 8px; font-size:11px; background:#dc2626; border-color:#dc2626; color:#fff;" title="현재 구간 삭제하고 바로 붙이기">🗑️ 구간삭제</button>
-      <button id="trimSilenceBtn" onclick="autoTrimSilence()" style="padding:4px 8px; font-size:11px; background:#0ea5e9; border-color:#0ea5e9; color:#fff;" title="소리 비는 무음 구간 자동으로 잘라내기">🔇 무음정리</button>
+      <button onclick="splitClipAtPlayhead()" style="white-space:nowrap; flex-shrink:0; padding:4px 8px; font-size:11px; background:#3b82f6; border-color:#3b82f6; color:#fff;" title="빨간 기둥 위치에서 영상 자르기">✂️ 분할</button>
+      <button onclick="deleteCurrentClip()" style="white-space:nowrap; flex-shrink:0; padding:4px 8px; font-size:11px; background:#dc2626; border-color:#dc2626; color:#fff;" title="현재 구간 삭제하고 바로 붙이기">🗑️ 구간삭제</button>
+      <button id="trimSilenceBtn" onclick="autoTrimSilence()" style="white-space:nowrap; flex-shrink:0; padding:4px 8px; font-size:11px; background:#0ea5e9; border-color:#0ea5e9; color:#fff;" title="소리 비는 무음 구간 자동으로 잘라내기">🔇 무음정리</button>
     </div>
     <div style="display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap;">
       <button class="btn-accent" onclick="addBlankSubtitle()" style="padding:5px 11px; font-size:12px;">➕ 새 자막 추가</button>
