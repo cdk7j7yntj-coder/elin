@@ -844,6 +844,12 @@
         <button onclick="updateSelected('accentColor','#9BF6FF')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#9BF6FF;border:1.5px solid #64748b;" title="부분 파스텔 민트"></button>
         <input type="color" id="quickAccentPicker" value="#ffe047" oninput="updateSelected('accentColor', this.value)" style="width:24px;height:20px;padding:0;border:none;background:transparent;cursor:pointer;" title="부분 강조색 직접 고르기" />
         <button onclick="wrapAccentStar()" style="padding:2px 7px; font-size:10.5px; background:#1e293b; border-color:#475569; color:#FFE047;">*강조* 넣기</button>
+        <span style="display:inline-flex; align-items:center; gap:2px; background:#0f172a; border:1px solid #334155; border-radius:6px; padding:1px 4px; font-size:10px; color:#cbd5e1;">
+          강조크기
+          <button onclick="changeAccentScale(-0.1)" style="padding:1px 5px; font-size:10px;">-</button>
+          <strong id="qpAccentScaleVal" style="min-width:26px; text-align:center; color:#FFE047;">1.0x</strong>
+          <button onclick="changeAccentScale(0.1)" style="padding:1px 5px; font-size:10px;">+</button>
+        </span>
         <button onclick="snapSelectedSubToCurrentClip()" style="padding:2px 7px; font-size:10.5px; background:#0f766e; border-color:#14b8a6; color:#fff;">🧲 이 장면에 맞추기</button>
         <button onclick="applyStyleToAllSubtitles()" style="padding:2px 7px; font-size:10.5px; background:#6d28d9; border-color:#8b5cf6; color:#fff;">📋 전체 자막 스타일 통일</button>
       </div>
@@ -2651,6 +2657,8 @@ function selectSubtitle(id) {
   state.selectedSubId = id;
   const sub = state.subtitles.find(s => s.id === id);
   const disabled = !sub;
+  const asEl = document.getElementById('qpAccentScaleVal');
+  if (asEl) asEl.textContent = ((sub && sub.accentScale) ? sub.accentScale : 1.0).toFixed(1) + 'x';
   ['subText', 'subFont', 'subSize', 'subStart', 'subEnd', 'subAnim', 'subEffect', 'delSubBtn', 'quickFont', 'quickAnim', 'quickSizeDown', 'quickSizeUp', 'quickDelBtn'].forEach(elId => {
     document.getElementById(elId).disabled = disabled;
   });
@@ -3050,6 +3058,16 @@ function addBlankSubtitle() {
   showToast('➕ 새 자막을 넣었어요! 바로 글자·폰트·색을 고쳐보세요');
 }
 
+function changeAccentScale(delta) {
+  const sub = state.subtitles.find(x => x.id === state.selectedSubId);
+  if (!sub) return;
+  const next = Number(Math.max(0.6, Math.min(2.0, (sub.accentScale || 1.0) + delta)).toFixed(1));
+  sub.accentScale = next;
+  const el = document.getElementById('qpAccentScaleVal');
+  if (el) el.textContent = next.toFixed(1) + 'x';
+  saveDraft();
+  render();
+}
 function wrapAccentStar() {
   const qt = document.getElementById('quickText');
   if (!qt) return;
@@ -3672,13 +3690,21 @@ function drawSubtitle(sub, isSelected) {
 
   parsedLines.forEach((toks, idx) => {
     const ly = cy - totalH / 2 + lineHeight * (idx + 0.5);
-    const totalLineW = toks.reduce((sum, t) => sum + ctx.measureText(t.text).width, 0);
+    const baseTokFont = ctx.font;
+    const getTokFont = (t) => (t.accent && sub.accentScale && sub.accentScale !== 1)
+      ? baseTokFont.replace(/(\d+(?:\.\d+)?)px/, (_, n) => Math.round(Number(n) * sub.accentScale) + 'px')
+      : baseTokFont;
+    const totalLineW = toks.reduce((sum, t) => { ctx.font = getTokFont(t); return sum + ctx.measureText(t.text).width; }, 0);
+    ctx.font = baseTokFont;
     let curX = cx - totalLineW / 2;
     ctx.textAlign = 'left';
     toks.forEach(tok => {
+      const tFont = getTokFont(tok);
+      ctx.font = tFont;
       const tw = ctx.measureText(tok.text).width;
       const fillC = tok.accent ? (sub.accentColor || '#FFE047') : sub.color;
       ctx.save();
+      ctx.font = tFont;
       if (sub.effect === 'glow') {
         ctx.shadowColor = (tok.accent ? fillC : (sub.glowColor || sub.color));
         ctx.shadowBlur = 24;
