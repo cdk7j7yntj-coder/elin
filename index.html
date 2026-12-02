@@ -239,6 +239,8 @@
       gap: 4px;
     }
     .transport button { padding: 3px 7px; font-size: 10.5px; }
+    .mid-col .sub-action-row, .mid-col > div:first-child { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+    .mid-col > div:first-child button { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 10.5px !important; padding: 4px 8px !important; }
     .mid-col {
       flex: 0 0 auto;
       max-height: 22dvh;
@@ -288,7 +290,9 @@
     }
   }
 
-  .mid-col {
+  .mid-col .sub-action-row, .mid-col > div:first-child { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+    .mid-col > div:first-child button { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 10.5px !important; padding: 4px 8px !important; }
+    .mid-col {
       flex: 0 0 auto;
       max-height: 26dvh;
       overflow-y: auto;
@@ -337,7 +341,9 @@
     }
   }
 
-  .mid-col {
+  .mid-col .sub-action-row, .mid-col > div:first-child { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+    .mid-col > div:first-child button { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 10.5px !important; padding: 4px 8px !important; }
+    .mid-col {
       flex: 0 0 auto;
       max-height: 22dvh;
       overflow-y: auto;
@@ -377,7 +383,9 @@
     }
   }
 
-  .mid-col {
+  .mid-col .sub-action-row, .mid-col > div:first-child { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+    .mid-col > div:first-child button { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 10.5px !important; padding: 4px 8px !important; }
+    .mid-col {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -393,6 +401,8 @@
       top: 14px;
       align-self: start;
     }
+    .mid-col .sub-action-row, .mid-col > div:first-child { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+    .mid-col > div:first-child button { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 10.5px !important; padding: 4px 8px !important; }
     .mid-col {
       position: sticky;
       top: 14px;
@@ -801,8 +811,8 @@
   <div class="brand">🎬 <span class="brand-title">예린이의 릴스편집실</span> <span class="brand-badge">STUDIO</span></div>
   <div class="header-tools">
   <div class="mode-switch-box" style="display:flex; align-items:center; gap:5px; background:#0f131b; border:1px solid var(--border); border-radius:9px; padding:3px;">
-    <button id="modeNormalBtn" onclick="setEditorMode('normal')" class="btn-accent" style="padding:4px 9px; font-size:11.5px;">🎬 일반 모드</button>
-    <button id="modeShortBtn" onclick="setEditorMode('short')" style="padding:4px 9px; font-size:11.5px;">⚡ 숏모드</button>
+    <button id="modeNormalBtn" onclick="setEditorMode('normal')" class="btn-accent" style="padding:4px 8px; font-size:11px; white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center;">🎬 일반 모드</button>
+    <button id="modeShortBtn" onclick="setEditorMode('short')" style="padding:4px 8px; font-size:11px; white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center;">⚡ 숏모드</button>
   </div>
   <div id="shortModeBar" style="display:none; align-items:center; gap:5px; background:#1e1b4b; border:1px solid #6366f1; border-radius:9px; padding:3px 8px; font-size:11px;">
     <span style="color:#c7d2fe; font-weight:700;">컷 길이:</span>
