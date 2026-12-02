@@ -3475,6 +3475,17 @@ document.getElementById('projInput').addEventListener('change', (e) => {
   reader.readAsText(file);
 });
 
+
+window.addEventListener('keydown', (e) => {
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedSubId) {
+    e.preventDefault();
+    deleteSelectedSubtitle();
+    showToast('🗑 선택한 자막을 삭제했어요!');
+  }
+});
+
 initUI();
 openEditorTab('frames');
 renderClipList();
