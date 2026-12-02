@@ -1769,10 +1769,10 @@ function handleMultiClips(e) {
 }
 
 function recalcClipsDuration() {
-  if (!state.clips.length) return;
-  state.hasVideo = true;
+  state.hasVideo = state.clips.length > 0;
   const total = state.clips.reduce((acc, c) => acc + c.clipLen, 0);
-  state.duration = Math.max(1, Number(total.toFixed(1)));
+  const maxSubEnd = state.subtitles.reduce((m, sb) => Math.max(m, sb.end || 0), 0);
+  state.duration = Math.max(1, Number(Math.max(total, maxSubEnd).toFixed(1)));
   seekBar.max = state.duration.toFixed(2);
   updateTimeLabel();
   renderTimeline();
@@ -2597,20 +2597,21 @@ function handleVideoFile(e) {
             trimStart: Number(t.toFixed(2)), clipLen: clen, ready: true,
           });
         }
-        state.clips = sliced.length ? sliced : [{ id: Date.now() + Math.random(), name: file.name, url, videoEl: vClip, rawDuration: dur, trimStart: 0, clipLen: Number(dur.toFixed(2)), ready: true }];
+        const toAdd = sliced.length ? sliced : [{ id: Date.now() + Math.random(), name: file.name, url, videoEl: vClip, rawDuration: dur, trimStart: 0, clipLen: Number(dur.toFixed(2)), ready: true }];
+        state.clips.push(...toAdd);
         state.hasVideo = true;
         state.duration = Number(state.clips.reduce((a, c) => a + c.clipLen, 0).toFixed(2));
         autoCreateSubtitlesPerClip();
       } else {
         vClip.currentTime = Math.min(dur - 0.05, pick.trimStart + 0.05);
-        state.clips = [{
+        state.clips.push({
           id: Date.now() + Math.random(),
           name: file.name,
           url, videoEl: vClip, rawDuration: dur,
           trimStart: pick.trimStart,
           clipLen: pick.clipLen || Number(dur.toFixed(2)),
           ready: true,
-        }];
+        });
         state.hasVideo = true;
         state.duration = Number(state.clips[0].clipLen.toFixed(2));
         if (isShort) autoCreateSubtitlesPerClip();
