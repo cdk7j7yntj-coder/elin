@@ -696,6 +696,7 @@
         <input type="color" id="quickAccentPicker" value="#ffe047" oninput="updateSelected('accentColor', this.value)" style="width:24px;height:20px;padding:0;border:none;background:transparent;cursor:pointer;" title="부분 강조색 직접 고르기" />
         <button onclick="wrapAccentStar()" style="padding:2px 7px; font-size:10.5px; background:#1e293b; border-color:#475569; color:#FFE047;">*강조* 넣기</button>
         <button onclick="snapSelectedSubToCurrentClip()" style="padding:2px 7px; font-size:10.5px; background:#0f766e; border-color:#14b8a6; color:#fff;">🧲 이 장면에 맞추기</button>
+        <button onclick="applyStyleToAllSubtitles()" style="padding:2px 7px; font-size:10.5px; background:#6d28d9; border-color:#8b5cf6; color:#fff;">📋 전체 자막 스타일 통일</button>
       </div>
       <div style="display:flex; gap:8px; align-items:center; font-size:11px; color:var(--muted);">
         <span style="min-width:26px;">시작</span>
@@ -1977,6 +1978,37 @@ function snapTimeToClip(t, threshold = 0.28) {
   return best;
 }
 
+function applyStyleToAllSubtitles() {
+  const refSub = state.subtitles.find(s => s.id === state.selectedSubId);
+  if (!refSub) {
+    showToast('먼저 기준이 될 자막을 선택해 주세요!');
+    return;
+  }
+  if (state.subtitles.length <= 1) {
+    showToast('적용할 다른 자막이 아직 없어요!');
+    return;
+  }
+  state.subtitles.forEach(s => {
+    if (s.id === refSub.id) return;
+    s.font = refSub.font;
+    s.size = refSub.size;
+    s.weight = refSub.weight;
+    s.color = refSub.color;
+    s.accentColor = refSub.accentColor || '#FFE047';
+    s.stroke = refSub.stroke;
+    s.thinStroke = !!refSub.thinStroke;
+    s.bg = refSub.bg;
+    s.bgRadius = refSub.bgRadius || 8;
+    s.x = refSub.x;
+    s.y = refSub.y;
+    s.anim = refSub.anim || 'none';
+    s.effect = refSub.effect || 'softShadow';
+  });
+  saveDraft();
+  render();
+  showToast(`📋 총 ${state.subtitles.length}개 자막을 전부 똑같은 스타일·위치로 맞췄어요!`);
+}
+
 function snapSelectedSubToCurrentClip() {
   const sub = state.subtitles.find(s => s.id === state.selectedSubId);
   if (!sub) return;
@@ -2024,23 +2056,25 @@ function addBlankSubtitle() {
       acc += c.clipLen;
     }
   }
+  const refSub = state.subtitles.find(s => s.id === state.selectedSubId) || state.subtitles[state.subtitles.length - 1];
   state.subtitles.push({
     id,
     text: '새 자막 입력',
-    font: 'Pretendard',
-    size: 68,
-    weight: 700,
-    color: '#FFFFFF',
-    stroke: '#111827',
-    thinStroke: true,
-    bg: null,
-    bgRadius: 8,
-    x: 0.5,
-    y: 0.5,
+    font: refSub ? refSub.font : 'Pretendard',
+    size: refSub ? refSub.size : 68,
+    weight: refSub ? refSub.weight : 700,
+    color: refSub ? refSub.color : '#FFFFFF',
+    accentColor: refSub ? (refSub.accentColor || '#FFE047') : '#FFE047',
+    stroke: refSub ? refSub.stroke : '#111827',
+    thinStroke: refSub ? !!refSub.thinStroke : true,
+    bg: refSub ? refSub.bg : null,
+    bgRadius: refSub ? (refSub.bgRadius || 8) : 8,
+    x: refSub ? refSub.x : 0.5,
+    y: refSub ? refSub.y : 0.5,
     start,
     end: Math.max(start + 0.5, end),
-    anim: 'none',
-    effect: 'softShadow',
+    anim: refSub ? (refSub.anim || 'none') : 'none',
+    effect: refSub ? (refSub.effect || 'softShadow') : 'softShadow',
   });
   saveDraft();
   selectSubtitle(id);
