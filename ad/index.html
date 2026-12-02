@@ -217,6 +217,7 @@
   }
   .color-dot.active { border-color: #fff; transform: scale(1.12); }
 
+</style>
 </head>
 <body>
 <header>
@@ -554,7 +555,7 @@ function drawCover(ctx, img, x, y, w, h) {
     ctx.fillStyle = g;
     ctx.fillRect(x, y, w, h);
     ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.font = `700 ${Math.round(Math.min(w, h) * 0.04)}px ${state.fontFamily}", Pretendard, sans-serif`;
+    ctx.font = `700 ${Math.round(Math.min(w, h) * 0.04)}px "${state.fontFamily}", Pretendard, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('왼쪽에서 사진을 넣어주세요 📸', x + w / 2, y + h / 2);
@@ -700,7 +701,7 @@ function drawCopyBlock(ctx, cx, cy, maxW, unit, align, darkBg) {
 
   // Badge pill
   if (state.badge) {
-    ctx.font = `800 ${badgeSz}px ${state.fontFamily}", Pretendard, sans-serif`;
+    ctx.font = `800 ${badgeSz}px "${state.fontFamily}", Pretendard, sans-serif`;
     const bw = ctx.measureText(state.badge).width + badgeSz * 1.8;
     const bh = badgeSz * 1.75;
     ctx.fillStyle = state.accent;
@@ -759,7 +760,7 @@ function drawCopyBlock(ctx, cx, cy, maxW, unit, align, darkBg) {
   // Sub copy
   if (state.sub) {
     y += subSz * 0.45;
-    ctx.font = `600 ${subSz}px ${state.fontFamily}", Pretendard, sans-serif`;
+    ctx.font = `600 ${subSz}px "${state.fontFamily}", Pretendard, sans-serif`;
     ctx.fillStyle = darkBg ? 'rgba(243,244,246,0.92)' : '#374151';
     ctx.fillText(state.sub, cx, y + subSz * 0.5, maxW);
     y += subSz * 1.6;
@@ -768,7 +769,7 @@ function drawCopyBlock(ctx, cx, cy, maxW, unit, align, darkBg) {
   // CTA Button
   if (state.cta) {
     y += ctaSz * 0.45;
-    ctx.font = `800 ${ctaSz}px ${state.fontFamily}", Pretendard, sans-serif`;
+    ctx.font = `800 ${ctaSz}px "${state.fontFamily}", Pretendard, sans-serif`;
     const cw = Math.min(maxW, ctx.measureText(state.cta).width + ctaSz * 2.4);
     const ch = ctaSz * 2.1;
     ctx.fillStyle = darkBg ? state.accent : '#111827';
