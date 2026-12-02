@@ -3294,32 +3294,49 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
   if (typeof pushHistory === 'function') pushHistory();
   const tracks = document.getElementById('timelineTracks');
   const trackW = Math.max(200, tracks.clientWidth - 20);
-  const totalDur = Math.max(0.5, state.duration || 10);
+  const frozenTotalDur = Math.max(0.5, state.duration || 10);
   const startX = e.clientX;
   const origStart = clip.trimStart || 0;
   const origLen = clip.clipLen || 1.5;
   const origEnd = origStart + origLen;
   const rawMax = Math.max(0.5, clip.rawDuration || origEnd);
+  const segEl = e.currentTarget && e.currentTarget.parentElement;
+  const lblEl = segEl ? segEl.querySelector('span') : null;
 
   const onMove = (mv) => {
     const dx = mv.clientX - startX;
-    const dt = (dx / trackW) * totalDur;
+    const dt = (dx / trackW) * frozenTotalDur;
     if (side === 'left') {
       const nextS = Math.max(0, Math.min(origEnd - 0.3, origStart + dt));
       clip.trimStart = Number(nextS.toFixed(2));
       clip.clipLen = Number((origEnd - clip.trimStart).toFixed(2));
+      if (segEl) {
+        const shifted = clip.trimStart - origStart;
+        segEl.style.left = (((clipStartT + shifted) / frozenTotalDur) * 100) + '%';
+      }
     } else {
       const nextLen = Math.max(0.3, Math.min(rawMax - origStart, origLen + dt));
       clip.clipLen = Number(nextLen.toFixed(2));
     }
-    if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
-    if (typeof renderClipsList === 'function') renderClipsList();
+    if (segEl) {
+      segEl.style.width = Math.max(2, (clip.clipLen / frozenTotalDur) * 100) + '%';
+    }
+    if (lblEl) {
+      lblEl.textContent = `🎬${clipIdx + 1} (${clip.clipLen.toFixed(1)}s)`;
+    }
+    const newTotal = state.clips.reduce((acc, c) => acc + c.clipLen, 0);
+    const maxSubEnd = state.subtitles.reduce((m, sb) => Math.max(m, sb.end || 0), 0);
+    state.duration = Math.max(1, Number(Math.max(newTotal, maxSubEnd).toFixed(1)));
+    seekBar.max = state.duration.toFixed(2);
+    updateTimeLabel();
     drawFrame();
   };
   const onUp = () => {
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('pointercancel', onUp);
+    if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
+    if (typeof renderClipsList === 'function') renderClipsList();
     if (typeof saveProjectLocal === 'function') saveProjectLocal();
   };
   window.addEventListener('pointermove', onMove);
