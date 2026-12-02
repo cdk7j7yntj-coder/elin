@@ -1059,6 +1059,10 @@
           🖼️/🎬 오버레이 추가 (사진·영상)
           <input type="file" id="overlayInput" accept="image/*,video/*" onchange="handleOverlayUpload(this)" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
         </label>
+        <label style="position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:5px; padding:7px 12px; border-radius:9px; background:#db2777; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">
+          🖼️ 콜라주 여러장 뿅!
+          <input type="file" id="collageInput" accept="image/*" multiple onchange="handleCollageUpload(this)" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
+        </label>
       </div>
       <div id="overlayList" class="timeline-chips" style="margin-bottom:8px;"></div>
       <div id="overlayCtrlBox" style="display:none; background:#10131a; border:1px solid #334155; border-radius:10px; padding:9px; margin-bottom:12px;">
@@ -1071,6 +1075,13 @@
           <label>투명도 <input type="range" id="ovOpacityRange" min="0.1" max="1" step="0.05" value="1" oninput="updateSelectedOverlay('opacity', Number(this.value))" /></label>
           <label>모서리 둥글기 <input type="range" id="ovRadiusRange" min="0" max="80" step="2" value="16" oninput="updateSelectedOverlay('radius', Number(this.value))" /></label>
           <label>페더(부드러운 번짐) <input type="range" id="ovFeatherRange" min="0" max="45" step="1" value="0" oninput="updateSelectedOverlay('feather', Number(this.value))" /></label>
+          <div style="grid-column:1/-1; display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <span style="color:#94a3b8; font-size:11px;">등장:</span>
+            <button type="button" class="ov-anim-btn" data-anim="pop" onclick="updateSelectedOverlay('anim', 'pop')" style="padding:3px 7px; font-size:11px;">💥 뿅!</button>
+            <button type="button" class="ov-anim-btn" data-anim="fade" onclick="updateSelectedOverlay('anim', 'fade')" style="padding:3px 7px; font-size:11px;">🌫️ 스르륵</button>
+            <button type="button" class="ov-anim-btn" data-anim="up" onclick="updateSelectedOverlay('anim', 'up')" style="padding:3px 7px; font-size:11px;">⬆️ 아래서 쏙</button>
+            <button type="button" class="ov-anim-btn" data-anim="none" onclick="updateSelectedOverlay('anim', 'none')" style="padding:3px 7px; font-size:11px;">⏹️ 바로</button>
+          </div>
           <div style="grid-column:1/-1; display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
             <span style="color:#94a3b8; font-size:11px;">모양:</span>
             <button type="button" class="ov-shape-btn" data-shape="rect" onclick="updateSelectedOverlay('shape', 'rect')" style="padding:3px 7px; font-size:11px;">⬜ 사각</button>
@@ -3816,14 +3827,35 @@ function drawOverlays(W, H, forExport) {
       }
       if (ov.el.readyState < 1) return;
     }
-    const dw = W * (ov.widthPct || 0.36);
-    const dh = dw * (ov.wRatio || 1);
-    const dx = ov.x * W - dw / 2;
-    const dy = ov.y * H - dh / 2;
+    let dw = W * (ov.widthPct || 0.36);
+    let dh = dw * (ov.wRatio || 1);
+    let dx = ov.x * W - dw / 2;
+    let dy = ov.y * H - dh / 2;
     ov._box = { x: dx / W, y: dy / H, w: dw / W, h: dh / H };
 
+    const animType = ov.anim || 'pop';
+    const elapsed = Math.max(0, state.currentTime - ov.start);
+    let animAlpha = 1;
+    let animScale = 1;
+    let animOffY = 0;
+    if (animType === 'pop' && elapsed < 0.32) {
+      const p = elapsed / 0.32;
+      // Overshoot bounce: 0 -> 1.14 -> 1.0
+      animScale = p < 0.65 ? (p / 0.65) * 1.14 : 1.14 - ((p - 0.65) / 0.35) * 0.14;
+      animAlpha = Math.min(1, p * 2.2);
+    } else if (animType === 'fade' && elapsed < 0.35) {
+      animAlpha = elapsed / 0.35;
+    } else if (animType === 'up' && elapsed < 0.35) {
+      const p = 1 - Math.pow(1 - elapsed / 0.35, 3);
+      animOffY = (1 - p) * (H * 0.08);
+      animAlpha = Math.min(1, (elapsed / 0.35) * 1.8);
+    }
+    const cxO = ov.x * W, cyO = ov.y * H + animOffY;
+    dw *= animScale; dh *= animScale;
+    dx = cxO - dw / 2; dy = cyO - dh / 2;
+
     ctx.save();
-    ctx.globalAlpha = ov.opacity ?? 1;
+    ctx.globalAlpha = (ov.opacity ?? 1) * animAlpha;
     const shape = ov.shape || 'rect';
     const feather = Number(ov.feather || 0);
     const r = Math.min(ov.radius || 0, dw / 2, dh / 2);
