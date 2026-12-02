@@ -79,12 +79,26 @@
     border-bottom: 1px solid var(--border);
     flex-wrap: wrap;
   }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
   .brand {
     font-weight: 800;
     font-size: 15px;
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+  .export-pin-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border-radius: 8px;
   }
   .header-tools { display: contents; }
   .brand-title {
@@ -179,7 +193,9 @@
     }
     .header-tools::-webkit-scrollbar { display: none; }
     header::-webkit-scrollbar { display: none; }
-    .brand { font-size: 12.5px; white-space: nowrap; flex: 0 0 100%; justify-content: center; padding: 1px 0 2px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .brand-row { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 1px 2px 3px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .brand { font-size: 12.5px; white-space: nowrap; }
+    .export-pin-btn { padding: 4px 10px !important; font-size: 11px !important; border-radius: 7px !important; }
     .top-actions {
       flex-wrap: nowrap;
       flex-shrink: 0;
@@ -724,7 +740,10 @@
 <body>
 
 <header>
-  <div class="brand">🎬 <span class="brand-title">짱곰 편집실</span> <span class="brand-badge">STUDIO</span></div>
+  <div class="brand-row">
+    <div class="brand">🎬 <span class="brand-title">짱곰 편집실</span> <span class="brand-badge">STUDIO</span></div>
+    <button class="btn-accent export-pin-btn" id="exportBtn" onclick="exportVideo()">⬇ 영상 저장</button>
+  </div>
   <div class="header-tools">
   <div class="mode-switch-box" style="display:flex; align-items:center; gap:5px; background:#0f131b; border:1px solid var(--border); border-radius:9px; padding:3px;">
     <button id="modeNormalBtn" onclick="setEditorMode('normal')" class="btn-accent" style="padding:4px 8px; font-size:11px; white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center;">🎬 일반 모드</button>
@@ -750,7 +769,6 @@
     <button id="redoBtn" onclick="redoEdit()" title="앞으로가기 (Ctrl+Y)" disabled>↪️ 앞으로</button>
     <label class="btn file-label" style="background:#059669; border-color:#059669; color:#fff;">🎙️ 오디오 넣기<input type="file" id="audioInput" accept="audio/*" /></label>
     <button onclick="extractAudioFromVideo()" id="extractAudioBtn" style="background:#0284c7; border-color:#0284c7; color:#fff;">🎵 음성 추출</button>
-    <button class="btn-accent" id="exportBtn" onclick="exportVideo()">⬇ 영상 저장</button>
   </div>
   </div>
 </header>
