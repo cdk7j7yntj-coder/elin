@@ -816,6 +816,12 @@
       <div class="quick-bar" id="quickBar" style="border:none; padding:0; background:transparent;">
         <select id="quickFont" onchange="updateSelected('font', this.value)"></select>
         <select id="quickAnim" onchange="updateSelected('anim', this.value)" style="max-width:110px;"></select>
+        <span style="display:inline-flex; align-items:center; gap:2px; background:#0f172a; border:1px solid #334155; border-radius:6px; padding:1px 4px; font-size:10px; color:#cbd5e1;">
+          속도
+          <button onclick="changeAnimSpeed(-0.2)" style="padding:1px 5px; font-size:10px;">-</button>
+          <strong id="qpAnimSpeedVal" style="min-width:26px; text-align:center; color:#38bdf8;">1.0x</strong>
+          <button onclick="changeAnimSpeed(0.2)" style="padding:1px 5px; font-size:10px;">+</button>
+        </span>
                 <button id="quickSizeDown" onclick="stepFontSize(-8)">A-</button>
         <input type="range" id="quickSizeRange" min="22" max="240" value="56" oninput="updateSelected('size', Number(this.value))" style="width:68px; flex:0 0 auto;" />
         <span id="quickSizeVal" style="font-size:11.5px; color:var(--accent); min-width:24px;">56</span>
@@ -2700,6 +2706,7 @@ function selectSubtitle(id) {
     document.getElementById('subFont').value = sub.font;
     document.getElementById('quickFont').value = sub.font;
     const qa = document.getElementById('quickAnim'); if (qa) qa.value = sub.anim || 'none';
+    const qas = document.getElementById('qpAnimSpeedVal'); if (qas) qas.textContent = ((sub.animSpeed || 1.0)).toFixed(1) + 'x';
     const qcp = document.getElementById('quickColorPicker');
     if (qcp && /^#[0-9a-fA-F]{6}$/.test(sub.color || '')) qcp.value = sub.color;
     document.getElementById('quickSizeRange').value = sub.size;
@@ -3089,6 +3096,16 @@ function addBlankSubtitle() {
   showToast('➕ 새 자막을 넣었어요! 바로 글자·폰트·색을 고쳐보세요');
 }
 
+function changeAnimSpeed(delta) {
+  const sub = state.subtitles.find(x => x.id === state.selectedSubId);
+  if (!sub) return;
+  const next = Number(Math.max(0.4, Math.min(2.6, (sub.animSpeed || 1.0) + delta)).toFixed(1));
+  sub.animSpeed = next;
+  const el = document.getElementById('qpAnimSpeedVal');
+  if (el) el.textContent = next.toFixed(1) + 'x';
+  saveDraft();
+  triggerAnimPreview();
+}
 function changeAccentScale(delta) {
   const sub = state.subtitles.find(x => x.id === state.selectedSubId);
   if (!sub) return;
@@ -3741,7 +3758,7 @@ function render(forExport = false) {
 function drawSubtitle(sub, isSelected) {
   const W = canvas.width;
   const H = canvas.height;
-  const elapsed = Math.max(0, state.currentTime - sub.start);
+  const elapsed = Math.max(0, (state.currentTime - sub.start) * (sub.animSpeed || 1.0));
   const anim = sub.anim || 'none';
   let alpha = 1;
   let scale = 1;
