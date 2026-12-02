@@ -720,6 +720,7 @@
   <div class="mid-col">
     <div style="display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap;">
       <button class="btn-accent" onclick="addBlankSubtitle()" style="padding:5px 11px; font-size:12px;">➕ 새 자막 추가</button>
+      <button onclick="splitSelectedSubtitle()" style="padding:5px 9px; font-size:11.5px; background:#0369a1; border-color:#0ea5e9; color:#fff;">✂️ 자막분할</button>
       <button id="autoSubBtn" onclick="autoFillSubtitlesBySpeech()" style="padding:5px 10px; font-size:11.5px; background:#0284c7; border-color:#0284c7; color:#fff;">🎙️ 음성구간 자막채우기</button>
       <button onclick="clearAllSubtitles()" style="padding:5px 9px; font-size:11.5px; background:#7f1d1d; border-color:#dc2626; color:#fecaca;">🗑️ 자막 전부지우기</button>
       <div class="timeline-chips" id="groupDeleteBar" style="justify-content:center;"></div>
@@ -737,6 +738,7 @@
     <div id="quickPanel" style="display:none; background:var(--panel); border:1.5px solid var(--accent); border-radius:10px; padding:7px 9px; flex-direction:column; gap:6px;">
       <div style="display:flex; gap:5px; align-items:center;">
         <input type="text" id="quickText" placeholder="자막 내용 입력" oninput="updateSelected('text', this.value)" style="flex:1; min-width:0; background:#10131a; border:1px solid var(--border); color:var(--text); border-radius:8px; padding:5px 8px; font-size:12.5px;" />
+        <button onclick="splitSelectedSubtitle()" style="padding:5px 7px; font-size:11px; background:#0369a1; border-color:#0ea5e9; color:#fff;" title="빨간 바 위치에서 자막 둘로 분할">✂️</button>
         <button onclick="moveSubtitleOrder(-1)" style="padding:5px 7px; font-size:11px;" title="자막 순서 위로">⬆️</button>
         <button onclick="moveSubtitleOrder(1)" style="padding:5px 7px; font-size:11px;" title="자막 순서 아래로">⬇️</button>
         <button class="btn-danger" id="quickDelBtn" onclick="deleteSelectedSubtitle()" style="padding:5px 8px; font-size:12px;">🗑</button>
@@ -2736,6 +2738,39 @@ async function autoFillSubtitlesBySpeech() {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '🎙️ 음성구간 자막채우기'; }
   }
+}
+
+function splitSelectedSubtitle() {
+  let sub = state.subtitles.find(x => x.id === state.selectedSubId);
+  const t = Number(state.currentTime.toFixed(2));
+  if (!sub || t <= sub.start + 0.1 || t >= sub.end - 0.1) {
+    const atCur = state.subtitles.find(x => t > x.start + 0.1 && t < x.end - 0.1);
+    if (atCur) sub = atCur;
+  }
+  if (!sub) {
+    showToast('먼저 자막 중간에 빨간 바를 놓아주세요!');
+    return;
+  }
+  if (t <= sub.start + 0.1 || t >= sub.end - 0.1) {
+    showToast('빨간 바를 자막 안쪽(시작·끝 사이)으로 옮겨주세요!');
+    return;
+  }
+  const origEnd = sub.end;
+  sub.end = t;
+  const second = {
+    ...JSON.parse(JSON.stringify(sub)),
+    id: Date.now() + Math.random(),
+    start: t,
+    end: origEnd,
+  };
+  const idx = state.subtitles.findIndex(x => x.id === sub.id);
+  state.subtitles.splice(idx + 1, 0, second);
+  selectSubtitle(second.id);
+  saveDraft();
+  renderChips();
+  renderTimeline();
+  render();
+  showToast(`✂️ ${t.toFixed(1)}초 기준으로 자막을 둘로 나눴어요!`);
 }
 
 function clearAllSubtitles() {
