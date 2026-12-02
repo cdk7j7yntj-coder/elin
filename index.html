@@ -188,6 +188,19 @@
     }
   }
 
+  @media (min-width: 901px) {
+    .workspace {
+      align-items: start;
+    }
+    .stage-col {
+      position: sticky;
+      top: 14px;
+      align-self: start;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+    }
+  }
+
   /* Left: Preview + Timeline */
   .stage-col {
     display: flex;
