@@ -188,12 +188,23 @@
     }
   }
 
+  .mid-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
   @media (min-width: 901px) {
     .workspace {
       align-items: start;
-      grid-template-columns: minmax(420px, 500px) 1fr;
+      grid-template-columns: minmax(380px, 460px) minmax(320px, 400px) 1fr;
     }
     .stage-col {
+      position: sticky;
+      top: 14px;
+      align-self: start;
+    }
+    .mid-col {
       position: sticky;
       top: 14px;
       align-self: start;
@@ -203,9 +214,9 @@
     .canvas-wrap {
       flex-shrink: 0;
       width: auto !important;
-      height: 54vh !important;
-      min-height: 420px;
-      max-height: 620px !important;
+      height: calc(100vh - 175px) !important;
+      min-height: 480px;
+      max-height: 780px !important;
       max-width: 100% !important;
     }
     .canvas-wrap canvas {
@@ -636,6 +647,10 @@
       <button onclick="deleteCurrentClip()" style="white-space:nowrap; flex-shrink:0; padding:4px 8px; font-size:11px; background:#dc2626; border-color:#dc2626; color:#fff;" title="현재 구간 삭제하고 바로 붙이기">🗑️ 구간삭제</button>
       <button id="trimSilenceBtn" onclick="autoTrimSilence()" style="white-space:nowrap; flex-shrink:0; padding:4px 8px; font-size:11px; background:#0ea5e9; border-color:#0ea5e9; color:#fff;" title="소리 비는 무음 구간 자동으로 잘라내기">🔇 무음정리</button>
     </div>
+  </div>
+
+  <!-- Middle: Fixed Timeline & Quick Editor -->
+  <div class="mid-col">
     <div style="display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap;">
       <button class="btn-accent" onclick="addBlankSubtitle()" style="padding:5px 11px; font-size:12px;">➕ 새 자막 추가</button>
       <div class="timeline-chips" id="groupDeleteBar" style="justify-content:center;"></div>
