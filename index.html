@@ -3377,7 +3377,7 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
   const tracks = document.getElementById('timelineTracks');
   const trackW = Math.max(200, tracks.clientWidth - 20);
   const frozenTotalDur = Math.max(0.5, state.duration || 10);
-  const startX = e.clientX;
+  const startX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
   const origStart = clip.trimStart || 0;
   const origLen = clip.clipLen || 1.5;
   const origEnd = origStart + origLen;
@@ -3386,7 +3386,8 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
   const lblEl = segEl ? segEl.querySelector('span') : null;
 
   const onMove = (mv) => {
-    const dx = mv.clientX - startX;
+    const curX = mv.clientX !== undefined ? mv.clientX : (mv.touches && mv.touches[0] ? mv.touches[0].clientX : startX);
+    const dx = curX - startX;
     const dt = (dx / trackW) * frozenTotalDur;
     if (side === 'left') {
       const nextS = Math.max(0, Math.min(origEnd - 0.3, origStart + dt));
@@ -3401,7 +3402,7 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
       clip.clipLen = Number(nextLen.toFixed(2));
     }
     if (segEl) {
-      segEl.style.width = Math.max(2, (clip.clipLen / frozenTotalDur) * 100) + '%';
+      segEl.style.width = `calc(${Math.max(2, (clip.clipLen / frozenTotalDur) * 100)}% - 2px)`;
     }
     if (lblEl) {
       lblEl.textContent = `🎬${clipIdx + 1} (${clip.clipLen.toFixed(1)}s)`;
@@ -3417,6 +3418,8 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('pointercancel', onUp);
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
     if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
     if (typeof renderClipsList === 'function') renderClipsList();
     if (typeof saveProjectLocal === 'function') saveProjectLocal();
@@ -3424,47 +3427,8 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', onUp);
-}
-
-function startOvTrimDrag(e, ov, side) {
-  e.preventDefault();
-  e.stopPropagation();
-  const tracks = document.getElementById('timelineTracks');
-  const trackW = Math.max(200, tracks.clientWidth - 20);
-  const totalDur = Math.max(0.5, state.duration || 10);
-  const startX = e.clientX;
-  const origS = ov.start;
-  const origE = ov.end;
-  const segEl = e.currentTarget && e.currentTarget.parentElement;
-  const lblEl = segEl ? segEl.querySelector('span') : null;
-
-  const onMove = (mv) => {
-    const dt = ((mv.clientX - startX) / trackW) * totalDur;
-    if (side === 'left') {
-      ov.start = Number(Math.max(0, Math.min(origE - 0.2, origS + dt)).toFixed(2));
-    } else {
-      ov.end = Number(Math.min(totalDur, Math.max(origS + 0.2, origE + dt)).toFixed(2));
-    }
-    if (segEl) {
-      segEl.style.left = ((ov.start / totalDur) * 100) + '%';
-      segEl.style.width = Math.max(2, ((ov.end - ov.start) / totalDur) * 100) + '%';
-    }
-    if (lblEl) {
-      const idx = state.overlays.indexOf(ov);
-      lblEl.textContent = `${ov.kind === 'video' ? '🎬' : '🖼️'} 오버레이${idx + 1} (${ov.start.toFixed(1)}~${ov.end.toFixed(1)}s)`;
-    }
-    drawFrame();
-  };
-  const onUp = () => {
-    window.removeEventListener('pointermove', onMove);
-    window.removeEventListener('pointerup', onUp);
-    window.removeEventListener('pointercancel', onUp);
-    if (typeof renderOverlayList === 'function') renderOverlayList();
-    renderTimeline();
-  };
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onUp);
-  window.addEventListener('pointercancel', onUp);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
 }
 
 function renderTimeline() {
@@ -3501,7 +3465,7 @@ function renderTimeline() {
         background:${isCur ? 'rgba(59,130,246,0.65)' : 'rgba(148,163,184,0.22)'};
         border:${isCur ? '2px solid #FFE033' : '1px solid rgba(255,255,255,0.22)'};
         border-radius:6px; display:flex; align-items:center; justify-content:space-between;
-        padding:0 11px; font-size:10.5px; font-weight:700; color:#fff; cursor:pointer; overflow:hidden; box-sizing:border-box;
+        padding:0 11px; font-size:10.5px; font-weight:700; color:#fff; cursor:pointer; overflow:visible; box-sizing:border-box;
       `;
       const lbl = document.createElement('span');
       lbl.textContent = `🎬${idx+1} (${c.clipLen.toFixed(1)}s)`;
@@ -3509,7 +3473,7 @@ function renderTimeline() {
       const delBtn = document.createElement('button');
       delBtn.textContent = '✕';
       delBtn.title = '이 구간 삭제';
-      delBtn.style.cssText = 'padding:0 4px; font-size:10px; line-height:14px; background:rgba(220,38,38,0.85); border:none; color:#fff; border-radius:4px; flex-shrink:0; margin-left:3px;';
+      delBtn.style.cssText = 'padding:0 4px; font-size:10px; line-height:14px; background:rgba(220,38,38,0.85); border:none; color:#fff; border-radius:4px; flex-shrink:0; margin-left:3px; margin-right:10px; z-index:10;';
       delBtn.onclick = (ev) => { ev.stopPropagation(); removeClip(idx, true); };
       seg.onclick = (ev) => {
         ev.stopPropagation();
@@ -3519,12 +3483,12 @@ function renderTimeline() {
       };
       const cLeftH = document.createElement('div');
       cLeftH.className = 'tl-handle left';
-      cLeftH.style.cssText = 'width:14px; background:rgba(255,224,51,0.95); z-index:6; touch-action:none; cursor:ew-resize;';
+      cLeftH.style.cssText = 'position:absolute; left:0; top:0; bottom:0; width:14px; background:rgba(255,224,51,0.95); z-index:20; touch-action:none; cursor:ew-resize; pointer-events:auto;';
       cLeftH.title = '드래그해서 영상 앞부분 자르기';
       cLeftH.onpointerdown = (ev) => startClipTrimDrag(ev, idx, 'left', startT);
       const cRightH = document.createElement('div');
       cRightH.className = 'tl-handle right';
-      cRightH.style.cssText = 'width:14px; background:rgba(255,224,51,0.95); z-index:6; touch-action:none; cursor:ew-resize;';
+      cRightH.style.cssText = 'position:absolute; right:0; top:0; bottom:0; width:14px; background:rgba(255,224,51,0.95); z-index:20; touch-action:none; cursor:ew-resize; pointer-events:auto;';
       cRightH.title = '드래그해서 영상 뒷부분 자르기';
       cRightH.onpointerdown = (ev) => startClipTrimDrag(ev, idx, 'right', startT);
       seg.appendChild(cLeftH);
