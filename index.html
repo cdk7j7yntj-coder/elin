@@ -2131,51 +2131,7 @@ function handleVideoFile(e) {
     vClip.onseeked = () => render();
     if (state.editorMode === 'short') {
       const step = state.shortCutLen || 1.5;
-      if (dur > step + 0.5) {
-        openTrimPicker(url, file.name, dur, step, true).then((pick) => {
-          if (!pick) return;
-          if (pick.mode === 'pick') {
-            vClip.currentTime = Math.min(dur - 0.05, pick.trimStart + 0.05);
-            state.clips = [{
-              id: Date.now() + Math.random(),
-              name: `${file.name} (${pick.trimStart.toFixed(1)}s~)`,
-              url, videoEl: vClip, rawDuration: dur,
-              trimStart: pick.trimStart, clipLen: pick.clipLen || Number(Math.min(step, dur - pick.trimStart).toFixed(2)), ready: true,
-            }];
-          } else {
-            const sliced = [];
-            for (let t = 0; t < dur - 0.1; t += step) {
-              const clen = Number(Math.min(step, dur - t).toFixed(2));
-              if (clen < 0.2) break;
-              const cv = sliced.length === 0 ? vClip : (() => {
-                const nv = document.createElement('video');
-                nv.src = url; nv.muted = true; nv.playsInline = true;
-                nv.setAttribute('playsinline', ''); nv.preload = 'auto'; nv.load();
-                nv.onseeked = () => render();
-                return nv;
-              })();
-              sliced.push({
-                id: Date.now() + Math.random() + sliced.length,
-                name: `${file.name} #${sliced.length + 1}`,
-                url, videoEl: cv, rawDuration: dur,
-                trimStart: Number(t.toFixed(2)), clipLen: clen, ready: true,
-              });
-            }
-            state.clips = sliced;
-          }
-          state.hasVideo = true;
-          state.duration = Number(state.clips.reduce((a, c) => a + c.clipLen, 0).toFixed(2));
-          state.currentTime = 0;
-          seekBar.max = state.duration.toFixed(2);
-          seekBar.value = 0;
-          updateTimeLabel();
-          autoCreateSubtitlesPerClip();
-          renderClipList();
-          renderTimeline();
-          render();
-        });
-        return;
-      }
+
       const sliced = [];
       for (let t = 0; t < dur - 0.1; t += step) {
         const clen = Number(Math.min(step, dur - t).toFixed(2));
