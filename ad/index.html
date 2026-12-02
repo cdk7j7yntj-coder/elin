@@ -255,8 +255,11 @@
     </div>
 
     <div class="ad-tab-sec" data-adtab="copy">
-      <div class="sec-title">2️⃣ 제품·서비스 핵심 특징 입력</div>
-      <textarea id="featInput" rows="3" placeholder="예: 속건조 잡는 3초 세럼, 민감성 피부 OK, 오늘만 1+1 무료배송">속건조 잡는 3초 수분크림, 민감성 피부 OK, 오늘만 1+1 특가</textarea>
+      <div class="sec-title">
+        <span>2️⃣ 제품·서비스 핵심 특징 입력</span>
+        <button onclick="addFeatureField('')" style="padding:3px 8px; font-size:11px;">➕ 특징 칸 추가</button>
+      </div>
+      <div id="featFields" style="display:flex; flex-direction:column; gap:5px;"></div>
       <div style="display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;" id="catChips">
         <button class="chip active" onclick="setCat('beauty', this)">✨ 뷰티</button>
         <button class="chip" onclick="setCat('food', this)">🍽️ 맛집/식품</button>
@@ -324,7 +327,10 @@
         <button class="chip" onclick="setTextPos('bot', this)">아래</button>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; font-size:11.5px; color:var(--muted);">
-        <label>문구 크기 <input type="range" id="sizeRange" min="0.7" max="1.4" step="0.05" value="1" oninput="state.textScale=Number(this.value); renderAll();" /></label>
+        <label>전체 크기 <input type="range" id="sizeRange" min="0.7" max="1.5" step="0.05" value="1" oninput="state.textScale=Number(this.value); renderAll();" /></label>
+        <label>제목 크기 <input type="range" min="0.6" max="1.6" step="0.05" value="1" oninput="state.headScale=Number(this.value); renderAll();" /></label>
+        <label>서브 크기 <input type="range" min="0.6" max="1.6" step="0.05" value="1" oninput="state.subScale=Number(this.value); renderAll();" /></label>
+        <label>뱃지·버튼 크기 <input type="range" min="0.6" max="1.6" step="0.05" value="1" oninput="state.badgeScale=Number(this.value); renderAll();" /></label>
         <label>어두움(가독성) <input type="range" id="dimRange" min="0" max="0.85" step="0.05" value="0.5" oninput="state.dim=Number(this.value); renderAll();" /></label>
       </div>
     </div>
@@ -388,6 +394,9 @@ const state = {
   accent: '#FFE033',
   accentFg: '#111827',
   textScale: 1,
+  headScale: 1,
+  subScale: 1,
+  badgeScale: 1,
   dim: 0.5,
   fontFamily: 'Pretendard',
   textStyle: 'shadow',
@@ -435,7 +444,8 @@ function openAdTab(tab, btn) {
 function setCat(c, btn) {
   state.cat = c;
   document.querySelectorAll('#catChips .chip').forEach(b => b.classList.toggle('active', b === btn));
-  generateAdCopies();
+  initFeatureFields();
+generateAdCopies();
 openAdTab('photo');
 }
 
@@ -465,15 +475,36 @@ function setAccent(c, fg, btn) {
 }
 
 let genSeed = 0;
-function extractKeywords(raw) {
-  let parts = raw.split(/[,.\n/·|]+/).map(s => s.trim()).filter(Boolean);
-  if (parts.length === 1 && parts[0].length > 14) {
-    const words = parts[0].split(/\s+/);
-    if (words.length >= 4) {
-      const mid = Math.ceil(words.length / 2);
-      parts = [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
-    }
-  }
+function addFeatureField(val = '') {
+  const box = document.getElementById('featFields');
+  if (!box) return;
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex; gap:5px; align-items:center;';
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.className = 'feat-item-inp';
+  inp.value = val;
+  inp.placeholder = `특징 ${box.children.length + 1} (예: 오늘만 29,900원 특가)`;
+  const del = document.createElement('button');
+  del.textContent = '✕';
+  del.style.cssText = 'padding:7px 9px; font-size:11px; flex-shrink:0;';
+  del.onclick = () => {
+    if (box.children.length > 1) row.remove();
+    else inp.value = '';
+  };
+  row.appendChild(inp);
+  row.appendChild(del);
+  box.appendChild(row);
+}
+
+function initFeatureFields() {
+  const box = document.getElementById('featFields');
+  if (!box || box.children.length) return;
+  ['속건조 잡는 3초 수분크림', '민감성 피부 OK', '오늘만 19,900원 1+1 특가'].forEach(v => addFeatureField(v));
+}
+
+function extractKeywords() {
+  const parts = [...document.querySelectorAll('.feat-item-inp')].map(el => el.value.trim()).filter(Boolean);
   return {
     p1: parts[0] || '지금 가장 핫한 아이템',
     p2: parts[1] || parts[0] || '직접 써보면 다른 퀄리티',
@@ -483,8 +514,7 @@ function extractKeywords(raw) {
 
 function generateAdCopies(fromBtn = false) {
   if (fromBtn) genSeed++;
-  const raw = document.getElementById('featInput').value.trim();
-  const { p1, p2, p3 } = extractKeywords(raw);
+  const { p1, p2, p3 } = extractKeywords();
   const presetsByCat = {
     beauty: [
       { tag: '🔥 고민 해결형', badge: '피부 고민 끝', head: `아직도 고민만?/답은 ${p1}`, sub: `${p2} · ${p3}`, cta: '내 피부에 맞춰보기 >' },
@@ -700,10 +730,10 @@ function drawAdCanvas(canvasId) {
 
 function drawCopyBlock(ctx, cx, cy, maxW, unit, align, darkBg) {
   const lines = (state.headline || '').split('/').map(s => s.trim()).filter(Boolean);
-  const badgeSz = Math.round(unit * 0.032);
-  const headSz = Math.round(unit * 0.072);
-  const subSz = Math.round(unit * 0.036);
-  const ctaSz = Math.round(unit * 0.034);
+  const badgeSz = Math.round(unit * 0.032 * (state.badgeScale || 1));
+  const headSz = Math.round(unit * 0.072 * (state.headScale || 1));
+  const subSz = Math.round(unit * 0.036 * (state.subScale || 1));
+  const ctaSz = Math.round(unit * 0.034 * (state.badgeScale || 1));
 
   const lineH = headSz * 1.18;
   const blockH = (state.badge ? badgeSz * 2.2 : 0) + lines.length * lineH + (state.sub ? subSz * 1.9 : 0) + (state.cta ? ctaSz * 2.5 : 0);
@@ -813,6 +843,7 @@ function downloadAllThree() {
   setTimeout(() => downloadOne('c191', 'ad-1.91x1.png'), 500);
 }
 
+initFeatureFields();
 generateAdCopies();
 openAdTab('photo');
 if (document.fonts && document.fonts.ready) {
