@@ -307,7 +307,13 @@
         <small>1080 × 1080</small>
       </div>
       <div class="canvas-holder"><canvas id="c11" width="1080" height="1080"></canvas></div>
-      <button onclick="downloadOne('c11', 'ad-1x1.png')">⬇ 1:1 저장</button>
+      <div style="display:flex; gap:6px;">
+        <label class="btn" style="flex:1; position:relative; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:12px; font-weight:700; cursor:pointer;">
+          🖼️ 사진 바꾸기
+          <input type="file" accept="image/*" onchange="handleRatioImgUpload('c11', this)" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
+        </label>
+        <button onclick="downloadOne('c11', 'ad-1x1.png')" style="flex:1;">⬇ 1:1 저장</button>
+      </div>
     </div>
 
     <div class="ratio-card">
@@ -316,7 +322,13 @@
         <small>1080 × 1920</small>
       </div>
       <div class="canvas-holder"><canvas id="c916" width="1080" height="1920"></canvas></div>
-      <button onclick="downloadOne('c916', 'ad-9x16.png')">⬇ 9:16 저장</button>
+      <div style="display:flex; gap:6px;">
+        <label class="btn" style="flex:1; position:relative; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:12px; font-weight:700; cursor:pointer;">
+          🖼️ 사진 바꾸기
+          <input type="file" accept="image/*" onchange="handleRatioImgUpload('c916', this)" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
+        </label>
+        <button onclick="downloadOne('c916', 'ad-9x16.png')" style="flex:1;">⬇ 9:16 저장</button>
+      </div>
     </div>
 
     <div class="ratio-card">
@@ -325,7 +337,13 @@
         <small>1200 × 628</small>
       </div>
       <div class="canvas-holder"><canvas id="c191" width="1200" height="628"></canvas></div>
-      <button onclick="downloadOne('c191', 'ad-1.91x1.png')">⬇ 1.91:1 저장</button>
+      <div style="display:flex; gap:6px;">
+        <label class="btn" style="flex:1; position:relative; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:12px; font-weight:700; cursor:pointer;">
+          🖼️ 사진 바꾸기
+          <input type="file" accept="image/*" onchange="handleRatioImgUpload('c191', this)" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
+        </label>
+        <button onclick="downloadOne('c191', 'ad-1.91x1.png')" style="flex:1;">⬇ 1.91:1 저장</button>
+      </div>
     </div>
   </div>
 </div>
@@ -333,6 +351,7 @@
 <script>
 const state = {
   img: null,
+  imgs: { c11: null, c916: null, c191: null },
   cat: 'beauty',
   tpl: 'gradient',
   accent: '#FFE033',
@@ -348,12 +367,25 @@ const state = {
   cta: '지금 혜택 확인하기 >'
 };
 
+function handleRatioImgUpload(cid, input) {
+  const f = input && input.files && input.files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    state.imgs[cid] = img;
+    renderAll();
+  };
+  img.src = URL.createObjectURL(f);
+  input.value = '';
+}
+
 function handleImgUpload(input) {
   const f = input && input.files && input.files[0];
   if (!f) return;
   const img = new Image();
   img.onload = () => {
     state.img = img;
+    state.imgs = { c11: null, c916: null, c191: null };
     document.getElementById('imgStatusText').textContent = '✅ ' + f.name;
     renderAll();
   };
@@ -554,13 +586,13 @@ function drawAdCanvas(canvasId) {
 
   if (state.tpl === 'split') {
     if (isWide) {
-      drawCover(ctx, state.img, 0, 0, W * 0.54, H);
+      drawCover(ctx, (state.imgs[canvasId] || state.img), 0, 0, W * 0.54, H);
       ctx.fillStyle = '#0f141e';
       ctx.fillRect(W * 0.54, 0, W * 0.46, H);
       drawCopyBlock(ctx, W * 0.77, H * 0.5, W * 0.40, baseUnit * 0.85, 'center', true);
     } else {
       const splitY = isTall ? H * 0.58 : H * 0.55;
-      drawCover(ctx, state.img, 0, 0, W, splitY);
+      drawCover(ctx, (state.imgs[canvasId] || state.img), 0, 0, W, splitY);
       ctx.fillStyle = '#0f141e';
       ctx.fillRect(0, splitY, W, H - splitY);
       drawCopyBlock(ctx, W / 2, splitY + (H - splitY) * 0.5, W * 0.86, baseUnit * 0.9, 'center', true);
@@ -569,7 +601,7 @@ function drawAdCanvas(canvasId) {
   }
 
   // Full background photo
-  drawCover(ctx, state.img, 0, 0, W, H);
+  drawCover(ctx, (state.imgs[canvasId] || state.img), 0, 0, W, H);
 
   if (state.tpl === 'card') {
     ctx.fillStyle = `rgba(0,0,0,${state.dim * 0.55})`;
