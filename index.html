@@ -3608,10 +3608,10 @@ function renderTimeline() {
       seg.className = 'tl-bar' + (ov.id === state.selectedOverlayId ? ' active' : '');
       const leftPct = Math.max(0, (ov.start / Math.max(0.5, state.duration || 10)) * 100);
       const widthPct = Math.max(0.4, ((ov.end - ov.start) / Math.max(0.5, state.duration || 10)) * 100);
-      seg.style.cssText = `left:${leftPct}%; width:${widthPct}%; background:linear-gradient(90deg,#0284c7,#0ea5e9); color:#fff; border:1px solid #7dd3fc; display:flex; align-items:center; justify-content:space-between; padding:0 10px; font-size:10.5px; cursor:pointer;`;
+      seg.style.cssText = `left:${leftPct}%; width:${widthPct}%; background:linear-gradient(90deg,#0284c7,#0ea5e9); color:#fff; border:1px solid #7dd3fc; display:flex; align-items:center; justify-content:space-between; padding:0 14px; font-size:10.5px; cursor:pointer; overflow:hidden; box-sizing:border-box; min-width:0;`;
       const lbl = document.createElement('span');
       lbl.textContent = `${ov.kind === 'video' ? '🎬' : '🖼️'} 오버레이${idx + 1} (${ov.start.toFixed(1)}~${ov.end.toFixed(1)}s)`;
-      lbl.style.cssText = 'pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+      lbl.style.cssText = 'pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0;';
       const delBtn = document.createElement('button');
       delBtn.textContent = '✕';
       delBtn.title = '오버레이 삭제';
