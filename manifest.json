@@ -1,0 +1,24 @@
+{
+  "name": "짱곰 편집실",
+  "short_name": "짱곰편집실",
+  "description": "인스타 릴스 컷·자막·필터 편집 스튜디오",
+  "start_url": "./?source=pwa",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
