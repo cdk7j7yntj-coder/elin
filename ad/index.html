@@ -505,55 +505,70 @@ function initFeatureFields() {
 
 function extractKeywords() {
   const parts = [...document.querySelectorAll('.feat-item-inp')].map(el => el.value.trim()).filter(Boolean);
+  const pick = (i, fb) => parts[i] || parts[i % Math.max(1, parts.length)] || fb;
   return {
-    p1: parts[0] || '지금 가장 핫한 아이템',
-    p2: parts[1] || parts[0] || '직접 써보면 다른 퀄리티',
-    p3: parts[2] || parts[1] || '오늘만 드리는 특별 혜택'
+    parts,
+    p1: pick(0, '지금 가장 핫한 아이템'),
+    p2: pick(1, '직접 써보면 다른 퀄리티'),
+    p3: pick(2, '오늘만 드리는 특별 혜택'),
+    p4: pick(3, '놓치면 아쉬운 구성')
   };
 }
 
 function generateAdCopies(fromBtn = false) {
   if (fromBtn) genSeed++;
-  const { p1, p2, p3 } = extractKeywords();
-  const presetsByCat = {
+  const { parts, p1, p2, p3, p4 } = extractKeywords();
+  const extra = parts.slice(1).join(' · ') || p2;
+
+  const commonHooks = [
+    { tag: '💥 반전 후기형', badge: '찐후기 폭발', head: `반신반의했는데/${p1} 실화?`, sub: `${p2} · ${p3}`, cta: '후기 직접 보기 >' },
+    { tag: '⚡ 초간단 임팩트', badge: p3, head: `딱 이것만 보세요/${p1}`, sub: `${extra}`, cta: '지금 바로 확인 >' },
+    { tag: '🗣️ 구어체 릴스톤', badge: '요즘 대세', head: `다들 어디서 샀냐고/${p1}`, sub: `${p2}까지 완벽`, cta: '정보 보러가기 >' },
+    { tag: '🔥 긴급 마감형', badge: '오늘 자정 마감', head: `지금 아니면 못 사요/${p3}`, sub: `${p1} · ${p2}`, cta: '혜택 놓치지 않기 >' },
+    { tag: '🎯 비교 종결형', badge: '고민 끝', head: `이것저것 비교 말고/${p1}`, sub: `${p2} · ${p3}`, cta: '자세히 보기 >' },
+    { tag: '💎 프리미엄 톤', badge: 'BEST ITEM', head: `퀄리티부터 다른/${p1}`, sub: `${p2} · ${p4}`, cta: '브랜드 보기 >' },
+    { tag: '👀 시선 강탈형', badge: '저장 필수', head: `이 가격에 이게 된다고?/${p3}`, sub: `${p1} · ${p2}`, cta: '특가 확인하기 >' },
+    { tag: '💬 질문 후킹형', badge: '3초 체크', head: `아직도 그냥 쓰세요?/${p1}`, sub: `${p2} 해결해 드려요`, cta: '해결책 보러가기 >' }
+  ];
+
+  const catSpecific = {
     beauty: [
-      { tag: '🔥 고민 해결형', badge: '피부 고민 끝', head: `아직도 고민만?/답은 ${p1}`, sub: `${p2} · ${p3}`, cta: '내 피부에 맞춰보기 >' },
-      { tag: '✨ 후기·반전형', badge: '재구매 1위', head: `써본 사람만 아는/${p1}의 차이`, sub: `${p2}까지 한 번에`, cta: '리얼 후기 확인하기 >' },
-      { tag: '🎁 긴급 혜택형', badge: p3, head: `지금만 이 가격/${p1}`, sub: `${p2} · 한정 수량 마감임박`, cta: '오늘 특가 받기 >' },
-      { tag: '💬 질문 후킹형', badge: '3초 체크', head: `${p2} 원한다면?/딱 하나만 바꾸세요`, sub: `${p1} · ${p3}`, cta: '자세히 보러가기 >' },
-      { tag: '💎 프리미엄 무드', badge: '에디터 픽', head: `매일 거울 볼 맛 나는/${p1}`, sub: `${p2} · ${p3}`, cta: '성분·후기 보기 >' },
-      { tag: '⚡ 숏폼 바이럴형', badge: '인스타 화제', head: `요즘 다 이거 쓰더라/${p1}`, sub: `${p2} 직접 경험해 보세요`, cta: '특가 링크 열기 >' }
+      { tag: '✨ 피부 고민 해결', badge: '피부과 대신', head: `거울 볼 때마다 신경 쓰인다면/${p1}`, sub: `${p2} · ${p3}`, cta: '내 피부에 맞춰보기 >' },
+      { tag: '💧 쫀쫀 밀착형', badge: '재구매 1위', head: `바르자마자 느껴지는/${p1}`, sub: `${p2} · 순한 성분`, cta: '리뷰 보러가기 >' },
+      { tag: '🎁 1+1 특가형', badge: p3, head: `쟁여두고 쓰는/${p1}`, sub: `${p2} · 오늘만 이 구성`, cta: '특가 받기 >' },
+      { tag: '🪞 민낯 자신감', badge: '에디터 픽', head: `화장 잘 먹는 비밀/${p1}`, sub: `${p2} · ${p3}`, cta: '비법 확인하기 >' }
     ],
     food: [
-      { tag: '🤤 시즐·후킹형', badge: '웨이팅 필수 맛집', head: `한 입 먹는 순간/${p1}`, sub: `${p2} · ${p3}`, cta: '위치·메뉴 확인하기 >' },
-      { tag: '🔥 로컬 추천형', badge: '단골 찐추천', head: `요즘 다 여기 가더라/${p1}`, sub: `${p2}에 ${p3}까지`, cta: '지금 예약하기 >' },
-      { tag: '🎁 혜택 강조형', badge: p3, head: `이 구성 실화?/${p1}`, sub: `${p2} 놓치지 마세요`, cta: '혜택 받고 주문하기 >' },
-      { tag: '💬 데이트·모임형', badge: '오늘 저녁 추천', head: `오늘 뭐 먹지?/고민 끝 ${p1}`, sub: `${p2} · ${p3}`, cta: '메뉴 구경하기 >' },
-      { tag: '🍺 술·야식 땡길때', badge: '오늘 밤 딱!', head: `참을 수 없는 맛/${p1}`, sub: `${p2} 지금 바로`, cta: '주문하러 가기 >' }
+      { tag: '🤤 시즐 폭발형', badge: '웨이팅 맛집', head: `한 입 먹자마자 반하는/${p1}`, sub: `${p2} · ${p3}`, cta: '메뉴·위치 보기 >' },
+      { tag: '🍺 모임·야식 추천', badge: '오늘 밤 딱!', head: `오늘 저녁 고민 끝/${p1}`, sub: `${p2}까지 푸짐하게`, cta: '지금 예약하기 >' },
+      { tag: '🔥 단골 찐추천', badge: '로컬 1티어', head: `아는 사람만 찾아가는/${p1}`, sub: `${p2} · ${p3}`, cta: '지도 확인하기 >' },
+      { tag: '🎁 푸짐한 구성', badge: p3, head: `이 구성이 이 가격?/${p1}`, sub: `${p2} 놓치면 손해`, cta: '주문하러 가기 >' }
     ],
     fashion: [
-      { tag: '👗 핏·스타일형', badge: '데일리 치트키', head: `입는 순간 달라지는/${p1}`, sub: `${p2} · ${p3}`, cta: '코디 보러가기 >' },
-      { tag: '🔥 품절주의형', badge: '주문 폭주 중', head: `올 시즌 무조건/${p1}`, sub: `${p2} · ${p3}`, cta: '컬러별 확인하기 >' },
-      { tag: '🎁 특가 혜택형', badge: p3, head: `지금 쟁여야 할/${p1}`, sub: `${p2} 한정 할인`, cta: '할인가 바로 보기 >' },
-      { tag: '✨ 감성 무드형', badge: 'NEW', head: `꾸안꾸의 정석/${p1}`, sub: `${p2}`, cta: '신상 구경하기 >' },
-      { tag: '👀 거울샷 유발', badge: '실물 깡패', head: `어디서 샀냐고 묻는/${p1}`, sub: `${p2} · ${p3}`, cta: '착용샷 보기 >' }
+      { tag: '👗 핏·코디 치트키', badge: '데일리 룩', head: `입자마자 핏 살아나는/${p1}`, sub: `${p2} · ${p3}`, cta: '착용샷 보기 >' },
+      { tag: '📸 거울샷 유발', badge: '주문 폭주', head: `오늘 뭐 입지 고민 끝/${p1}`, sub: `${p2} · 컬러별 소장각`, cta: '코디 보러가기 >' },
+      { tag: '✨ 꾸안꾸 무드', badge: 'NEW ARRIVAL', head: `하나만 걸쳐도 예쁜/${p1}`, sub: `${p2} · ${p3}`, cta: '신상 구경하기 >' },
+      { tag: '🔥 품절 임박', badge: p3, head: `지금 쟁여야 하는/${p1}`, sub: `${p2} · 한정 수량`, cta: '재고 확인하기 >' }
     ],
     sale: [
-      { tag: '⚡ 타임세일형', badge: '마감 임박', head: `오늘 지나면 끝!/${p3}`, sub: `${p1} · ${p2}`, cta: '지금 바로 구매하기 >' },
-      { tag: '💥 가격 파괴형', badge: '역대급 할인', head: `이 가격 다시 없어요/${p1}`, sub: `${p2} · ${p3}`, cta: '특가 선점하기 >' },
-      { tag: '🎁 1+1 혜택형', badge: '한정 수량', head: `하나 가격에 다/${p3}`, sub: `${p1} · ${p2}`, cta: '혜택 적용받기 >' },
-      { tag: '🔥 베스트 특가', badge: '인기 1위', head: `가장 잘 나가는/${p1}`, sub: `${p2} · ${p3}`, cta: '재고 확인하기 >' }
+      { tag: '🚨 역대급 특가', badge: '단독 할인', head: `이 가격 다시 안 와요/${p3}`, sub: `${p1} · ${p2}`, cta: '지금 바로 구매 >' },
+      { tag: '⏱️ 타임세일', badge: '선착순 마감', head: `망설이면 품절/${p1}`, sub: `${p2} · ${p3}`, cta: '특가 선점하기 >' },
+      { tag: '🎁 혜자 구성', badge: '한정 수량', head: `하나 값에 다 드려요/${p3}`, sub: `${p1} · ${p2}`, cta: '구성 확인하기 >' },
+      { tag: '💥 가격 파괴', badge: '초특가전', head: `오늘만 열리는 가격/${p1}`, sub: `${p2} · ${p3}`, cta: '할인가 보기 >' }
     ],
     general: [
-      { tag: '💡 핵심 가치형', badge: 'BEST CHOICE', head: `망설일 이유 없는/${p1}`, sub: `${p2} · ${p3}`, cta: '지금 자세히 보기 >' },
-      { tag: '🎯 비교 우위형', badge: '압도적 만족도', head: `왜 다들 선택할까?/${p1}`, sub: `${p2}까지 완벽하게`, cta: '더 알아보기 >' },
-      { tag: '🎁 프로모션형', badge: p3, head: `지금 시작하면/${p1}`, sub: `${p2} 특별 혜택`, cta: '혜택 확인하기 >' },
-      { tag: '💬 공감 후킹형', badge: '필수 체크', head: `${p2} 찾으셨죠?/정답은 여기`, sub: `${p1} · ${p3}`, cta: '바로 확인하기 >' }
+      { tag: '💡 핵심 어필', badge: 'BEST CHOICE', head: `망설일 이유 없는/${p1}`, sub: `${p2} · ${p3}`, cta: '자세히 보기 >' },
+      { tag: '⭐ 만족도 1위', badge: '압도적 후기', head: `써본 분들이 먼저 추천하는/${p1}`, sub: `${p2} · ${p3}`, cta: '후기 보러가기 >' },
+      { tag: '🎁 특별 혜택', badge: p3, head: `지금 시작해야 이득/${p1}`, sub: `${p2}`, cta: '혜택 받기 >' },
+      { tag: '✅ 고민 해결', badge: '필수템', head: `${p2} 찾고 계셨죠?/${p1}`, sub: `${p3}`, cta: '바로 확인하기 >' }
     ]
   };
-  const pool = presetsByCat[state.cat] || presetsByCat.general;
-  const startIdx = genSeed % pool.length;
-  const list = Array.from({ length: Math.min(4, pool.length) }, (_, k) => pool[(startIdx + k) % pool.length]);
+
+  const pool = [...(catSpecific[state.cat] || catSpecific.general), ...commonHooks];
+  // Shuffle deterministically/randomly on click so every press shows genuinely fresh angles
+  const shuffled = pool.slice().sort(() => (fromBtn ? Math.random() - 0.5 : 0));
+  const list = shuffled.slice(0, 4);
+
   const box = document.getElementById('copyList');
   box.innerHTML = '';
   list.forEach((item, idx) => {
