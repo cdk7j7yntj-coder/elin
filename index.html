@@ -243,7 +243,7 @@
     .mid-col > div:first-child button { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 10.5px !important; padding: 4px 8px !important; }
     .mid-col {
       flex: 0 0 auto;
-      max-height: 22dvh;
+      max-height: 30dvh;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       gap: 4px;
@@ -269,7 +269,7 @@
       flex-wrap: nowrap;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 5px 6px env(safe-area-inset-bottom, 6px);
+      padding: 6px 6px max(10px, env(safe-area-inset-bottom, 10px));
       background: #0b0e14;
       border-top: 1px solid var(--border);
       gap: 5px;
@@ -355,7 +355,7 @@
     .mid-col > div:first-child button { white-space: nowrap !important; flex-shrink: 0 !important; font-size: 10.5px !important; padding: 4px 8px !important; }
     .mid-col {
       flex: 0 0 auto;
-      max-height: 22dvh;
+      max-height: 30dvh;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       gap: 4px;
@@ -950,8 +950,16 @@
       </div>
     </div>
     <div class="transport">
-      <div class="timeline-box" id="timelineBox">
-        <div class="tl-ruler" id="tlRuler"><span>0s</span><span style="float:right;" id="tlMaxLabel">15s</span></div>
+      <div class="timeline-box" id="timelineBox" style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+        <div class="tl-ruler" id="tlRuler" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>0s</span>
+          <div style="display:flex; gap:3px; align-items:center;">
+            <button onclick="setTlZoom(1)" class="tl-zoom-btn btn-accent" data-z="1" style="padding:1px 6px; font-size:10px;">1x</button>
+            <button onclick="setTlZoom(2)" class="tl-zoom-btn" data-z="2" style="padding:1px 6px; font-size:10px;">2x</button>
+            <button onclick="setTlZoom(3)" class="tl-zoom-btn" data-z="3" style="padding:1px 6px; font-size:10px;">3x</button>
+          </div>
+          <span id="tlMaxLabel">15s</span>
+        </div>
         <div class="tl-tracks" id="tlTracks">
           <div class="tl-playhead" id="tlPlayhead" style="left:0%;"></div>
           <div style="font-size:11.5px; color:var(--muted); text-align:center; padding:12px 0;">자막 프레임을 누르면 타임라인 막대가 생겨요 (좌우 끝 드래그로 길이 조절)</div>
@@ -2618,6 +2626,13 @@ function addSubtitleWithFrame(frame) {
 }
 
 function selectSubtitle(id) {
+  if (window.innerWidth <= 900 && id) {
+    const controlsCol = document.querySelector('.controls-col');
+    if (controlsCol && controlsCol.classList.contains('mob-drawer-open')) {
+      const btn = document.querySelector('.bm-btn[data-target="edit"]');
+      if (btn) openEditorTab('edit', btn);
+    }
+  }
   state.selectedSubId = id;
   const sub = state.subtitles.find(s => s.id === id);
   const disabled = !sub;
@@ -3111,6 +3126,14 @@ function deleteSelectedSubtitle() {
   selectSubtitle(next);
 }
 
+let tlZoom = 1;
+function setTlZoom(z) {
+  tlZoom = z;
+  document.querySelectorAll('.tl-zoom-btn').forEach(b => b.classList.toggle('btn-accent', Number(b.dataset.z) === z));
+  const tr = document.getElementById('tlTracks');
+  if (tr) tr.style.width = (z * 100) + '%';
+  renderTimeline();
+}
 function renderTimeline() {
   const tracks = document.getElementById('tlTracks');
   const maxLbl = document.getElementById('tlMaxLabel');
@@ -3127,7 +3150,7 @@ function renderTimeline() {
   if (state.clips.length) {
     const vRow = document.createElement('div');
     vRow.className = 'tl-row';
-    vRow.style.height = '32px';
+    vRow.style.height = '40px';
     vRow.style.marginBottom = '6px';
     const curInfo = getClipAtTime(state.currentTime);
     let acc = 0;
