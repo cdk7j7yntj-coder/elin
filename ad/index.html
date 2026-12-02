@@ -8,7 +8,7 @@
 <title>🎯 짱곰 광고 이미지 메이커</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@700&family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
 <style>
   :root {
@@ -216,7 +216,7 @@
     width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); padding: 0;
   }
   .color-dot.active { border-color: #fff; transform: scale(1.12); }
-</style>
+
 </head>
 <body>
 <header>
@@ -292,6 +292,30 @@
         <button class="color-dot" style="background:#4ADE80;" onclick="setAccent('#4ADE80', '#090B10', this)"></button>
         <button class="color-dot" style="background:#FFFFFF;" onclick="setAccent('#FFFFFF', '#111827', this)"></button>
       </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+        <select onchange="state.fontFamily=this.value; renderAll();" style="padding:6px 8px; font-size:12px;">
+          <option value="Pretendard">폰트: Pretendard (기본)</option>
+          <option value="Black Han Sans">폰트: 블랙한산스 (강렬)</option>
+          <option value="Jua">폰트: 주아체 (귀여움)</option>
+          <option value="Noto Serif KR">폰트: 명조체 (감성)</option>
+          <option value="Gaegu">폰트: 개구체 (손글씨)</option>
+        </select>
+        <select onchange="state.textStyle=this.value; renderAll();" style="padding:6px 8px; font-size:12px;">
+          <option value="shadow">스타일: 깔끔 그림자</option>
+          <option value="highlight">스타일: 형광펜 하이라이트</option>
+          <option value="darkbox">스타일: 검정 반투명 박스</option>
+          <option value="whitebox">스타일: 화이트 라벨 박스</option>
+          <option value="outline">스타일: 굵은 외곽선</option>
+          <option value="neon">스타일: 네온 글로우</option>
+        </select>
+      </div>
+      <div class="chip-row" id="posChips" style="margin-top:6px;">
+        <span style="font-size:11px; color:var(--muted); align-self:center;">문구위치:</span>
+        <button class="chip active" onclick="setTextPos('auto', this)">자동</button>
+        <button class="chip" onclick="setTextPos('top', this)">위</button>
+        <button class="chip" onclick="setTextPos('mid', this)">가운데</button>
+        <button class="chip" onclick="setTextPos('bot', this)">아래</button>
+      </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; font-size:11.5px; color:var(--muted);">
         <label>문구 크기 <input type="range" id="sizeRange" min="0.7" max="1.4" step="0.05" value="1" oninput="state.textScale=Number(this.value); renderAll();" /></label>
         <label>어두움(가독성) <input type="range" id="dimRange" min="0" max="0.85" step="0.05" value="0.5" oninput="state.dim=Number(this.value); renderAll();" /></label>
@@ -358,6 +382,9 @@ const state = {
   accentFg: '#111827',
   textScale: 1,
   dim: 0.5,
+  fontFamily: 'Pretendard',
+  textStyle: 'shadow',
+  textPos: 'auto',
   fitMode: 'blur',
   imgZoom: 1,
   imgPosY: 0,
@@ -396,6 +423,12 @@ function setCat(c, btn) {
   state.cat = c;
   document.querySelectorAll('#catChips .chip').forEach(b => b.classList.toggle('active', b === btn));
   generateAdCopies();
+}
+
+function setTextPos(p, btn) {
+  state.textPos = p;
+  document.querySelectorAll('#posChips .chip').forEach(b => b.classList.toggle('active', b === btn));
+  renderAll();
 }
 
 function setFitMode(m, btn) {
@@ -521,7 +554,7 @@ function drawCover(ctx, img, x, y, w, h) {
     ctx.fillStyle = g;
     ctx.fillRect(x, y, w, h);
     ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.font = `700 ${Math.round(Math.min(w, h) * 0.04)}px Pretendard, sans-serif`;
+    ctx.font = `700 ${Math.round(Math.min(w, h) * 0.04)}px ${state.fontFamily}", Pretendard, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('왼쪽에서 사진을 넣어주세요 📸', x + w / 2, y + h / 2);
@@ -646,7 +679,8 @@ function drawAdCanvas(canvasId) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  const yCenter = isTall ? H * 0.75 : (isWide ? H * 0.58 : H * 0.74);
+  const autoY = isTall ? H * 0.75 : (isWide ? H * 0.58 : H * 0.74);
+  const yCenter = state.textPos === 'top' ? H * 0.24 : (state.textPos === 'mid' ? H * 0.50 : (state.textPos === 'bot' ? H * 0.78 : autoY));
   drawCopyBlock(ctx, W / 2, yCenter, W * 0.86, baseUnit * (isWide ? 0.82 : 0.95), 'center', true);
 }
 
@@ -666,7 +700,7 @@ function drawCopyBlock(ctx, cx, cy, maxW, unit, align, darkBg) {
 
   // Badge pill
   if (state.badge) {
-    ctx.font = `800 ${badgeSz}px Pretendard, sans-serif`;
+    ctx.font = `800 ${badgeSz}px ${state.fontFamily}", Pretendard, sans-serif`;
     const bw = ctx.measureText(state.badge).width + badgeSz * 1.8;
     const bh = badgeSz * 1.75;
     ctx.fillStyle = state.accent;
@@ -678,15 +712,45 @@ function drawCopyBlock(ctx, cx, cy, maxW, unit, align, darkBg) {
   }
 
   // Headline lines
-  ctx.font = `900 ${headSz}px Pretendard, sans-serif`;
+  const ff = state.fontFamily === 'Black Han Sans' || state.fontFamily === 'Jua'
+    ? `400 ${headSz}px "${state.fontFamily}", sans-serif`
+    : `900 ${headSz}px "${state.fontFamily}", ${state.fontFamily}", Pretendard, sans-serif`;
+  ctx.font = ff;
   lines.forEach((ln, idx) => {
     ctx.save();
-    if (darkBg) {
-      ctx.shadowColor = 'rgba(0,0,0,0.65)';
+    const lw = Math.min(maxW, ctx.measureText(ln).width);
+    const lx = cx - lw / 2 - headSz * 0.25;
+    const ly = y + lineH * 0.08;
+    const lh = lineH * 0.84;
+    if (state.textStyle === 'highlight') {
+      ctx.fillStyle = state.accent;
+      roundRectPath(ctx, lx, y + lineH * 0.52, lw + headSz * 0.5, lineH * 0.42, 8);
+      ctx.fill();
+    } else if (state.textStyle === 'darkbox') {
+      ctx.fillStyle = 'rgba(10,12,18,0.82)';
+      roundRectPath(ctx, lx, ly, lw + headSz * 0.5, lh, 12);
+      ctx.fill();
+    } else if (state.textStyle === 'whitebox') {
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      roundRectPath(ctx, lx, ly, lw + headSz * 0.5, lh, 12);
+      ctx.fill();
+    } else if (state.textStyle === 'neon') {
+      ctx.shadowColor = state.accent;
+      ctx.shadowBlur = 26;
+    } else if (darkBg) {
+      ctx.shadowColor = 'rgba(0,0,0,0.68)';
       ctx.shadowBlur = 14;
       ctx.shadowOffsetY = 3;
     }
-    ctx.fillStyle = (idx === lines.length - 1 && lines.length > 1) ? (darkBg ? state.accent : '#111827') : (darkBg ? '#FFFFFF' : '#111827');
+    if (state.textStyle === 'outline') {
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = Math.max(4, headSz * 0.14);
+      ctx.lineJoin = 'round';
+      ctx.strokeText(ln, cx, y + lineH / 2, maxW);
+    }
+    const isWhiteBox = state.textStyle === 'whitebox';
+    const defaultCol = (idx === lines.length - 1 && lines.length > 1) ? (darkBg ? state.accent : '#111827') : (darkBg ? '#FFFFFF' : '#111827');
+    ctx.fillStyle = isWhiteBox ? '#111827' : (state.textStyle === 'highlight' ? '#FFFFFF' : defaultCol);
     ctx.fillText(ln, cx, y + lineH / 2, maxW);
     ctx.restore();
     y += lineH;
@@ -695,7 +759,7 @@ function drawCopyBlock(ctx, cx, cy, maxW, unit, align, darkBg) {
   // Sub copy
   if (state.sub) {
     y += subSz * 0.45;
-    ctx.font = `600 ${subSz}px Pretendard, sans-serif`;
+    ctx.font = `600 ${subSz}px ${state.fontFamily}", Pretendard, sans-serif`;
     ctx.fillStyle = darkBg ? 'rgba(243,244,246,0.92)' : '#374151';
     ctx.fillText(state.sub, cx, y + subSz * 0.5, maxW);
     y += subSz * 1.6;
@@ -704,7 +768,7 @@ function drawCopyBlock(ctx, cx, cy, maxW, unit, align, darkBg) {
   // CTA Button
   if (state.cta) {
     y += ctaSz * 0.45;
-    ctx.font = `800 ${ctaSz}px Pretendard, sans-serif`;
+    ctx.font = `800 ${ctaSz}px ${state.fontFamily}", Pretendard, sans-serif`;
     const cw = Math.min(maxW, ctx.measureText(state.cta).width + ctaSz * 2.4);
     const ch = ctaSz * 2.1;
     ctx.fillStyle = darkBg ? state.accent : '#111827';
