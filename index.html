@@ -1672,7 +1672,7 @@ function openEditorTab(tabName, btnEl) {
     if (match) match.classList.add('active');
   }
   document.querySelectorAll('.controls-col .section[data-tab]').forEach(sec => {
-    sec.style.display = (tabName === 'all' || sec.dataset.tab === tabName) ? 'flex' : 'none';
+    sec.style.display = (tabName === 'all' || sec.dataset.tab === tabName) ? 'block' : 'none';
   });
 }
 
