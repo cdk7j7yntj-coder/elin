@@ -230,7 +230,13 @@
 <div class="layout">
   <!-- Left: Inputs & Auto Copy Generator -->
   <div class="panel">
-    <div>
+    <div style="display:flex; gap:5px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:8px; position:sticky; top:0; background:var(--panel); z-index:10;">
+      <button class="chip active ad-bm-btn" data-tab="photo" onclick="openAdTab('photo', this)">📸 사진</button>
+      <button class="chip ad-bm-btn" data-tab="copy" onclick="openAdTab('copy', this)">✍️ 문구</button>
+      <button class="chip ad-bm-btn" data-tab="design" onclick="openAdTab('design', this)">🎨 디자인</button>
+      <button class="chip ad-bm-btn" data-tab="all" onclick="openAdTab('all', this)">📑 전체</button>
+    </div>
+    <div class="ad-tab-sec" data-adtab="photo">
       <div class="sec-title">1️⃣ 상품 · 매장 사진 넣기</div>
       <label class="upload-box">
         <span id="imgStatusText">📸 여기를 눌러 이미지 선택</span>
@@ -248,7 +254,7 @@
       </div>
     </div>
 
-    <div>
+    <div class="ad-tab-sec" data-adtab="copy">
       <div class="sec-title">2️⃣ 제품·서비스 핵심 특징 입력</div>
       <textarea id="featInput" rows="3" placeholder="예: 속건조 잡는 3초 세럼, 민감성 피부 OK, 오늘만 1+1 무료배송">속건조 잡는 3초 수분크림, 민감성 피부 OK, 오늘만 1+1 특가</textarea>
       <div style="display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;" id="catChips">
@@ -261,12 +267,12 @@
       <button class="primary" onclick="generateAdCopies(true)" style="width:100%; margin-top:8px;">✨ 특징에 맞는 광고문구 자동 생성하기</button>
     </div>
 
-    <div>
+    <div class="ad-tab-sec" data-adtab="copy">
       <div class="sec-title">3️⃣ 추천 광고문구 고르기 <small>눌러서 바로 적용</small></div>
       <div id="copyList" style="display:flex; flex-direction:column; gap:6px;"></div>
     </div>
 
-    <div>
+    <div class="ad-tab-sec" data-adtab="copy">
       <div class="sec-title">4️⃣ 문구 직접 다듬기</div>
       <div style="display:flex; flex-direction:column; gap:6px;">
         <input type="text" id="badgeEdit" placeholder="상단 작은 뱃지 (예: 오늘만 특가)" oninput="syncTextEdits()" />
@@ -276,7 +282,7 @@
       </div>
     </div>
 
-    <div>
+    <div class="ad-tab-sec" data-adtab="design">
       <div class="sec-title">5️⃣ 디자인 템플릿 · 포인트 색</div>
       <div class="chip-row" id="tplChips" style="margin-bottom:8px;">
         <button class="chip active" onclick="setTpl('gradient', this)">🌙 하단 그라데이션</button>
@@ -420,10 +426,17 @@ function handleImgUpload(input) {
   img.src = URL.createObjectURL(f);
 }
 
+function openAdTab(tab, btn) {
+  document.querySelectorAll('.ad-bm-btn').forEach(b => b.classList.toggle('active', b === btn || (!btn && b.dataset.tab === tab)));
+  document.querySelectorAll('.ad-tab-sec').forEach(sec => {
+    sec.style.display = (tab === 'all' || sec.dataset.adtab === tab) ? 'block' : 'none';
+  });
+}
 function setCat(c, btn) {
   state.cat = c;
   document.querySelectorAll('#catChips .chip').forEach(b => b.classList.toggle('active', b === btn));
   generateAdCopies();
+openAdTab('photo');
 }
 
 function setTextPos(p, btn) {
@@ -801,6 +814,7 @@ function downloadAllThree() {
 }
 
 generateAdCopies();
+openAdTab('photo');
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => renderAll());
 }
