@@ -1988,7 +1988,7 @@ function drawSubtitle(sub, isSelected) {
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
   ctx.translate(-cx, -cy);
-  const fw = sub.weight || 800;
+  const fw = sub.weight || 700;
   ctx.font = `${fw} ${sub.size}px "${sub.font}", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -2029,8 +2029,10 @@ function drawSubtitle(sub, isSelected) {
       ctx.shadowOffsetY = 6;
     }
     if (sub.stroke) {
-      ctx.lineWidth = sub.thinStroke ? Math.max(2, sub.size * 0.05) : Math.max(7, sub.size * 0.18);
+      ctx.lineWidth = sub.thinStroke ? Math.max(2, sub.size * 0.045) : Math.max(4, sub.size * 0.085);
       ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.miterLimit = 2;
       ctx.strokeStyle = sub.stroke;
       ctx.strokeText(line, cx, ly);
     }
@@ -2431,6 +2433,7 @@ initUI();
 renderClipList();
 loadDraft();
 render();
+if (document.fonts && document.fonts.ready) { document.fonts.ready.then(() => render()); }
 </script>
 </body>
 </html>
