@@ -6,7 +6,7 @@
 <title>릴스 초간단 편집기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Gamja+Flower&family=Gowun+Batang:wght@400;700&family=Hi+Melody&family=Jua&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=Poor+Story&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Gamja+Flower&family=Gowun+Batang:wght@400;700&family=Hi+Melody&family=Jua&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=Poor+Story&family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
 <style id="korean-fonts">
 @font-face {
@@ -695,6 +695,9 @@
         <button onclick="updateSelected('color','#111827')" style="width:20px;height:20px;padding:0;border-radius:50%;background:#111827;border:1.5px solid #94a3b8;" title="블랙"></button>
         <button onclick="updateSelected('color','#FF4D6D')" style="width:20px;height:20px;padding:0;border-radius:50%;background:#FF4D6D;border:1.5px solid #64748b;" title="핑크레드"></button>
         <button onclick="updateSelected('color','#38BDF8')" style="width:20px;height:20px;padding:0;border-radius:50%;background:#38BDF8;border:1.5px solid #64748b;" title="스카이블루"></button>
+        <button onclick="updateSelected('color','#F8D0F8')" style="width:20px;height:20px;padding:0;border-radius:50%;background:#F8D0F8;border:1.5px solid #64748b;" title="파스텔 핑크"></button>
+        <button onclick="updateSelected('color','#E6FF80')" style="width:20px;height:20px;padding:0;border-radius:50%;background:#E6FF80;border:1.5px solid #64748b;" title="파스텔 라임"></button>
+        <button onclick="updateSelected('color','#9BF6FF')" style="width:20px;height:20px;padding:0;border-radius:50%;background:#9BF6FF;border:1.5px solid #64748b;" title="파스텔 민트"></button>
         <input type="color" id="quickColorPicker" value="#ffffff" oninput="updateSelected('color', this.value)" style="width:26px;height:22px;padding:0;border:none;background:transparent;cursor:pointer;" title="직접 색 고르기" />
       </div>
       <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
@@ -703,6 +706,9 @@
         <button onclick="updateSelected('accentColor','#FF4D6D')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#FF4D6D;border:1.5px solid #64748b;" title="부분 강조 핑크"></button>
         <button onclick="updateSelected('accentColor','#38BDF8')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#38BDF8;border:1.5px solid #64748b;" title="부분 강조 하늘"></button>
         <button onclick="updateSelected('accentColor','#4ADE80')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#4ADE80;border:1.5px solid #64748b;" title="부분 강조 민트"></button>
+        <button onclick="updateSelected('accentColor','#F8D0F8')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#F8D0F8;border:1.5px solid #64748b;" title="부분 파스텔 핑크"></button>
+        <button onclick="updateSelected('accentColor','#E6FF80')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#E6FF80;border:1.5px solid #64748b;" title="부분 파스텔 라임"></button>
+        <button onclick="updateSelected('accentColor','#9BF6FF')" style="width:18px;height:18px;padding:0;border-radius:50%;background:#9BF6FF;border:1.5px solid #64748b;" title="부분 파스텔 민트"></button>
         <input type="color" id="quickAccentPicker" value="#ffe047" oninput="updateSelected('accentColor', this.value)" style="width:24px;height:20px;padding:0;border:none;background:transparent;cursor:pointer;" title="부분 강조색 직접 고르기" />
         <button onclick="wrapAccentStar()" style="padding:2px 7px; font-size:10.5px; background:#1e293b; border-color:#475569; color:#FFE047;">*강조* 넣기</button>
         <button onclick="snapSelectedSubToCurrentClip()" style="padding:2px 7px; font-size:10.5px; background:#0f766e; border-color:#14b8a6; color:#fff;">🧲 이 장면에 맞추기</button>
@@ -878,6 +884,8 @@ const FONTS = [
   { name: '하이멜로디 (귀여운 펜글씨)', family: 'Hi Melody', weight: 400 },
   { name: '서툰이야기 (동화 손글씨)', family: 'Poor Story', weight: 400 },
   { name: '나눔펜스크립트 (필기체)', family: 'Nanum Pen Script', weight: 400 },
+  { name: '송명체 (세로 길쭉 명조 · 1번사진)', family: 'Song Myung', weight: 400 },
+  { name: '인스타 릴스 길쭉고딕 (2번사진)', family: 'IBM Plex Sans KR', weight: 600, tall: 1.18 },
   { name: '고운바탕 (감성 명조)', family: 'Gowun Batang', weight: 700 },
   { name: 'Noto Serif KR (진지한 명조)', family: 'Noto Serif KR', weight: 700 },
 ];
@@ -902,6 +910,9 @@ const FRAMES = [
   { id: 'seori-clean', name: '서리 클린 흰자막', preview: '칼칼한 국물', css: 'color:#FFFFFF; text-shadow:0 1px 4px #000; font-weight:600;', color: '#FFFFFF', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 600, font: 'Pretendard', size: 68, y: 0.22 },
   { id: 'seori-yellow', name: '서리 인플루언서 노랑', preview: '인플루언서', css: 'color:#FFE047; text-shadow:0 2px 6px #000; font-weight:800;', color: '#FFE047', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 800, font: 'Pretendard', size: 84, y: 0.19 },
   { id: 'seori-hand', name: '서리 손글씨 펜', preview: '뷰에 한번 치이고', css: 'color:#FFFFFF; text-shadow:0 1px 4px #000;', color: '#FFFFFF', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 700, font: 'Nanum Pen Script', size: 86, y: 0.22 },
+  { id: 'pastel-pink', name: '파스텔 연핑크', preview: '화제의', css: 'color:#F8D0F8; text-shadow:0 1px 4px #000;', color: '#F8D0F8', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 600, font: 'Pretendard', size: 74, y: 0.2 },
+  { id: 'pastel-lime', name: '파스텔 연라임', preview: '청담샵쿠션', css: 'color:#E6FF80; text-shadow:0 1px 4px #000;', color: '#E6FF80', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 600, font: 'Pretendard', size: 74, y: 0.72 },
+  { id: 'pastel-mint', name: '파스텔 연민트', preview: '드디어 써봄', css: 'color:#9BF6FF; text-shadow:0 1px 4px #000;', color: '#9BF6FF', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 600, font: 'Pretendard', size: 74, y: 0.8 },
   { id: 'seori-whitebox', name: '서리 반투명 화이트박스', preview: '1. 맛집 리스트', css: 'color:#111827; background:rgba(255,255,255,0.88); font-weight:600;', color: '#111827', stroke: null, bg: 'rgba(255,255,255,0.88)', bgRadius: 8, weight: 600, font: 'Pretendard', size: 46, y: 0.72 },
   { id: 'yellow-pop', name: '릴스 노랑 강조', preview: '노랑 자막', css: 'color:#FFE033; text-shadow:0 2px 6px #000;', color: '#FFE033', stroke: '#000000', bg: null, font: 'GmarketSans', size: 96, y: 0.72 },
   { id: 'white-clean', name: '화이트 클린', preview: '깔끔 자막', css: 'color:#FFFFFF; text-shadow:0 2px 6px #000;', color: '#FFFFFF', stroke: '#000000', bg: null, font: 'Pretendard', size: 82, y: 0.75 },
@@ -2002,8 +2013,7 @@ function addSubtitleWithFrame(frame) {
       sub.glowColor = frame.glowColor || null;
       sub.weight = frame.weight || 800;
       sub.thinStroke = !!frame.thinStroke;
-      sub.font = frame.font;
-      sub.size = frame.size;
+            sub.size = frame.size;
       selectSubtitle(sub.id);
       render();
       showToast(`"${frame.name}" 스타일을 기존 자막에 적용했어요!`);
@@ -2016,7 +2026,7 @@ function addSubtitleWithFrame(frame) {
   const sub = {
     id,
     text: '여기에 글자를 입력하세요',
-    font: frame.font,
+    font: 'Pretendard',
     size: frame.size,
     color: frame.color,
     stroke: frame.stroke,
@@ -2883,8 +2893,10 @@ function drawSubtitle(sub, isSelected) {
 
   ctx.save();
   ctx.globalAlpha = alpha;
+  const fMetaScale = FONTS.find(f => f.family === sub.font);
+  const tallY = (fMetaScale && fMetaScale.tall) ? fMetaScale.tall : 1;
   ctx.translate(cx, cy);
-  ctx.scale(scale, scale);
+  ctx.scale(scale, scale * tallY);
   ctx.translate(-cx, -cy);
   const fMeta = FONTS.find(f => f.family === sub.font);
   const fw = fMeta ? fMeta.weight : (sub.weight || 700);
