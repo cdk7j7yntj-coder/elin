@@ -2105,9 +2105,13 @@ function getClipBoundaries() {
   return pts;
 }
 
-function snapTimeToClip(t, threshold = 0.28) {
-  if (!state.clips.length) return t;
-  const pts = getClipBoundaries();
+function snapTimeToClip(t, threshold = 0.25, excludeSubId = null) {
+  const pts = state.clips.length ? getClipBoundaries() : [0, Number(state.duration.toFixed(2))];
+  state.subtitles.forEach(sb => {
+    if (sb.id === excludeSubId) return;
+    pts.push(Number(sb.start.toFixed(2)));
+    pts.push(Number(sb.end.toFixed(2)));
+  });
   let best = t;
   let minD = threshold;
   for (const b of pts) {
@@ -3007,15 +3011,15 @@ window.addEventListener('pointermove', (e) => {
     if (sub) {
       if (d.mode === 'left') {
         const rawS = Math.max(0, Math.min(d.origEnd - 0.1, d.origStart + dt));
-        sub.start = Number(Math.min(d.origEnd - 0.1, snapTimeToClip(rawS)).toFixed(1));
+        sub.start = Number(Math.min(d.origEnd - 0.1, snapTimeToClip(rawS, 0.25, d.id)).toFixed(1));
       } else if (d.mode === 'right') {
         const rawE = Math.min(state.duration, Math.max(d.origStart + 0.1, d.origEnd + dt));
-        sub.end = Number(Math.max(d.origStart + 0.1, snapTimeToClip(rawE)).toFixed(1));
+        sub.end = Number(Math.max(d.origStart + 0.1, snapTimeToClip(rawE, 0.25, d.id)).toFixed(1));
       } else {
         const len = d.origEnd - d.origStart;
         let ns = Math.max(0, Math.min(state.duration - len, d.origStart + dt));
-        const snapS = snapTimeToClip(ns, 0.25);
-        const snapE = snapTimeToClip(ns + len, 0.25);
+        const snapS = snapTimeToClip(ns, 0.25, d.id);
+        const snapE = snapTimeToClip(ns + len, 0.25, d.id);
         if (snapS !== ns) ns = snapS;
         else if (snapE !== ns + len) ns = Math.max(0, snapE - len);
         sub.start = Number(ns.toFixed(1));
