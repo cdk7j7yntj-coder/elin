@@ -2787,7 +2787,7 @@ function renderTimeline() {
         background:${isCur ? 'rgba(59,130,246,0.65)' : 'rgba(148,163,184,0.22)'};
         border:${isCur ? '2px solid #FFE033' : '1px solid rgba(255,255,255,0.22)'};
         border-radius:6px; display:flex; align-items:center; justify-content:space-between;
-        padding:0 5px; font-size:10.5px; font-weight:700; color:#fff; cursor:pointer; overflow:hidden; box-sizing:border-box;
+        padding:0 11px; font-size:10.5px; font-weight:700; color:#fff; cursor:pointer; overflow:hidden; box-sizing:border-box;
       `;
       const lbl = document.createElement('span');
       lbl.textContent = `🎬${idx+1} (${c.clipLen.toFixed(1)}s)`;
@@ -2804,10 +2804,12 @@ function renderTimeline() {
       };
       const cLeftH = document.createElement('div');
       cLeftH.className = 'tl-handle left';
+      cLeftH.style.cssText = 'width:8px; background:rgba(255,224,51,0.88); z-index:5;';
       cLeftH.title = '드래그해서 영상 앞부분 자르기';
       cLeftH.onpointerdown = (ev) => startClipTrimDrag(ev, idx, 'left', startT);
       const cRightH = document.createElement('div');
       cRightH.className = 'tl-handle right';
+      cRightH.style.cssText = 'width:8px; background:rgba(255,224,51,0.88); z-index:5;';
       cRightH.title = '드래그해서 영상 뒷부분 자르기';
       cRightH.onpointerdown = (ev) => startClipTrimDrag(ev, idx, 'right', startT);
       seg.appendChild(cLeftH);
