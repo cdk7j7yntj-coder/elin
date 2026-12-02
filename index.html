@@ -3598,7 +3598,13 @@ function startOvTrimDrag(e, ov, side) {
   const onMove = (mv) => {
     const curX = mv.clientX !== undefined ? mv.clientX : (mv.touches && mv.touches[0] ? mv.touches[0].clientX : startX);
     const dt = ((curX - startX) / trackW) * totalDur;
-    if (side === 'left') {
+    if (side === 'move') {
+      const durLen = origE - origS;
+      let nS = Math.max(0, Math.min(totalDur - durLen, origS + dt));
+      if (Math.abs(nS - state.currentTime) <= 0.3) nS = Math.min(totalDur - durLen, state.currentTime);
+      ov.start = Number(nS.toFixed(2));
+      ov.end = Number((nS + durLen).toFixed(2));
+    } else if (side === 'left') {
       let nS = Math.max(0, Math.min(origE - 0.1, origS + dt)); if (Math.abs(nS - state.currentTime) <= 0.35 && state.currentTime <= origE - 0.1) nS = state.currentTime; ov.start = Number(nS.toFixed(2));
     } else {
       let nE = Math.min(totalDur, Math.max(origS + 0.1, origE + dt)); if (Math.abs(nE - state.currentTime) <= 0.35 && state.currentTime >= origS + 0.1) nE = state.currentTime; ov.end = Number(nE.toFixed(2));
