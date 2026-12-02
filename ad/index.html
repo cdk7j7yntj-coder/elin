@@ -248,7 +248,7 @@
         <button class="chip" onclick="setCat('sale', this)">🔥 할인/특가</button>
         <button class="chip" onclick="setCat('general', this)">💡 일반/브랜드</button>
       </div>
-      <button class="primary" onclick="generateAdCopies()" style="width:100%; margin-top:8px;">✨ 특징에 맞는 광고문구 자동 생성하기</button>
+      <button class="primary" onclick="generateAdCopies(true)" style="width:100%; margin-top:8px;">✨ 특징에 맞는 광고문구 자동 생성하기</button>
     </div>
 
     <div>
@@ -367,16 +367,26 @@ function setAccent(c, fg, btn) {
   renderAll();
 }
 
+let genSeed = 0;
 function extractKeywords(raw) {
-  const parts = raw.split(/[,.\n\/·|]+/).map(s => s.trim()).filter(Boolean);
+  let parts = raw.split(/[,.
+\/·|]+/).map(s => s.trim()).filter(Boolean);
+  if (parts.length === 1 && parts[0].length > 14) {
+    const words = parts[0].split(/\s+/);
+    if (words.length >= 4) {
+      const mid = Math.ceil(words.length / 2);
+      parts = [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
+    }
+  }
   return {
     p1: parts[0] || '지금 가장 핫한 아이템',
-    p2: parts[1] || '직접 써보면 다른 퀄리티',
-    p3: parts[2] || '놓치면 아까운 특별 혜택'
+    p2: parts[1] || parts[0] || '직접 써보면 다른 퀄리티',
+    p3: parts[2] || parts[1] || '오늘만 드리는 특별 혜택'
   };
 }
 
-function generateAdCopies() {
+function generateAdCopies(fromBtn = false) {
+  if (fromBtn) genSeed++;
   const raw = document.getElementById('featInput').value.trim();
   const { p1, p2, p3 } = extractKeywords(raw);
   const presetsByCat = {
@@ -384,19 +394,23 @@ function generateAdCopies() {
       { tag: '🔥 고민 해결형', badge: '피부 고민 끝', head: `아직도 고민만?/답은 ${p1}`, sub: `${p2} · ${p3}`, cta: '내 피부에 맞춰보기 >' },
       { tag: '✨ 후기·반전형', badge: '재구매 1위', head: `써본 사람만 아는/${p1}의 차이`, sub: `${p2}까지 한 번에`, cta: '리얼 후기 확인하기 >' },
       { tag: '🎁 긴급 혜택형', badge: p3, head: `지금만 이 가격/${p1}`, sub: `${p2} · 한정 수량 마감임박`, cta: '오늘 특가 받기 >' },
-      { tag: '💬 질문 후킹형', badge: '3초 체크', head: `${p2} 원한다면?/딱 하나만 바꾸세요`, sub: `${p1} · ${p3}`, cta: '자세히 보러가기 >' }
+      { tag: '💬 질문 후킹형', badge: '3초 체크', head: `${p2} 원한다면?/딱 하나만 바꾸세요`, sub: `${p1} · ${p3}`, cta: '자세히 보러가기 >' },
+      { tag: '💎 프리미엄 무드', badge: '에디터 픽', head: `매일 거울 볼 맛 나는/${p1}`, sub: `${p2} · ${p3}`, cta: '성분·후기 보기 >' },
+      { tag: '⚡ 숏폼 바이럴형', badge: '인스타 화제', head: `요즘 다 이거 쓰더라/${p1}`, sub: `${p2} 직접 경험해 보세요`, cta: '특가 링크 열기 >' }
     ],
     food: [
       { tag: '🤤 시즐·후킹형', badge: '웨이팅 필수 맛집', head: `한 입 먹는 순간/${p1}`, sub: `${p2} · ${p3}`, cta: '위치·메뉴 확인하기 >' },
       { tag: '🔥 로컬 추천형', badge: '단골 찐추천', head: `요즘 다 여기 가더라/${p1}`, sub: `${p2}에 ${p3}까지`, cta: '지금 예약하기 >' },
       { tag: '🎁 혜택 강조형', badge: p3, head: `이 구성 실화?/${p1}`, sub: `${p2} 놓치지 마세요`, cta: '혜택 받고 주문하기 >' },
-      { tag: '💬 데이트·모임형', badge: '오늘 저녁 추천', head: `오늘 뭐 먹지?/고민 끝 ${p1}`, sub: `${p2} · ${p3}`, cta: '메뉴 구경하기 >' }
+      { tag: '💬 데이트·모임형', badge: '오늘 저녁 추천', head: `오늘 뭐 먹지?/고민 끝 ${p1}`, sub: `${p2} · ${p3}`, cta: '메뉴 구경하기 >' },
+      { tag: '🍺 술·야식 땡길때', badge: '오늘 밤 딱!', head: `참을 수 없는 맛/${p1}`, sub: `${p2} 지금 바로`, cta: '주문하러 가기 >' }
     ],
     fashion: [
       { tag: '👗 핏·스타일형', badge: '데일리 치트키', head: `입는 순간 달라지는/${p1}`, sub: `${p2} · ${p3}`, cta: '코디 보러가기 >' },
       { tag: '🔥 품절주의형', badge: '주문 폭주 중', head: `올 시즌 무조건/${p1}`, sub: `${p2} · ${p3}`, cta: '컬러별 확인하기 >' },
       { tag: '🎁 특가 혜택형', badge: p3, head: `지금 쟁여야 할/${p1}`, sub: `${p2} 한정 할인`, cta: '할인가 바로 보기 >' },
-      { tag: '✨ 감성 무드형', badge: 'NEW COLLECTION', head: `꾸안꾸의 정석/${p1}`, sub: `${p2}`, cta: '신상 구경하기 >' }
+      { tag: '✨ 감성 무드형', badge: 'NEW', head: `꾸안꾸의 정석/${p1}`, sub: `${p2}`, cta: '신상 구경하기 >' },
+      { tag: '👀 거울샷 유발', badge: '실물 깡패', head: `어디서 샀냐고 묻는/${p1}`, sub: `${p2} · ${p3}`, cta: '착용샷 보기 >' }
     ],
     sale: [
       { tag: '⚡ 타임세일형', badge: '마감 임박', head: `오늘 지나면 끝!/${p3}`, sub: `${p1} · ${p2}`, cta: '지금 바로 구매하기 >' },
@@ -411,7 +425,9 @@ function generateAdCopies() {
       { tag: '💬 공감 후킹형', badge: '필수 체크', head: `${p2} 찾으셨죠?/정답은 여기`, sub: `${p1} · ${p3}`, cta: '바로 확인하기 >' }
     ]
   };
-  const list = presetsByCat[state.cat] || presetsByCat.general;
+  const pool = presetsByCat[state.cat] || presetsByCat.general;
+  const startIdx = genSeed % pool.length;
+  const list = Array.from({ length: Math.min(4, pool.length) }, (_, k) => pool[(startIdx + k) % pool.length]);
   const box = document.getElementById('copyList');
   box.innerHTML = '';
   list.forEach((item, idx) => {
