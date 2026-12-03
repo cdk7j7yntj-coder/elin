@@ -3265,8 +3265,8 @@ function addBlankSubtitle() {
     anim: refSub ? (refSub.anim || 'none') : 'none',
     effect: refSub ? (refSub.effect || 'softShadow') : 'softShadow',
   });
-  saveDraft();
   selectSubtitle(id);
+  saveDraft();
   renderChips();
   render();
   setTimeout(() => {
