@@ -1819,9 +1819,12 @@ function handleMultiClips(e) {
     v.src = url;
     v.load();
 
+    const mediaKey = 'vid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    if (typeof ovSaveImageData === 'function') ovSaveImageData(mediaKey, file);
     const clip = {
       id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       name: file.name || '클립',
+      mediaKey,
       url,
       videoEl: v,
       rawDuration: 5,
@@ -1843,6 +1846,7 @@ function handleMultiClips(e) {
       renderTimeline();
       render();
       if (state.editorMode === 'short' && state.clips.every(c => c.ready)) autoCreateSubtitlesPerClip();
+      if (typeof saveDraft === 'function') setTimeout(saveDraft, 0);
       showToast(`🎬 영상 ${state.clips.length}개 준비 완료!`);
     };
     v.onloadedmetadata = onClipReady;
@@ -2709,6 +2713,8 @@ function handleVideoFile(e) {
     vClip.onloadeddata = () => { vClip.currentTime = 0.05; render(); };
     vClip.oncanplay = () => render();
     vClip.onseeked = () => render();
+    const vidMediaKey = 'vid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    if (typeof ovSaveImageData === 'function') ovSaveImageData(vidMediaKey, file);
     const isShort = state.editorMode === 'short';
     const defLen = isShort ? Math.min(dur, state.shortCutLen || 1.5) : dur;
     openTrimPicker(url, file.name, dur, defLen, isShort).then((pick) => {
@@ -2731,12 +2737,12 @@ function handleVideoFile(e) {
           })();
           sliced.push({
             id: Date.now() + Math.random() + sliced.length,
-            name: `${file.name} #${sliced.length + 1}`,
+            name: `${file.name} #${sliced.length + 1}`, mediaKey: vidMediaKey,
             url, videoEl: cv, rawDuration: dur,
             trimStart: Number(t.toFixed(2)), clipLen: clen, ready: true,
           });
         }
-        const toAdd = sliced.length ? sliced : [{ id: Date.now() + Math.random(), name: file.name, url, videoEl: vClip, rawDuration: dur, trimStart: 0, clipLen: Number(dur.toFixed(2)), ready: true }];
+        const toAdd = sliced.length ? sliced : [{ id: Date.now() + Math.random(), name: file.name, mediaKey: vidMediaKey, url, videoEl: vClip, rawDuration: dur, trimStart: 0, clipLen: Number(dur.toFixed(2)), ready: true }];
         insertClipsAtPlayhead(toAdd);
         state.hasVideo = true;
         state.activeClipIdx = -1;
@@ -2747,6 +2753,7 @@ function handleVideoFile(e) {
         insertClipsAtPlayhead([{
           id: Date.now() + Math.random(),
           name: file.name,
+          mediaKey: vidMediaKey,
           url, videoEl: vClip, rawDuration: dur,
           trimStart: pick.trimStart,
           clipLen: pick.clipLen || Number(dur.toFixed(2)),
@@ -2765,8 +2772,9 @@ function handleVideoFile(e) {
       renderClipList();
       renderTimeline();
       render();
-      if (typeof pushHistory === 'function') pushHistory();
-      showToast('영상이 들어갔어요! 이제 분할·삭제·자막 모두 쓸 수 있어요');
+      if (typeof saveDraft === 'function') setTimeout(saveDraft, 0);
+      else if (typeof pushHistory === 'function') pushHistory();
+      showToast('영상이 들어갔어요! 새로고침해도 그대로 유지돼요');
     });
   };
 
@@ -4220,6 +4228,8 @@ function handleOverlayUpload(input) {
   const isVid = file.type.startsWith('video') || /\.(mp4|mov|m4v|webm)$/i.test(file.name);
   const id = Date.now() + Math.random();
   if (isVid) {
+    const ovVidKey = 'ovv_' + id;
+    if (typeof ovSaveImageData === 'function') ovSaveImageData(ovVidKey, file);
     const v = document.createElement('video');
     v.src = url;
     v.muted = true;
@@ -5611,6 +5621,25 @@ async function ovLoadAllImages() {
     });
   } catch (_) { return {}; }
 }
+async function ovDeleteKeysByPrefix(prefix) {
+  try {
+    const db = await openOvDB();
+    await new Promise((res) => {
+      const tx = db.transaction(OV_STORE_NAME, 'readwrite');
+      const store = tx.objectStore(OV_STORE_NAME);
+      const req = store.openCursor();
+      req.onsuccess = (ev) => {
+        const cur = ev.target.result;
+        if (cur) {
+          if (String(cur.key).startsWith(prefix)) cur.delete();
+          cur.continue();
+        }
+      };
+      tx.oncomplete = () => res();
+      tx.onerror = () => res();
+    });
+  } catch (_) {}
+}
 function fileToDataUrl(file, cb) {
   try {
     const r = new FileReader();
@@ -5622,15 +5651,22 @@ function fileToDataUrl(file, cb) {
 function saveDraft() {
   pushHistory();
   try {
-    const ovMeta = (state.overlays || []).filter(o => o.kind === 'image').map(o => ({
-      id: o.id, kind: o.kind, name: o.name, mediaKey: o.mediaKey || ('img_' + o.id),
-      x: o.x, y: o.y, widthPct: o.widthPct, wRatio: o.wRatio, opacity: o.opacity,
+    const clipMeta = (state.clips || []).filter(c => c.mediaKey).map(c => ({
+      id: c.id, name: c.name, mediaKey: c.mediaKey,
+      rawDuration: c.rawDuration, trimStart: c.trimStart || 0,
+      clipLen: c.clipLen, speed: c.speed || 1
+    }));
+    const ovMeta = (state.overlays || []).map(o => ({
+      id: o.id, kind: o.kind, name: o.name, mediaKey: o.mediaKey || ((o.kind === 'video' ? 'ovv_' : 'img_') + o.id),
+      x: o.x, y: o.y, widthPct: o.widthPct, wRatio: o.wRatio, customRatio: o.customRatio, opacity: o.opacity,
       radius: o.radius, shape: o.shape, feather: o.feather, anim: o.anim, animOut: o.animOut,
-      start: o.start, end: o.end, zoom: o.zoom, panX: o.panX, panY: o.panY, aspectRatio: o.aspectRatio
+      start: o.start, end: o.end, zoom: o.zoom, panX: o.panX, panY: o.panY, aspectRatio: o.aspectRatio,
+      trimOffset: o.trimOffset || 0, speed: o.speed || 1
     }));
     const payload = {
       subtitles: state.subtitles,
       sfxEvents: state.sfxEvents,
+      clips: clipMeta,
       overlays: ovMeta,
       filterCss: state.filterCss,
       width: canvas.width,
@@ -5657,31 +5693,88 @@ function loadDraft() {
         document.getElementById('canvasWrap').style.aspectRatio = ratioMap[key];
       }
     }
-    if (Array.isArray(data.overlays) && data.overlays.length) {
-      ovLoadAllImages().then(imgMap => {
-        const restored = [];
-        data.overlays.forEach(meta => {
-          const dUrl = imgMap[meta.mediaKey];
-          if (!dUrl) return;
-          const img = new Image();
-          const ovObj = Object.assign({}, meta, { el: img, url: dUrl, dataUrl: dUrl });
-          img.onload = () => {
-            if (!ovObj.wRatio) ovObj.wRatio = (img.naturalHeight || 1) / Math.max(1, img.naturalWidth);
-            render();
-          };
-          img.src = dUrl;
-          restored.push(ovObj);
-        });
-        if (restored.length) {
-          state.overlays = restored;
-          if (typeof renderOverlayList === 'function') renderOverlayList();
-          if (typeof renderTimeline === 'function') renderTimeline();
-          render();
+    const hasSavedClips = Array.isArray(data.clips) && data.clips.length > 0;
+    const hasSavedOvs = Array.isArray(data.overlays) && data.overlays.length > 0;
+    if (hasSavedClips || hasSavedOvs) {
+      ovLoadAllImages().then(mediaMap => {
+        let restoredClipCount = 0;
+        if (hasSavedClips && state.clips.length === 0) {
+          const restoredClips = [];
+          const blobUrlCache = {};
+          data.clips.forEach(cm => {
+            const stored = mediaMap[cm.mediaKey];
+            if (!stored) return;
+            const bUrl = blobUrlCache[cm.mediaKey] || (blobUrlCache[cm.mediaKey] = (typeof stored === 'string' ? stored : URL.createObjectURL(stored)));
+            const v = document.createElement('video');
+            v.src = bUrl; v.muted = true; v.playsInline = true;
+            v.setAttribute('playsinline', ''); v.preload = 'auto'; v.load();
+            v.onloadeddata = () => { try { v.currentTime = Math.min((cm.rawDuration || 5) - 0.05, (cm.trimStart || 0) + 0.05); } catch (_) {} render(); };
+            v.onseeked = () => render();
+            restoredClips.push({
+              id: cm.id, name: cm.name, mediaKey: cm.mediaKey,
+              url: bUrl, videoEl: v,
+              rawDuration: cm.rawDuration || 5,
+              trimStart: cm.trimStart || 0,
+              clipLen: cm.clipLen || 1.5,
+              speed: cm.speed || 1,
+              ready: true
+            });
+          });
+          if (restoredClips.length) {
+            state.clips = restoredClips;
+            state.hasVideo = true;
+            state.activeClipIdx = -1;
+            restoredClipCount = restoredClips.length;
+            const eo = document.getElementById('emptyOverlay');
+            if (eo) eo.classList.add('hidden');
+            if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
+            if (typeof renderClipList === 'function') renderClipList();
+          }
+        }
+        if (hasSavedOvs) {
+          const restored = [];
+          const ovUrlCache = {};
+          data.overlays.forEach(meta => {
+            const stored = mediaMap[meta.mediaKey];
+            if (!stored) return;
+            if (meta.kind === 'video') {
+              const bUrl = ovUrlCache[meta.mediaKey] || (ovUrlCache[meta.mediaKey] = (typeof stored === 'string' ? stored : URL.createObjectURL(stored)));
+              const v = document.createElement('video');
+              v.src = bUrl; v.muted = true; v.loop = true; v.playsInline = true;
+              v.setAttribute('webkit-playsinline', ''); v.preload = 'auto'; v.load();
+              const ovObj = Object.assign({}, meta, { el: v, url: bUrl });
+              v.onloadedmetadata = () => {
+                if (!ovObj.wRatio && v.videoWidth) ovObj.wRatio = (v.videoHeight || 1) / Math.max(1, v.videoWidth);
+                render();
+              };
+              restored.push(ovObj);
+            } else {
+              const dUrl = typeof stored === 'string' ? stored : URL.createObjectURL(stored);
+              const img = new Image();
+              const ovObj = Object.assign({}, meta, { el: img, url: dUrl, dataUrl: dUrl });
+              img.onload = () => {
+                if (!ovObj.wRatio) ovObj.wRatio = (img.naturalHeight || 1) / Math.max(1, img.naturalWidth);
+                render();
+              };
+              img.src = dUrl;
+              restored.push(ovObj);
+            }
+          });
+          if (restored.length) {
+            state.overlays = restored;
+            if (typeof renderOverlayList === 'function') renderOverlayList();
+          }
+        }
+        if (typeof renderTimeline === 'function') renderTimeline();
+        render();
+        if (restoredClipCount > 0) {
+          showToast('이전 작업(영상·자막·오버레이)을 그대로 불러왔어요!');
+        } else if (state.subtitles.length || hasSavedOvs) {
+          showToast('이전 자막·오버레이를 자동으로 불러왔어요!');
         }
       });
-    }
-    if (state.subtitles.length || (data.overlays && data.overlays.length)) {
-      showToast('이전 자막·오버레이 사진을 자동으로 불러왔어요! (영상만 다시 넣어주세요)');
+    } else if (state.subtitles.length) {
+      showToast('이전 자막 작업을 자동으로 불러왔어요!');
     }
     renderChips();
     renderSfxList();
@@ -5711,6 +5804,8 @@ function removeAllVideos() {
   renderClipList();
   renderTimeline();
   render();
+  if (typeof ovDeleteKeysByPrefix === 'function') ovDeleteKeysByPrefix('vid_');
+  if (typeof saveDraft === 'function') saveDraft();
   showToast('넣은 영상을 모두 뺐어요!');
 }
 
