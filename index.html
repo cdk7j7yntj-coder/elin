@@ -764,7 +764,7 @@
     <button onclick="saveProjectFile()">💾 작업 저장</button>
     <label class="btn file-label">📂 불러오기<input type="file" id="projInput" accept=".json,application/json" /></label>
     <button onclick="removeAllVideos()" title="넣은 영상 빼기">🎬✕ 영상빼기</button>
-    <button onclick="clearDraft()" title="전체 초기화">🧹</button>
+    <button id="newProjectBtn" onclick="clearDraft()" title="영상·자막·오버레이 모두 비우고 새로 시작" style="background:#ef4444; border-color:#ef4444; color:#fff; font-weight:700;">🆕 다시 영상만들기</button>
     <button id="undoBtn" onclick="undoEdit()" title="뒤로가기 (Ctrl+Z)" disabled>↩️ 뒤로</button>
     <button id="redoBtn" onclick="redoEdit()" title="앞으로가기 (Ctrl+Y)" disabled>↪️ 앞으로</button>
     <label class="btn file-label" style="background:#059669; border-color:#059669; color:#fff;">🎙️ 오디오 넣기<input type="file" id="audioInput" accept="audio/*" /></label>
@@ -5810,16 +5810,42 @@ function removeAllVideos() {
 }
 
 function clearDraft() {
-  localStorage.removeItem(STORAGE_KEY);
+  if (Array.isArray(state.overlays)) {
+    state.overlays.forEach(o => {
+      try { if (o.videoEl) o.videoEl.pause(); } catch (_) {}
+      try { if (o.url && o.url.startsWith('blob:')) URL.revokeObjectURL(o.url); } catch (_) {}
+    });
+  }
+  state.overlays = [];
+  state.selectedOverlayId = null;
+  state.draggingOverlayId = null;
+  state.resizingOverlayId = null;
   state.subtitles = [];
+  state.selectedSubId = null;
   state.sfxEvents = [];
-  state.filterCss = 'none'; canvas.style.filter = 'none';
-  selectSubtitle(null);
+  state.filterCss = 'none';
+  state.filterTint = null;
+  state.filterObj = null;
+  state.filterIntensity = 100;
+  canvas.style.filter = 'none';
+  if (typeof dubAudioEl !== 'undefined' && dubAudioEl && typeof removeDubAudio === 'function') {
+    removeDubAudio();
+  }
+  if (typeof clearAllSelection === 'function') clearAllSelection();
+  else selectSubtitle(null);
+  removeAllVideos();
+  if (typeof ovDeleteKeysByPrefix === 'function') {
+    ovDeleteKeysByPrefix('vid_');
+    ovDeleteKeysByPrefix('img_');
+    ovDeleteKeysByPrefix('ovv_');
+  }
+  localStorage.removeItem(STORAGE_KEY);
+  if (typeof renderOverlayList === 'function') renderOverlayList();
   renderChips();
   renderSfxList();
+  renderTimeline();
   render();
-  removeAllVideos();
-  showToast('영상과 자막을 모두 비웠어요');
+  showToast('🆕 영상·자막·오버레이를 모두 비우고 새 화면을 열었어요!');
 }
 
 function saveProjectFile() {
