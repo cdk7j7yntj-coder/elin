@@ -2479,6 +2479,7 @@ function splitClipAtPlayhead() {
   renderClipList();
   renderTimeline();
   render();
+  if (typeof pushHistory === 'function') pushHistory();
   showToast(`✂️ ${state.currentTime.toFixed(1)}초 지점에서 2조각으로 나눴어요!`);
 }
 
@@ -2514,6 +2515,7 @@ function removeClip(idx, showMsg) {
   renderClipList();
   renderTimeline();
   render();
+  if (typeof pushHistory === 'function') pushHistory();
   if (showMsg) showToast('🗑️ 구간을 삭제하고 뒷 화면을 바로 이어붙였어요!');
 }
 
@@ -3208,6 +3210,7 @@ function splitSelectedSubtitle() {
   renderChips();
   renderTimeline();
   render();
+  if (typeof pushHistory === 'function') pushHistory();
   showToast(`✂️ ${t.toFixed(1)}초 기준으로 자막을 둘로 나눴어요!`);
 }
 
@@ -3222,6 +3225,7 @@ function clearAllSubtitles() {
   renderChips();
   renderTimeline();
   render();
+  if (typeof pushHistory === 'function') pushHistory();
   showToast('🗑️ 자막을 전부 지웠어요! (실수면 ↩️ 뒤로 누르세요)');
 }
 
@@ -3497,6 +3501,7 @@ function startClipMoveDrag(e, clipIdx) {
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('mousemove', onMove);
     window.removeEventListener('mouseup', onUp);
+    if (moved && typeof pushHistory === 'function') pushHistory();
   };
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
@@ -3569,6 +3574,7 @@ function startClipTrimDrag(e, clipIdx, side, clipStartT) {
     if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
     if (typeof renderClipsList === 'function') renderClipsList();
     if (typeof saveProjectLocal === 'function') saveProjectLocal();
+    if (typeof pushHistory === 'function') pushHistory();
   };
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
@@ -3623,6 +3629,7 @@ function startOvTrimDrag(e, ov, side) {
     window.removeEventListener('mouseup', onUp);
     if (typeof renderOverlayList === 'function') renderOverlayList();
     renderTimeline();
+    if (typeof pushHistory === 'function') pushHistory();
   };
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
@@ -3632,7 +3639,6 @@ function startOvTrimDrag(e, ov, side) {
 }
 
 function splitSelectedOverlay() {
-  if (typeof pushHistory === 'function') pushHistory();
   const ov = state.overlays.find(x => x.id === state.selectedOverlayId) || state.overlays[0];
   if (!ov) { showToast('분할할 오버레이가 없어요!'); return; }
   const t = Number(state.currentTime.toFixed(2));
@@ -4202,17 +4208,22 @@ function updateSelectedOverlay(prop, val) {
 }
 
 function deleteSelectedOverlay() {
-  if (typeof pushHistory === 'function') pushHistory();
-  if (!state.selectedOverlayId) return;
+  if (!state.selectedOverlayId) {
+    showToast('먼저 삭제할 오버레이를 클릭해 주세요!');
+    return;
+  }
   const idx = state.overlays.findIndex(x => x.id === state.selectedOverlayId);
   if (idx !== -1) {
     const ov = state.overlays[idx];
-    if (ov.kind === 'video' && ov.el) { ov.el.pause(); ov.el.src = ''; }
+    if (ov.kind === 'video' && ov.el) { try { ov.el.pause(); } catch (_) {} }
     state.overlays.splice(idx, 1);
   }
   selectOverlay(null);
+  if (typeof renderOverlayList === 'function') renderOverlayList();
+  renderTimeline();
   render();
-  showToast('오버레이를 삭제했어요.');
+  if (typeof pushHistory === 'function') pushHistory();
+  showToast('🗑️ 선택한 오버레이를 삭제했어요!');
 }
 
 function renderOverlayList() {
@@ -5355,6 +5366,7 @@ function pushHistory() {
   historyStack.push(snap);
   if (historyStack.length > 45) historyStack.shift();
   historyIdx = historyStack.length - 1;
+  if (historyStack.length === 0) pushHistory();
   updateHistoryBtns();
 }
 
@@ -5385,13 +5397,18 @@ function applySnapshot(snapStr) {
     state.filterObj = data.filterObj || null;
     state.filterIntensity = data.filterIntensity ?? 100;
     canvas.style.filter = state.filterCss;
+    state.hasVideo = state.clips.length > 0;
+    const eo = document.getElementById('emptyOverlay');
+    if (eo) eo.style.display = state.hasVideo ? 'none' : 'flex';
     state.selectedOverlayId = data.selectedOverlayId || null;
     const sel = (data.selectedSubId && state.subtitles.some(x => x.id === data.selectedSubId))
       ? data.selectedSubId
       : (state.subtitles[0] ? state.subtitles[0].id : null);
     selectSubtitle(sel);
     if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
+    if (typeof renderClipList === 'function') renderClipList();
     if (typeof renderOverlayList === 'function') renderOverlayList();
+    if (typeof syncQuickClipPanel === 'function') syncQuickClipPanel();
     renderChips();
     renderTimeline();
     render();
