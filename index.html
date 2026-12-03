@@ -2739,7 +2739,8 @@ function handleVideoFile(e) {
         const toAdd = sliced.length ? sliced : [{ id: Date.now() + Math.random(), name: file.name, url, videoEl: vClip, rawDuration: dur, trimStart: 0, clipLen: Number(dur.toFixed(2)), ready: true }];
         insertClipsAtPlayhead(toAdd);
         state.hasVideo = true;
-        state.duration = Number(state.clips.reduce((a, c) => a + c.clipLen, 0).toFixed(2));
+        state.activeClipIdx = -1;
+        recalcClipsDuration();
         autoCreateSubtitlesPerClip();
       } else {
         vClip.currentTime = Math.min(dur - 0.05, pick.trimStart + 0.05);
@@ -2752,16 +2753,19 @@ function handleVideoFile(e) {
           ready: true,
         }]);
         state.hasVideo = true;
-        state.duration = Number(state.clips[0].clipLen.toFixed(2));
+        state.activeClipIdx = -1;
+        recalcClipsDuration();
         if (isShort) autoCreateSubtitlesPerClip();
       }
-      state.currentTime = 0;
-      seekBar.max = state.duration.toFixed(2);
-      seekBar.value = 0;
+      if (state.clips.length <= 1) {
+        state.currentTime = 0;
+        seekBar.value = 0;
+      }
       updateTimeLabel();
       renderClipList();
       renderTimeline();
       render();
+      if (typeof pushHistory === 'function') pushHistory();
       showToast('영상이 들어갔어요! 이제 분할·삭제·자막 모두 쓸 수 있어요');
     });
   };
