@@ -3600,16 +3600,40 @@ function startOvTrimDrag(e, ov, side) {
   const onMove = (mv) => {
     const curX = mv.clientX !== undefined ? mv.clientX : (mv.touches && mv.touches[0] ? mv.touches[0].clientX : startX);
     const dt = ((curX - startX) / trackW) * totalDur;
+    const snapTargets = [state.currentTime];
+    let accClip = 0;
+    (state.clips || []).forEach(c => { accClip += c.clipLen; snapTargets.push(accClip); });
+    (state.overlays || []).forEach(o => { if (o.id !== ov.id) { snapTargets.push(o.start, o.end); } });
+    const snapOv = (val, minV, maxV) => {
+      let best = val, bestD = 0.35;
+      for (const tgt of snapTargets) {
+        if (tgt >= minV && tgt <= maxV) {
+          const d = Math.abs(tgt - val);
+          if (d <= bestD) { bestD = d; best = tgt; }
+        }
+      }
+      return best;
+    };
     if (side === 'move') {
       const durLen = origE - origS;
       let nS = Math.max(0, Math.min(totalDur - durLen, origS + dt));
-      if (Math.abs(nS - state.currentTime) <= 0.3) nS = Math.min(totalDur - durLen, state.currentTime);
+      const snS = snapOv(nS, 0, totalDur - durLen);
+      if (snS !== nS) {
+        nS = snS;
+      } else {
+        const snE = snapOv(nS + durLen, durLen, totalDur);
+        if (snE !== nS + durLen) nS = snE - durLen;
+      }
       ov.start = Number(nS.toFixed(2));
       ov.end = Number((nS + durLen).toFixed(2));
     } else if (side === 'left') {
-      let nS = Math.max(0, Math.min(origE - 0.1, origS + dt)); if (Math.abs(nS - state.currentTime) <= 0.35 && state.currentTime <= origE - 0.1) nS = state.currentTime; ov.start = Number(nS.toFixed(2));
+      let nS = Math.max(0, Math.min(origE - 0.1, origS + dt));
+      nS = snapOv(nS, 0, origE - 0.1);
+      ov.start = Number(nS.toFixed(2));
     } else {
-      let nE = Math.min(totalDur, Math.max(origS + 0.1, origE + dt)); if (Math.abs(nE - state.currentTime) <= 0.35 && state.currentTime >= origS + 0.1) nE = state.currentTime; ov.end = Number(nE.toFixed(2));
+      let nE = Math.min(totalDur, Math.max(origS + 0.1, origE + dt));
+      nE = snapOv(nE, origS + 0.1, totalDur);
+      ov.end = Number(nE.toFixed(2));
     }
     if (segEl) {
       segEl.style.left = ((ov.start / totalDur) * 100) + '%';
