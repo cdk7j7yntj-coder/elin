@@ -5398,15 +5398,22 @@ function captureSnapshot() {
   });
 }
 
+let _lastHistPushAt = 0;
 function pushHistory() {
   if (isRestoringHistory) return;
   const snap = captureSnapshot();
   if (historyIdx >= 0 && historyStack[historyIdx] === snap) return;
+  const now = Date.now();
+  if (historyIdx > 0 && (now - _lastHistPushAt) < 120) {
+    historyStack[historyIdx] = snap;
+    updateHistoryBtns();
+    return;
+  }
+  _lastHistPushAt = now;
   historyStack.splice(historyIdx + 1);
   historyStack.push(snap);
   if (historyStack.length > 45) historyStack.shift();
   historyIdx = historyStack.length - 1;
-  if (historyStack.length === 0) pushHistory();
   updateHistoryBtns();
 }
 
