@@ -1615,7 +1615,7 @@ const DECOS = [
 function addDecoSticker(d) {
   const id = 'sub_' + Date.now();
   const start = Number(state.currentTime.toFixed(1));
-  const end = Number(Math.min(state.duration, start + 3).toFixed(1));
+  const end = Number(Math.min(state.duration, start + 2.0).toFixed(1));
   state.subtitles.push({
     id,
     text: d.text,
@@ -1700,7 +1700,7 @@ const COMBO_SETS = [
 
 function applyComboSet(setObj) {
   const start = Number(state.currentTime.toFixed(1));
-  const end = Number(Math.min(state.duration, start + 3.5).toFixed(1));
+  const end = Number(Math.min(state.duration, start + 2.0).toFixed(1));
   const gid = 'grp_' + Date.now();
   let firstId = null;
   setObj.items.forEach((it, idx) => {
@@ -2846,7 +2846,7 @@ function addSubtitleWithFrame(frame) {
   }
   const id = 'sub_' + Date.now();
   const start = Number(state.currentTime.toFixed(1));
-  const end = Number(Math.min(state.duration, start + 3).toFixed(1));
+  const end = Number(Math.min(state.duration, start + 2.0).toFixed(1));
   const sub = {
     id,
     text: '여기에 글자를 입력하세요',
@@ -3256,18 +3256,10 @@ function clearAllSubtitles() {
 function addBlankSubtitle() {
   const id = 'sub_' + Date.now();
   let start = Number(state.currentTime.toFixed(1));
-  let end = Number(Math.min(state.duration, start + 3.0).toFixed(1));
-  if (state.clips.length) {
-    let acc = 0;
-    for (let i = 0; i < state.clips.length; i++) {
-      const c = state.clips[i];
-      if (state.currentTime <= acc + c.clipLen || i === state.clips.length - 1) {
-        start = Number(acc.toFixed(1));
-        end = Number((acc + c.clipLen).toFixed(1));
-        break;
-      }
-      acc += c.clipLen;
-    }
+  let end = Number(Math.min(state.duration, start + 2.0).toFixed(1));
+  if (end - start < 0.5 && state.duration >= 2.0) {
+    start = Number(Math.max(0, state.duration - 2.0).toFixed(1));
+    end = Number(state.duration.toFixed(1));
   }
   const refSub = state.subtitles.find(s => s.id === state.selectedSubId) || state.subtitles[state.subtitles.length - 1];
   state.subtitles.push({
