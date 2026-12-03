@@ -3619,7 +3619,7 @@ function startOvTrimDrag(e, ov, side) {
   const startX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
   const origS = ov.start;
   const origE = ov.end;
-  const segEl = e.currentTarget && e.currentTarget.parentElement;
+  const segEl = (side === 'move') ? e.currentTarget : (e.currentTarget && e.currentTarget.parentElement);
   const lblEl = segEl ? segEl.querySelector('span') : null;
 
   const onMove = (mv) => {
@@ -3677,6 +3677,7 @@ function startOvTrimDrag(e, ov, side) {
     window.removeEventListener('mousemove', onMove);
     window.removeEventListener('mouseup', onUp);
     if (typeof renderOverlayList === 'function') renderOverlayList();
+    if (typeof saveDraft === 'function') setTimeout(saveDraft, 0);
     renderTimeline();
     if (typeof pushHistory === 'function') pushHistory();
   };
@@ -4166,14 +4167,17 @@ function handleCollageUpload(inp) {
       const id = 'ov_' + Date.now() + '_' + idx;
       const st = Number((baseT + idx * 0.35).toFixed(2));
       const en = Number(Math.min(state.duration || 10, baseT + 3.5).toFixed(2));
-      state.overlays.push({
-        id, kind: 'image', name: f.name, el: img,
+      const mKey = 'img_' + id;
+      const ovObj = {
+        id, kind: 'image', name: f.name, mediaKey: mKey, el: img,
         x: pos.x, y: pos.y, widthPct: pos.w,
         wRatio: img.naturalHeight / Math.max(1, img.naturalWidth),
         opacity: 1, radius: curShape === 'rect' ? 18 : 0,
         shape: curShape, feather: 0, anim: 'pop',
         start: st, end: Math.max(st + 0.8, en)
-      });
+      };
+      state.overlays.push(ovObj);
+      fileToDataUrl(f, (dUrl) => { ovObj.dataUrl = dUrl; ovSaveImageData(mKey, dUrl); setTimeout(saveDraft, 0); });
       state.selectedOverlayId = id;
   if (id) {
     state.selectedSubId = null;
@@ -4234,8 +4238,9 @@ function handleOverlayUpload(input) {
   } else {
     const img = new Image();
     img.onload = () => {
+      const mKey = 'img_' + id;
       const ov = {
-        id, kind: 'image', name: file.name, url, el: img,
+        id, kind: 'image', name: file.name, mediaKey: mKey, url, el: img,
         wRatio: (img.naturalHeight || 1) / (img.naturalWidth || 1),
         x: 0.5, y: 0.34, widthPct: 0.38, opacity: 1.0, radius: 18,
         start: Number(state.currentTime.toFixed(1)),
@@ -4246,7 +4251,8 @@ function handleOverlayUpload(input) {
       selectOverlay(id);
       renderTimeline();
       render();
-      showToast('🖼️ 이미지 오버레이가 추가됐어요! 화면에서 드래그하세요.');
+      fileToDataUrl(file, (dUrl) => { ov.dataUrl = dUrl; ovSaveImageData(mKey, dUrl); setTimeout(saveDraft, 0); });
+      showToast('🖼️ 이미지 오버레이가 추가됐어요! (껐다 켜도 사진은 자동 유지돼요)');
     };
     img.src = url;
   }
@@ -5515,12 +5521,70 @@ function redoEdit() {
 
 const STORAGE_KEY = 'elin_reels_editor_draft_v1';
 
+const OV_DB_NAME = 'zzanggom_ov_db';
+const OV_STORE_NAME = 'ov_images';
+function openOvDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('no indexedDB'));
+    const req = indexedDB.open(OV_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(OV_STORE_NAME)) db.createObjectStore(OV_STORE_NAME);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function ovSaveImageData(key, dataUrl) {
+  if (!key || !dataUrl) return;
+  try {
+    const db = await openOvDB();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(OV_STORE_NAME, 'readwrite');
+      tx.objectStore(OV_STORE_NAME).put(dataUrl, key);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  } catch (_) {}
+}
+async function ovLoadAllImages() {
+  try {
+    const db = await openOvDB();
+    return await new Promise((res) => {
+      const out = {};
+      const tx = db.transaction(OV_STORE_NAME, 'readonly');
+      const store = tx.objectStore(OV_STORE_NAME);
+      const req = store.openCursor();
+      req.onsuccess = (ev) => {
+        const cur = ev.target.result;
+        if (cur) { out[cur.key] = cur.value; cur.continue(); }
+        else res(out);
+      };
+      req.onerror = () => res(out);
+    });
+  } catch (_) { return {}; }
+}
+function fileToDataUrl(file, cb) {
+  try {
+    const r = new FileReader();
+    r.onload = () => { if (typeof r.result === 'string') cb(r.result); };
+    r.readAsDataURL(file);
+  } catch (_) {}
+}
+
 function saveDraft() {
   pushHistory();
   try {
+    const ovMeta = (state.overlays || []).filter(o => o.kind === 'image').map(o => ({
+      id: o.id, kind: o.kind, name: o.name, mediaKey: o.mediaKey || ('img_' + o.id),
+      x: o.x, y: o.y, widthPct: o.widthPct, wRatio: o.wRatio, opacity: o.opacity,
+      radius: o.radius, shape: o.shape, feather: o.feather, anim: o.anim, animOut: o.animOut,
+      start: o.start, end: o.end, zoom: o.zoom, panX: o.panX, panY: o.panY, aspectRatio: o.aspectRatio
+    }));
     const payload = {
       subtitles: state.subtitles,
       sfxEvents: state.sfxEvents,
+      overlays: ovMeta,
       filterCss: state.filterCss,
       width: canvas.width,
       height: canvas.height,
@@ -5546,12 +5610,35 @@ function loadDraft() {
         document.getElementById('canvasWrap').style.aspectRatio = ratioMap[key];
       }
     }
-    if (state.subtitles.length) {
-      selectSubtitle(state.subtitles[0].id);
-      showToast('이전 작업 내역을 자동으로 불러왔어요! (영상만 다시 넣어주세요)');
+    if (Array.isArray(data.overlays) && data.overlays.length) {
+      ovLoadAllImages().then(imgMap => {
+        const restored = [];
+        data.overlays.forEach(meta => {
+          const dUrl = imgMap[meta.mediaKey];
+          if (!dUrl) return;
+          const img = new Image();
+          const ovObj = Object.assign({}, meta, { el: img, url: dUrl, dataUrl: dUrl });
+          img.onload = () => {
+            if (!ovObj.wRatio) ovObj.wRatio = (img.naturalHeight || 1) / Math.max(1, img.naturalWidth);
+            render();
+          };
+          img.src = dUrl;
+          restored.push(ovObj);
+        });
+        if (restored.length) {
+          state.overlays = restored;
+          if (typeof renderOverlayList === 'function') renderOverlayList();
+          if (typeof renderTimeline === 'function') renderTimeline();
+          render();
+        }
+      });
+    }
+    if (state.subtitles.length || (data.overlays && data.overlays.length)) {
+      showToast('이전 자막·오버레이 사진을 자동으로 불러왔어요! (영상만 다시 넣어주세요)');
     }
     renderChips();
     renderSfxList();
+    renderTimeline();
     render();
   } catch (_) {}
 }
