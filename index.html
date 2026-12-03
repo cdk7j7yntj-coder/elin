@@ -4939,9 +4939,14 @@ function scrubTimelineAt(clientX) {
 }
 
 document.getElementById('timelineBox').addEventListener('pointerdown', (e) => {
-  if (e.target.closest('.tl-bar') || e.target.closest('.tl-clip-seg')) return;
-  state.scrubbing = true;
+  if (e.target.closest('.tl-bar') || e.target.closest('.tl-clip-seg') || e.target.closest('.tl-header') || e.target.closest('button')) return;
+  const tb = e.currentTarget;
+  const r = tb.getBoundingClientRect();
   const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  // Ignore native horizontal/vertical scrollbar clicks so scrolling does not move playhead
+  if (cy > r.top + tb.clientHeight || cx > r.left + tb.clientWidth) return;
+  state.scrubbing = true;
   scrubTimelineAt(cx);
 });
 
