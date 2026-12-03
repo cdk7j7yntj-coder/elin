@@ -2439,6 +2439,7 @@ async function autoTrimSilence() {
 }
 
 function splitClipAtPlayhead() {
+  if (state.playing) togglePlay();
   if (!state.clips.length) {
     showToast('먼저 영상을 넣어주세요!');
     return;
@@ -2462,6 +2463,7 @@ function splitClipAtPlayhead() {
   vRight.preload = 'auto';
   vRight.onseeked = () => render();
   vRight.onloadedmetadata = () => { vRight.currentTime = rightTrim; };
+  vRight.load();
 
   const leftClip = { ...c, clipLen: offset };
   const rightClip = {
@@ -2499,6 +2501,7 @@ function removeClip(idx, showMsg) {
   const removed = state.clips[idx];
   try { removed.videoEl.pause(); } catch (_) {}
   state.clips.splice(idx, 1);
+  state.activeClipIdx = -1;
 
   if (!state.clips.length) {
     removeAllVideos();
@@ -2548,8 +2551,9 @@ function getClipAtTime(t) {
   let acc = 0;
   for (let i = 0; i < state.clips.length; i++) {
     const c = state.clips[i];
-    if (t <= acc + c.clipLen || i === state.clips.length - 1) {
-      return { idx: i, clip: c, localTime: Math.max(0, t - acc) + c.trimStart };
+    if (t <= acc + c.clipLen + 0.001) {
+      const spd = c.speed || 1;
+      return { idx: i, clip: c, localTime: Math.max(0, t - acc) * spd + (c.trimStart || 0) };
     }
     acc += c.clipLen;
   }
@@ -4107,13 +4111,22 @@ function tick(ts) {
     }
     const info = getClipAtTime(state.currentTime);
     if (info) {
+      const spd = info.clip.speed || 1;
       if (state.activeClipIdx !== info.idx) {
-        state.clips.forEach((c, i) => { if (i !== info.idx) c.videoEl.pause(); });
+        state.clips.forEach((c, i) => { if (i !== info.idx) { try { c.videoEl.pause(); } catch (_) {} } });
         state.activeClipIdx = info.idx;
         connectClipAudio(info.clip.videoEl);
         info.clip.videoEl.muted = false;
-        info.clip.videoEl.currentTime = info.localTime;
+        info.clip.videoEl.playbackRate = Math.min(4.0, spd);
+        try { info.clip.videoEl.currentTime = info.localTime; } catch (_) {}
         info.clip.videoEl.play().catch(() => { info.clip.videoEl.muted = true; info.clip.videoEl.play().catch(() => {}); });
+      } else if (spd > 4.0) {
+        try { info.clip.videoEl.currentTime = info.localTime; } catch (_) {}
+      }
+    } else {
+      if (state.activeClipIdx !== -1) {
+        state.clips.forEach(c => { try { c.videoEl.pause(); } catch (_) {} });
+        state.activeClipIdx = -1;
       }
     }
   } else if (state.hasVideo) {
