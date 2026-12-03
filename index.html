@@ -3670,10 +3670,27 @@ function splitSelectedOverlay() {
     showToast('빨간 재생 막대를 오버레이 구간 안쪽으로 옮겨주세요!');
     return;
   }
+  const ospd = ov.speed || 1;
+  const nextOffset = Number(((ov.trimOffset || 0) + (t - ov.start) * ospd).toFixed(2));
+  let copyEl = ov.el;
+  if (ov.kind === 'video' && ov.url) {
+    const nv = document.createElement('video');
+    nv.src = ov.url;
+    nv.muted = true;
+    nv.playsInline = true;
+    nv.setAttribute('playsinline', '');
+    nv.preload = 'auto';
+    nv.onloadeddata = () => render();
+    nv.onseeked = () => render();
+    nv.load();
+    copyEl = nv;
+  }
   const copy = Object.assign({}, ov, {
     id: 'ov_' + Date.now(),
     start: t,
-    end: ov.end
+    end: ov.end,
+    trimOffset: nextOffset,
+    el: copyEl
   });
   ov.end = t;
   state.overlays.push(copy);
@@ -3681,6 +3698,7 @@ function splitSelectedOverlay() {
   if (typeof renderOverlayList === 'function') renderOverlayList();
   renderTimeline();
   render();
+  if (typeof pushHistory === 'function') pushHistory();
   showToast(`✂️ ${t.toFixed(1)}초에서 오버레이를 둘로 나눴어요!`);
 }
 
@@ -4378,7 +4396,7 @@ function drawOvCover(c, el, x, y, w, h, ov) {
 
 function drawOverlays(W, H, forExport) {
   state.overlays.forEach(ov => {
-    if (state.currentTime < ov.start || state.currentTime > ov.end) {
+    if (state.currentTime < ov.start || state.currentTime >= ov.end) {
       if (ov.kind === 'video' && ov.el && !ov.el.paused) ov.el.pause();
       return;
     }
@@ -4386,7 +4404,7 @@ function drawOverlays(W, H, forExport) {
       const vd = ov.el.duration || 1;
       const ospd = ov.speed || 1;
       if (ov.el.playbackRate !== ospd) ov.el.playbackRate = Math.min(4.0, ospd);
-      const targetT = Math.max(0, ((state.currentTime - ov.start) * ospd) % vd);
+      const targetT = Math.max(0, ((ov.trimOffset || 0) + (state.currentTime - ov.start) * ospd) % vd);
       if (state.playing) {
         if (ov.el.paused) ov.el.play().catch(() => {});
         if (Math.abs(ov.el.currentTime - targetT) > 0.35) ov.el.currentTime = targetT;
@@ -5365,7 +5383,7 @@ function captureSnapshot() {
       id: o.id, kind: o.kind, name: o.name, url: o.url, wRatio: o.wRatio,
       x: o.x, y: o.y, widthPct: o.widthPct, opacity: o.opacity, radius: o.radius,
       shape: o.shape, feather: o.feather, anim: o.anim, customRatio: o.customRatio,
-      imgZoom: o.imgZoom, imgPanX: o.imgPanX, imgPanY: o.imgPanY, speed: o.speed || 1,
+      imgZoom: o.imgZoom, imgPanX: o.imgPanX, imgPanY: o.imgPanY, speed: o.speed || 1, trimOffset: o.trimOffset || 0,
       start: o.start, end: o.end
     };
   });
