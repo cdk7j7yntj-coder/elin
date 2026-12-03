@@ -2867,6 +2867,14 @@ function selectSubtitle(id) {
     }
   }
   state.selectedSubId = id;
+  if (id) {
+    state.selectedOverlayId = null;
+    selectedClipIdx = -1;
+    lastSelectedKind = 'sub';
+    const qcp = document.getElementById('quickClipPanel'); if (qcp) qcp.style.display = 'none';
+    if (typeof renderOverlayList === 'function') renderOverlayList();
+    if (typeof renderTimeline === 'function') renderTimeline();
+  }
   const sub = state.subtitles.find(s => s.id === id);
   const disabled = !sub;
   const asEl = document.getElementById('qpAccentScaleVal');
@@ -3402,13 +3410,30 @@ function setTlZoom(z) {
   }
   renderTimeline();
 }
-let selectedClipIdx = 0;
-let lastSelectedKind = 'sub';
+let selectedClipIdx = -1;
+let lastSelectedKind = null;
+function clearAllSelection() {
+  state.selectedSubId = null;
+  state.selectedOverlayId = null;
+  selectedClipIdx = -1;
+  lastSelectedKind = null;
+  const qp = document.getElementById('quickPanel'); if (qp) qp.style.display = 'none';
+  const qcp = document.getElementById('quickClipPanel'); if (qcp) qcp.style.display = 'none';
+  if (typeof selectOverlay === 'function') selectOverlay(null);
+  renderChips();
+  renderTimeline();
+  render();
+}
 function openQuickClipPanel(idx) {
   selectedClipIdx = idx;
   const clip = state.clips[idx];
   const panel = document.getElementById('quickClipPanel');
   if (!clip || !panel) return;
+  state.selectedSubId = null;
+  state.selectedOverlayId = null;
+  lastSelectedKind = 'clip';
+  const qp = document.getElementById('quickPanel'); if (qp) qp.style.display = 'none';
+  if (typeof renderOverlayList === 'function') renderOverlayList();
   panel.style.display = 'block';
   const t = document.getElementById('qcTitle');
   if (t) t.textContent = `🎬 영상 ${idx + 1}`;
@@ -3707,6 +3732,7 @@ function renderTimeline() {
   const maxLbl = document.getElementById('tlMaxLabel');
   if (maxLbl) maxLbl.textContent = state.duration.toFixed(1) + 's';
   tracks.innerHTML = '';
+  tracks.onclick = (ev) => { if (ev.target === tracks || ev.target.classList.contains('tl-row')) { if (typeof clearAllSelection === 'function') clearAllSelection(); } };
 
   const ph = document.createElement('div');
   ph.className = 'tl-playhead';
@@ -3715,9 +3741,9 @@ function renderTimeline() {
   tracks.appendChild(ph);
 
   // Overlay (PIP) track
-  const hasOv = !!(state.overlays && state.overlays.length);
-  const qDel = document.getElementById('quickDelOvBtn'); if (qDel) qDel.style.display = hasOv ? 'inline-flex' : 'none';
-  const qSpl = document.getElementById('quickSplitOvBtn'); if (qSpl) qSpl.style.display = hasOv ? 'inline-flex' : 'none';
+  const hasOvSel = !!state.selectedOverlayId;
+  const qDel = document.getElementById('quickDelOvBtn'); if (qDel) qDel.style.display = hasOvSel ? 'inline-flex' : 'none';
+  const qSpl = document.getElementById('quickSplitOvBtn'); if (qSpl) qSpl.style.display = hasOvSel ? 'inline-flex' : 'none';
   if (state.overlays && state.overlays.length) {
     const oRow = document.createElement('div');
     oRow.className = 'tl-row';
@@ -3786,6 +3812,7 @@ function renderTimeline() {
       const startT = acc;
       acc += c.clipLen;
       const isCur = curInfo && curInfo.idx === idx;
+      const isSelClip = (idx === selectedClipIdx);
       const seg = document.createElement('div');
       seg.dataset.clipIdx = idx;
       seg.className = 'tl-clip-seg';
@@ -3793,8 +3820,8 @@ function renderTimeline() {
       const widthPct = Math.max(2, (c.clipLen / state.duration) * 100);
       seg.style.cssText = `
         position:absolute; top:2px; bottom:2px; left:${leftPct}%; width:calc(${widthPct}% - 2px);
-        background:${isCur ? 'rgba(59,130,246,0.65)' : 'rgba(148,163,184,0.22)'};
-        border:${isCur ? '2px solid #FFE033' : '1px solid rgba(255,255,255,0.22)'};
+        background:${isSelClip ? 'rgba(59,130,246,0.75)' : (isCur ? 'rgba(59,130,246,0.42)' : 'rgba(148,163,184,0.22)')};
+        border:${isSelClip ? '2px solid #FFE033' : '1px solid rgba(255,255,255,0.22)'};
         border-radius:6px; display:flex; align-items:center; justify-content:space-between;
         padding:0 11px; font-size:10.5px; font-weight:700; color:#fff; cursor:pointer; overflow:visible; box-sizing:border-box;
       `;
@@ -4148,6 +4175,14 @@ function handleCollageUpload(inp) {
         start: st, end: Math.max(st + 0.8, en)
       });
       state.selectedOverlayId = id;
+  if (id) {
+    state.selectedSubId = null;
+    selectedClipIdx = -1;
+    lastSelectedKind = 'overlay';
+    const qp = document.getElementById('quickPanel'); if (qp) qp.style.display = 'none';
+    const qcp = document.getElementById('quickClipPanel'); if (qcp) qcp.style.display = 'none';
+    if (typeof renderTimeline === 'function') renderTimeline();
+  }
       if (typeof renderOverlayList === 'function') renderOverlayList();
       renderTimeline();
       render();
@@ -4945,6 +4980,7 @@ canvas.addEventListener('pointerdown', (e) => {
       }
     }
   }
+  if (typeof clearAllSelection === 'function') clearAllSelection();
 });
 
 window.addEventListener('pointermove', (e) => {
@@ -5448,9 +5484,7 @@ function applySnapshot(snapStr) {
     const eo = document.getElementById('emptyOverlay');
     if (eo) eo.style.display = state.hasVideo ? 'none' : 'flex';
     state.selectedOverlayId = data.selectedOverlayId || null;
-    const sel = (data.selectedSubId && state.subtitles.some(x => x.id === data.selectedSubId))
-      ? data.selectedSubId
-      : (state.subtitles[0] ? state.subtitles[0].id : null);
+    const sel = null;
     selectSubtitle(sel);
     if (typeof recalcClipsDuration === 'function') recalcClipsDuration();
     if (typeof renderClipList === 'function') renderClipList();
