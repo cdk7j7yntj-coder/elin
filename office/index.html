@@ -114,10 +114,10 @@ main{flex:1 1 auto;display:flex;min-height:0;position:relative}
   background:#fffdf9;border:1px solid #ecdcc6;border-radius:22px;
   box-shadow:0 26px 64px rgba(120,86,50,.24);
   z-index:40;display:flex;flex-direction:column;overflow:hidden;
-  transform:translateX(440px);opacity:0;pointer-events:none;
-  transition:transform .3s cubic-bezier(.2,.85,.3,1),opacity .22s;
+  transform:translateX(440px);opacity:0;pointer-events:none;visibility:hidden;
+  transition:transform .3s cubic-bezier(.2,.85,.3,1),opacity .22s,visibility .3s;
 }
-#detail.open{transform:none;opacity:1;pointer-events:auto}
+#detail.open{transform:none;opacity:1;pointer-events:auto;visibility:visible}
 .pHead{display:flex;align-items:center;gap:11px;padding:14px 14px 12px;border-bottom:1px solid #f3e6d6}
 .pAva{
   width:46px;height:46px;flex:0 0 auto;border-radius:15px;display:grid;place-items:center;font-size:23px;
