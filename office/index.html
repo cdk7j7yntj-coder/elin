@@ -302,7 +302,7 @@ body.reels main{padding:0}
   .badge{padding:6px 10px;font-size:11.5px}
   .badge .full{display:none}
   #detail{
-    top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:none;height:62dvh;height:62vh;
+    top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:none;height:58dvh;height:58vh;
     transform:translateY(112%);
   }
   #detail.open{transform:none}
@@ -1943,7 +1943,7 @@ function computeView(){
 
     if(sheetOpen){
       /* 시트에 가리지 않는 위쪽 영역에 선택한 직원을 보여준다 */
-      ty = sheetVisH * 0.55 - focus.y*viewScale;
+      ty = (sheetVisH - 36) - focus.y*viewScale;
     } else {
       ty = ch/2 - focus.y*viewScale;
     }
