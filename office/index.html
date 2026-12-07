@@ -2407,7 +2407,7 @@ function computeView(){
     viewScale = (ch / H) * 1.02;
     var vw0 = cw / viewScale;
     var panRange = Math.max(0, W - vw0);
-    var p = panRange > 0 ? (0.5 - 0.5*Math.cos(t*0.20)) : 0.5;
+    var p = panRange > 0 ? clamp(0.5 + 0.42*Math.sin(t*0.18), 0, 1) : 0.5;
     tx = panRange > 0 ? (-p * panRange * viewScale) : ((cw - W*viewScale)/2);
     ty = (ch - H*viewScale)/2;
   } else if(cw / ch < 1.15){
