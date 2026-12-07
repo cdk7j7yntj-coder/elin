@@ -307,8 +307,9 @@ body.reels main{padding:0}
   }
   #detail.open{transform:none}
   #chipBar{
-    display:flex;gap:6px;position:absolute;left:0;right:0;top:8px;padding:0 10px;
+    display:flex;gap:6px;position:absolute;left:0;right:0;top:0;padding:9px 10px 16px;
     overflow-x:auto;scrollbar-width:none;z-index:12;
+    background:linear-gradient(180deg,rgba(255,249,240,.94) 35%,rgba(255,249,240,0));
   }
   #chipBar::-webkit-scrollbar{display:none}
   .chip{
@@ -324,9 +325,14 @@ body.reels main{padding:0}
   #mPrev{width:86px;height:110px}
   .pFoot .btn{font-size:12px}
 }
-@media (max-width:380px){
-  .brand h1{display:none}
-  .badge{font-size:11px}
+@media (max-width:560px){
+  .brand h1,.brand p{display:none}
+  .brand{margin-right:4px}
+  .logo{width:32px;height:32px;font-size:17px;border-radius:10px}
+  .badge{gap:5px;padding:6px 9px;font-size:11px}
+  #topbar{gap:6px;padding:7px 9px}
+  .actions{gap:6px}
+  .btn{padding:8px 10px}
 }
 @media (prefers-reduced-motion:reduce){
   .rBubble.pop{animation:none}
@@ -347,8 +353,7 @@ body.reels main{padding:0}
     <div class="badge" title="일하고 있는 직원 수">
       <span class="pulse"></span>
       <span>일하는 중 <b id="workCount">0</b>명</span>
-      <span class="dim">/</span>
-      <span class="dim">전체 <span id="totalCount">0</span>명</span>
+      <span class="dim full">/ 전체 <span id="totalCount">0</span>명</span>
     </div>
     <div class="actions">
       <button class="btn primary" id="hireBtn" aria-label="직원 채용"><span class="ico">➕</span><span class="lbl">직원 채용</span></button>
@@ -1891,14 +1896,33 @@ function update(dt, t){
 /* =========================================================
    6. 렌더
    ========================================================= */
+var focus = { x:600, y:430 };
+var focusTarget = { x:600, y:430 };
+
 function computeView(){
+  var t = clockT || 0;
   if(reelsMode){
     viewScale = (ch / H) * 1.02;
-    var vw = cw / viewScale;
-    var panRange = Math.max(0, W - vw);
-    var p = panRange > 0 ? (0.5 - 0.5*Math.cos(clockT*0.20)) : 0.5;
+    var vw0 = cw / viewScale;
+    var panRange = Math.max(0, W - vw0);
+    var p = panRange > 0 ? (0.5 - 0.5*Math.cos(t*0.20)) : 0.5;
     camX = panRange > 0 ? (-p * panRange * viewScale) : ((cw - W*viewScale)/2);
     camY = (ch - H*viewScale)/2;
+    return;
+  }
+
+  if(cw / ch < 1.15){
+    /* 모바일/세로: 화면을 꽉 채우고 드래그로 이동 */
+    viewScale = Math.max(cw/W, ch/H);
+    var vw = cw / viewScale, vh = ch / viewScale;
+    var minx = (vw >= W) ? W/2 : vw/2, maxx = (vw >= W) ? W/2 : W - vw/2;
+    var miny = (vh >= H) ? H/2 : vh/2, maxy = (vh >= H) ? H/2 : H - vh/2;
+    focusTarget.x = clamp(focusTarget.x, minx, maxx);
+    focusTarget.y = clamp(focusTarget.y, miny, maxy);
+    focus.x += (focusTarget.x - focus.x) * 0.14;
+    focus.y += (focusTarget.y - focus.y) * 0.14;
+    camX = cw/2 - focus.x*viewScale;
+    camY = ch/2 - focus.y*viewScale;
   } else {
     viewScale = Math.min(cw/W, ch/H) * 0.985;
     camX = (cw - W*viewScale)/2;
@@ -2176,6 +2200,8 @@ function renderTodos(){
    ========================================================= */
 function openDetail(id){
   selectedId = id;
+  var rr2 = rt[id];
+  if(rr2 && cw/ch < 1.15){ focusTarget.x = rr2.x; focusTarget.y = rr2.y; }
   renderDetail();
   renderRoster();
   detailEl.classList.add('open');
@@ -2437,29 +2463,33 @@ function updateReelsUI(t){
 function bind(){
   var i;
 
-  /* 캔버스 클릭 */
+  /* 캔버스: 탭 선택 + 드래그 이동 */
+  var drag = { on:false, x:0, y:0, moved:0 };
+
   canvas.addEventListener('pointerdown', function(ev){
     if(reelsMode) return;
-    var rect = canvas.getBoundingClientRect();
-    var px = ev.clientX - rect.left;
-    var py = ev.clientY - rect.top;
-    var wx = (px - camX) / viewScale;
-    var wy = (py - camY) / viewScale;
-
-    var hit = null;
-    for(i=0;i<state.employees.length;i++){
-      var e = state.employees[i];
-      var r = rt[e.id];
-      if(!r) continue;
-      if(Math.abs(wx - r.x) < 32 && wy > r.y - 96 && wy < r.y + 22) hit = e;
-    }
-    if(hit) openDetail(hit.id);
-    else closeDetail();
-    if(hintEl) hintEl.classList.add('gone');
+    drag.on = true;
+    drag.x = ev.clientX;
+    drag.y = ev.clientY;
+    drag.moved = 0;
+    if(canvas.setPointerCapture){ try{ canvas.setPointerCapture(ev.pointerId); }catch(err){} }
   });
 
   canvas.addEventListener('pointermove', function(ev){
-    if(reelsMode){ canvas.style.cursor = 'default'; return; }
+    if(reelsMode) return;
+    if(drag.on){
+      var dx = ev.clientX - drag.x;
+      var dy = ev.clientY - drag.y;
+      drag.moved += Math.abs(dx) + Math.abs(dy);
+      if(cw/ch < 1.15 && drag.moved > 4){
+        focusTarget.x -= dx / viewScale;
+        focusTarget.y -= dy / viewScale;
+        drag.x = ev.clientX;
+        drag.y = ev.clientY;
+        canvas.style.cursor = 'grabbing';
+      }
+      return;
+    }
     var rect = canvas.getBoundingClientRect();
     var wx = ((ev.clientX - rect.left) - camX) / viewScale;
     var wy = ((ev.clientY - rect.top) - camY) / viewScale;
@@ -2468,8 +2498,34 @@ function bind(){
       var r = rt[state.employees[k].id];
       if(r && Math.abs(wx - r.x) < 32 && wy > r.y - 96 && wy < r.y + 22){ over = true; break; }
     }
-    canvas.style.cursor = over ? 'pointer' : 'default';
+    canvas.style.cursor = over ? 'pointer' : (cw/ch < 1.15 ? 'grab' : 'default');
   });
+
+  function endDrag(ev){
+    if(!drag.on) return;
+    drag.on = false;
+    if(reelsMode) return;
+    if(drag.moved > 10) return;
+
+    var rect = canvas.getBoundingClientRect();
+    var px = ev.clientX - rect.left;
+    var py = ev.clientY - rect.top;
+    var wx = (px - camX) / viewScale;
+    var wy = (py - camY) / viewScale;
+
+    var hit = null;
+    for(var j=0;j<state.employees.length;j++){
+      var e = state.employees[j];
+      var r2 = rt[e.id];
+      if(!r2) continue;
+      if(Math.abs(wx - r2.x) < 32 && wy > r2.y - 96 && wy < r2.y + 22) hit = e;
+    }
+    if(hit) openDetail(hit.id);
+    else closeDetail();
+    if(hintEl) hintEl.classList.add('gone');
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', function(){ drag.on = false; });
 
   /* 명단 */
   rosterEl.addEventListener('click', function(ev){
