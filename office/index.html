@@ -1651,32 +1651,43 @@ function drawCeoChair(c){
   c.beginPath(); c.arc(0,37,3.2,0,Math.PI*2); c.fill();
 
   /* 등받이 */
-  var g = c.createLinearGradient(-40,-88,40,10);
-  g.addColorStop(0,'#a8403a');
+  var g = c.createLinearGradient(-44,-90,44,10);
+  g.addColorStop(0,'#ad443d');
   g.addColorStop(0.5,'#8c2f2b');
   g.addColorStop(1,'#6d2321');
   c.fillStyle = g;
-  rr(c,-38,-88,76,94,22); c.fill();
-  c.strokeStyle = 'rgba(232,190,102,.85)'; c.lineWidth = 2.4;
-  rr(c,-38,-88,76,94,22); c.stroke();
-  c.strokeStyle = 'rgba(255,226,160,.28)'; c.lineWidth = 1.2;
-  rr(c,-32,-82,64,82,18); c.stroke();
-  c.fillStyle = 'rgba(232,190,102,.6)';
-  for(var i=0;i<3;i++){ c.beginPath(); c.arc(0,-72+i*18,2.1,0,Math.PI*2); c.fill(); }
+  rr(c,-40,-90,80,96,30); c.fill();
+  c.strokeStyle = 'rgba(232,190,102,.9)'; c.lineWidth = 2.4;
+  rr(c,-40,-90,80,96,30); c.stroke();
+  c.strokeStyle = 'rgba(255,226,160,.26)'; c.lineWidth = 1.2;
+  rr(c,-33,-83,66,82,24); c.stroke();
+
+  /* 등판 문장(금빛 휘장) */
+  c.fillStyle = 'rgba(232,190,102,.28)';
+  c.beginPath(); c.arc(0,-52,11,0,Math.PI*2); c.fill();
+  c.fillStyle = '#f0c85e';
+  c.beginPath();
+  c.moveTo(-7,-55); c.lineTo(-8,-61); c.lineTo(-3,-58); c.lineTo(0,-64);
+  c.lineTo(3,-58); c.lineTo(8,-61); c.lineTo(7,-55);
+  c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.9)';
+  c.beginPath(); c.arc(0,-56,1.4,0,Math.PI*2); c.fill();
+  c.fillStyle = 'rgba(232,190,102,.55)';
+  for(var i=0;i<2;i++){ c.beginPath(); c.arc(0,-34+i*12,2.1,0,Math.PI*2); c.fill(); }
 
   /* 팔걸이 */
   c.fillStyle = '#7a2723';
-  rr(c,-48,-20,10,50,5); c.fill();
-  rr(c,38,-20,10,50,5); c.fill();
+  rr(c,-50,-20,10,52,5); c.fill();
+  rr(c,40,-20,10,52,5); c.fill();
   c.fillStyle = 'rgba(232,190,102,.92)';
-  rr(c,-50,-24,14,9,4); c.fill();
-  rr(c,36,-24,14,9,4); c.fill();
+  rr(c,-52,-25,14,10,5); c.fill();
+  rr(c,38,-25,14,10,5); c.fill();
 
   /* 좌판 */
   c.fillStyle = '#8c2f2b';
-  rr(c,-36,-6,72,28,12); c.fill();
+  rr(c,-36,-4,72,28,12); c.fill();
   c.fillStyle = 'rgba(255,255,255,.1)';
-  rr(c,-30,-2,60,12,7); c.fill();
+  rr(c,-30,0,60,12,7); c.fill();
 }
 
 function drawCeoMonitor(c,x,y){
@@ -2511,7 +2522,7 @@ function render(t){
     for(i=0;i<chars.length;i++){
       var ch2 = chars[i];
       var bobY = Math.sin(t*2.1 + ch2.r.seed)*1.2;
-      drawBubble(ctx, ch2.r.x, ch2.r.y - (ch2.ceo ? 120 : 94) + bobY, ch2.conf.bubble, ch2.conf, 1);
+      drawBubble(ctx, ch2.r.x, ch2.r.y - (ch2.ceo ? 152 : 94) + bobY, ch2.conf.bubble, ch2.conf, 1);
       if(!ch2.r.seated) drawName(ctx, ch2.r.x, ch2.r.y + 18, ch2.e.name + (ch2.e.rank ? ' · ' + ch2.e.rank : ''), ch2.conf);
     }
   } else {
@@ -2704,10 +2715,18 @@ function renderRoster(){
   chipEl.innerHTML = chips;
 }
 
+function rankPool(){
+  var out = RANKS.slice();
+  for(var k in RANK_BY_ID){
+    if(Object.prototype.hasOwnProperty.call(RANK_BY_ID,k) && out.indexOf(RANK_BY_ID[k]) < 0) out.push(RANK_BY_ID[k]);
+  }
+  return out;
+}
+
 function renderRankSelect(e){
   var sel = document.getElementById('pRank');
   if(!sel) return;
-  var list = RANKS.slice();
+  var list = rankPool();
   if(e.rank && list.indexOf(e.rank) < 0) list.unshift(e.rank);
   var html = '';
   for(var i=0;i<list.length;i++) html += '<option value="' + esc(list[i]) + '">' + esc(list[i]) + '</option>';
@@ -2913,8 +2932,9 @@ function buildHireOptions(){
 
   var fr = document.getElementById('fRank');
   if(fr){
+    var pool = rankPool();
     var ro = '';
-    for(var r=0;r<RANKS.length;r++) ro += '<option value="' + RANKS[r] + '">' + RANKS[r] + '</option>';
+    for(var r=0;r<pool.length;r++) ro += '<option value="' + pool[r] + '">' + pool[r] + '</option>';
     fr.innerHTML = ro;
     fr.value = '사원';
   }
@@ -3204,7 +3224,7 @@ function bind(){
     renderDetail();
     renderRoster();
     buildScene();
-    toast('직급을 ' + e.rank + '(으)로 바꿨어요');
+    toast('직급을 바꿨어요 · ' + e.rank);
   });
 
   var promptEl = document.getElementById('pPrompt');
