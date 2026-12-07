@@ -2362,6 +2362,7 @@ function update(dt, t){
     r.seated = (Math.abs(r.x - seat.x) < 6 && Math.abs(r.y - seat.y) < 6);
   }
   for(var id in rt){
+    if(id === 'ceo') continue;
     if(Object.prototype.hasOwnProperty.call(rt,id) && !alive[id]) delete rt[id];
   }
 }
@@ -2466,6 +2467,9 @@ function render(t){
     var r = rt[e.id];
     if(!r) continue;
     chars.push({ e:e, r:r, sortY: r.y, conf: ST[e.status] || ST.idle });
+  }
+  if(!rt.ceo){
+    rt.ceo = { x: CEO_POS.x, y: CEO_POS.y, path: [], moving: false, seed: 1.7, nextWander: 0, status: 'work', seated: true };
   }
   if(rt.ceo && state.ceo){
     chars.push({
