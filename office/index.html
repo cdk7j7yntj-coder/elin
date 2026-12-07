@@ -1893,12 +1893,12 @@ function update(dt, t){
    ========================================================= */
 function computeView(){
   if(reelsMode){
-    viewScale = ch / H;
+    viewScale = (ch / H) * 1.02;
     var vw = cw / viewScale;
     var panRange = Math.max(0, W - vw);
     var p = panRange > 0 ? (0.5 - 0.5*Math.cos(clockT*0.20)) : 0.5;
-    camX = -p * panRange * viewScale;
-    camY = 0;
+    camX = panRange > 0 ? (-p * panRange * viewScale) : ((cw - W*viewScale)/2);
+    camY = (ch - H*viewScale)/2;
   } else {
     viewScale = Math.min(cw/W, ch/H) * 0.985;
     camX = (cw - W*viewScale)/2;
