@@ -2242,11 +2242,11 @@ function buildScene(){
   addSprite(930, 330, 378, function(c){ drawPlant(c, 0.86); }, 84, 96);
 
   /* 회의 테이블 */
-  addSprite(680, 545, 660, function(c){ drawMeetingTable(c); }, 400, 250);
+  addSprite(680, 545, 660, function(c){ c.scale(1.2, 1.2); drawMeetingTable(c); }, 400, 250);
 
   /* 의자(스툴) */
   var stools = [
-    [680,640],[560,630],[800,630],[500,545],[860,545],[600,462],[760,462]
+    [680,672],[560,668],[800,668],[462,545],[898,545],[600,452],[760,452]
   ];
   for(i=0;i<stools.length;i++){
     (function(p){
