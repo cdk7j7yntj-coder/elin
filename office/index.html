@@ -306,10 +306,12 @@ body.reels main{padding:0}
     transform:translateY(112%);
   }
   #detail.open{transform:none}
+  #stageWrap{display:flex;flex-direction:column}
+  #stage{flex:1 1 auto;min-height:0;width:100%;height:auto}
   #chipBar{
-    display:flex;gap:6px;position:absolute;left:0;right:0;top:0;padding:9px 10px 16px;
+    display:flex;flex:0 0 auto;gap:6px;padding:8px 10px;
     overflow-x:auto;scrollbar-width:none;z-index:12;
-    background:linear-gradient(180deg,rgba(255,249,240,.94) 35%,rgba(255,249,240,0));
+    background:rgba(255,249,240,.97);border-bottom:1px solid #f0e2d0;
   }
   #chipBar::-webkit-scrollbar{display:none}
   .chip{
@@ -2725,6 +2727,16 @@ function init(){
   resize();
   renderBadge();
   renderRoster();
+
+  if(cw/ch < 1.15){
+    var first = state.employees[0];
+    if(first && SEATS[first.seat]){
+      focusTarget.x = SEATS[first.seat].x;
+      focusTarget.y = SEATS[first.seat].y;
+      focus.x = focusTarget.x; focus.y = focusTarget.y;
+    }
+    if(hintEl) hintEl.textContent = '👉 드래그로 둘러보기 · 캐릭터를 눌러 보세요';
+  }
 
   setTimeout(function(){ if(hintEl) hintEl.classList.add('gone'); }, 9000);
 

@@ -16,12 +16,19 @@
 <div class="wrap">
   <div>
     <p>iPhone 390×844</p>
-    <div class="phone"><iframe src="./index.html?mock=phone&v=b2"></iframe></div>
+    <div class="phone"><iframe data-src="./index.html?mock=phone"></iframe></div>
   </div>
   <div>
     <p>Tablet 820×500</p>
-    <div class="tab"><iframe src="./index.html?mock=tab&v=b2"></iframe></div>
+    <div class="tab"><iframe data-src="./index.html?mock=tab"></iframe></div>
   </div>
 </div>
+<script>
+  var v = Date.now();
+  var frames = document.querySelectorAll('iframe');
+  for (var i = 0; i < frames.length; i++) {
+    frames[i].src = frames[i].getAttribute('data-src') + '&v=' + v;
+  }
+</script>
 </body>
 </html>
