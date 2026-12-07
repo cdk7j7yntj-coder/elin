@@ -651,7 +651,7 @@ var modalEl, confirmEl, reelsBubbleEl, rWorkEl;
    2. 캔버스 엔진
    ========================================================= */
 var cw=0, ch=0, dpr=1, viewScale=1, camX=0, camY=0, reelsMode=false;
-var bgSprite = null;
+var bgSprite = null, glowSprite = null, backGrad = null, backGradH = 0;
 var objects = [];
 
 function sprite(w,h,draw){
@@ -1740,6 +1740,17 @@ function buildScene(){
   objects.length = 0;
   bgSprite = sprite(W,H,function(c){ c.translate(-W/2,-H/2); drawBackground(c); });
 
+  var gs = document.createElement('canvas');
+  gs.width = 160; gs.height = 160;
+  var gc = gs.getContext('2d');
+  var gg = gc.createRadialGradient(80,80,4,80,80,80);
+  gg.addColorStop(0,'rgba(255,214,150,0.85)');
+  gg.addColorStop(0.45,'rgba(255,214,150,0.32)');
+  gg.addColorStop(1,'rgba(255,214,150,0)');
+  gc.fillStyle = gg;
+  gc.fillRect(0,0,160,160);
+  glowSprite = gs;
+
   var i;
 
   /* 책상 & 의자 */
@@ -1966,10 +1977,13 @@ function render(t){
   var w = cw, h = ch;
 
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  var back = ctx.createLinearGradient(0,0,0,h);
-  back.addColorStop(0,'#fff9ef');
-  back.addColorStop(1,'#efd9bc');
-  ctx.fillStyle = back;
+  if(!backGrad || backGradH !== h){
+    backGrad = ctx.createLinearGradient(0,0,0,h);
+    backGrad.addColorStop(0,'#fff9ef');
+    backGrad.addColorStop(1,'#efd9bc');
+    backGradH = h;
+  }
+  ctx.fillStyle = backGrad;
   ctx.fillRect(0,0,w,h);
 
   computeView();
@@ -2048,14 +2062,12 @@ function drawFx(t){
     if(!r) continue;
     var seat = SEATS[e.seat];
 
-    if(e.status === 'work'){
+    if(e.status === 'work' && glowSprite){
       /* 모니터 불빛 */
       var flick = 0.5 + 0.5*Math.sin(t*7 + r.seed*4);
-      var g = ctx.createRadialGradient(seat.x, seat.y+18, 4, seat.x, seat.y+18, 64);
-      g.addColorStop(0, 'rgba(255,214,150,' + (0.13 + 0.10*flick) + ')');
-      g.addColorStop(1, 'rgba(255,214,150,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(seat.x, seat.y+18, 64, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 0.22 + 0.16*flick;
+      ctx.drawImage(glowSprite, seat.x-70, seat.y+18-70, 140, 140);
+      ctx.globalAlpha = 1;
 
       /* 타자 점 */
       for(var k=0;k<3;k++){
