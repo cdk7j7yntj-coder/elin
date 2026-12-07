@@ -1708,7 +1708,7 @@ function drawName(c, x, y, name, st){
    ========================================================= */
 function buildScene(){
   objects.length = 0;
-  bgSprite = sprite(W,H,drawBackground);
+  bgSprite = sprite(W,H,function(c){ c.translate(-W/2,-H/2); drawBackground(c); });
 
   var i;
 
@@ -1720,7 +1720,7 @@ function buildScene(){
       for(var k=0;k<state.employees.length;k++){
         if(state.employees[k].seat === idx){ emp = state.employees[k]; break; }
       }
-      addSprite(s.x, s.y-34, s.y-40, function(c){ drawChair(c, emp ? emp.look.shirt : null); }, 90, 92);
+      addSprite(s.x, s.y-6, s.y-10, function(c){ drawChair(c, emp ? emp.look.shirt : null); }, 90, 92);
       addSprite(s.x, s.y+30, s.y+62, function(c){ drawDesk(c, emp); }, 208, 148);
     })(i);
   }
