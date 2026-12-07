@@ -1446,12 +1446,6 @@ function drawCharacter(c, e, r, t){
   if(look.hair === 'hood'){
     c.fillStyle = shade(shirt, -14);
     c.beginPath(); c.arc(0, -66, 24, 0, Math.PI*2); c.fill();
-    c.fillStyle = shade(shirt, -26);
-    c.beginPath(); c.arc(-15, -86, 7.5, 0, Math.PI*2); c.fill();
-    c.beginPath(); c.arc( 15, -86, 7.5, 0, Math.PI*2); c.fill();
-    c.fillStyle = shade(shirt, 6);
-    c.beginPath(); c.arc(-15, -86, 4, 0, Math.PI*2); c.fill();
-    c.beginPath(); c.arc( 15, -86, 4, 0, Math.PI*2); c.fill();
   }
 
   /* 몸통 */
@@ -1615,7 +1609,14 @@ function drawHair(c, look, t){
   }
 
   if(style === 'hood'){
-    c.fillStyle = shade(look.shirt || '#f2dfc4', -4);
+    var hc = look.shirt || '#f2dfc4';
+    c.fillStyle = shade(hc, -26);
+    c.beginPath(); c.arc(-15,-89,7.4,0,Math.PI*2); c.fill();
+    c.beginPath(); c.arc( 15,-89,7.4,0,Math.PI*2); c.fill();
+    c.fillStyle = shade(hc, 10);
+    c.beginPath(); c.arc(-15,-89,3.8,0,Math.PI*2); c.fill();
+    c.beginPath(); c.arc( 15,-89,3.8,0,Math.PI*2); c.fill();
+    c.fillStyle = shade(hc, -4);
     c.beginPath(); c.ellipse(0,-72,21,15,0,Math.PI,Math.PI*2); c.fill();
     c.fillStyle = col;
     c.beginPath(); c.ellipse(0,-73.5,15,6.5,0,Math.PI,Math.PI*2); c.fill();
