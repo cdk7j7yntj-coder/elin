@@ -5544,12 +5544,14 @@ function drawPresetCard(cv, p) {
   const bh = totalH + pad.y * 2;
   const hasShapeFill = (sub.shape !== 'none' && sub.shape !== 'badge' && sub.shape !== 'doublebox' && (sub.shapeFill || sub.bg));
   const firstCol = sub.gradient ? sub.gradient[0] : (sub.color || '#FFFFFF');
-  const shapeFillLum = sub.shapeFill || sub.bg ? colorLum(sub.shapeFill || sub.bg) : null;
   const darkText = colorLum(firstCol) < 0.55;
-  if (!hasShapeFill && !sub.bg && darkText) {
+  const lightStroke = sub.stroke && colorLum(sub.stroke) > 0.8;
+  if (!hasShapeFill && !sub.bg && darkText && !lightStroke) {
+    const mx = Math.min(size * 0.42, Math.max(2, (w - bw) / 2 - 2));
+    const my = Math.min(size * 0.34, Math.max(2, (h - bh) / 2 - 2));
     c.save();
     c.fillStyle = 'rgba(255,255,255,0.93)';
-    roundRect(c, bx - size * 0.42, by - size * 0.34, bw + size * 0.84, bh + size * 0.68, size * 0.5);
+    roundRect(c, bx - mx, by - my, bw + mx * 2, bh + my * 2, Math.min(bh + my * 2, size) * 0.5);
     c.fill();
     c.restore();
   }
