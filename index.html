@@ -5165,7 +5165,7 @@ function paintSubText(c, sub, parsedLines, cx, cy, lineHeight, totalH, o) {
   const elapsed = o.elapsed || 0;
   c.font = baseFont;
   c.textAlign = 'left';
-  c.textBaseline = 'middle';
+  c.textBaseline = 'alphabetic';
   parsedLines.forEach((toks, idx) => {
     const ly = cy - totalH / 2 + lineHeight * (idx + 0.5);
     const getTokFont = (t) => (t.accent && sub.accentScale && sub.accentScale !== 1)
@@ -5174,10 +5174,19 @@ function paintSubText(c, sub, parsedLines, cx, cy, lineHeight, totalH, o) {
     let totalLineW = 0;
     toks.forEach(t => { c.font = getTokFont(t); totalLineW += c.measureText(t.text).width; });
     c.font = baseFont;
+    // 글꼴마다 다른 실제 잉크 높이를 재서 눈으로 보이는 중심을 맞춘다
+    const plainLine = toks.map(t => t.text).join('') || '가';
+    let asc = sub.size * 0.82, desc = sub.size * 0.22;
+    const met = c.measureText(plainLine);
+    if (met && isFinite(met.actualBoundingBoxAscent) && met.actualBoundingBoxAscent > 0) {
+      asc = met.actualBoundingBoxAscent;
+      desc = isFinite(met.actualBoundingBoxDescent) ? met.actualBoundingBoxDescent : sub.size * 0.1;
+    }
+    const baseY = ly + (asc - desc) / 2;
     let curX = cx - totalLineW / 2;
     if (sub.underline) {
-      const uh = Math.max(3, (sub.underline.thickness || 0.3) * sub.size);
-      const uy = ly + sub.size * 0.14;
+      const uh = Math.max(3, (sub.underline.thickness || 0.5) * sub.size);
+      const uy = baseY - asc * 0.30;
       c.save();
       c.fillStyle = sub.underline.color || '#FFE033';
       roundRect(c, curX - sub.size * 0.08, uy, totalLineW + sub.size * 0.16, uh, uh * 0.5);
@@ -5218,12 +5227,12 @@ function paintSubText(c, sub, parsedLines, cx, cy, lineHeight, totalH, o) {
             chFill = `hsl(${hue}, 92%, 78%)`;
           }
           if (chAlpha > 0) {
-            paintTextFx(c, ch, chX, ly + wy, sub, tFont, chFill || fillFor(chX, cw, ly + wy));
+            paintTextFx(c, ch, chX, baseY + wy, sub, tFont, chFill || fillFor(chX, cw, baseY + wy));
           }
           chX += cw;
         }
       } else {
-        paintTextFx(c, tok.text, curX, ly, sub, tFont, fillFor(curX, tw, ly));
+        paintTextFx(c, tok.text, curX, baseY, sub, tFont, fillFor(curX, tw, baseY));
       }
       curX += tw;
     });
@@ -5496,9 +5505,9 @@ function drawPresetCard(cv, p) {
   const padR = subShapePad(Object.assign({}, sub, { size: 100 }));
   const padYr = padR.y / 100, padXr = padR.x / 100;
   const tailK = (sub.shape === 'bubble') ? 0.6 : ((sub.shape === 'cloud') ? 0.55 : 0);
-  const hFit = (h - 6) / (1.28 + 2 * padYr + tailK);
+  const hFit = (h - 10) / (1.28 + 2 * padYr + tailK);
   const wFit = (w - 8) / Math.max(0.6, w100 + 2 * padXr);
-  let size = Math.max(9, Math.min(hFit, wFit));
+  let size = Math.max(9, Math.min(hFit, wFit) * 0.96);
   sub.size = size;
   const lines = txt.split('\n');
   const lh = size * 1.28;
