@@ -5015,7 +5015,7 @@ function subShapePad(sub) {
     return sub.bg ? { x: 24, y: 12 } : { x: 0, y: 0 };
   }
   if (shape === 'capsule') return { x: Math.max(size * 0.66, 18), y: Math.max(size * 0.30, 10) };
-  if (shape === 'burst') return { x: Math.max(size * 0.62, 20), y: Math.max(size * 0.58, 16) };
+  if (shape === 'burst') return { x: Math.max(size * 0.9, 22), y: Math.max(size * 0.7, 18) };
   if (shape === 'tape') return { x: Math.max(size * 0.55, 18), y: Math.max(size * 0.34, 12) };
   if (shape === 'postit') return { x: Math.max(size * 0.48, 16), y: Math.max(size * 0.38, 12) };
   if (shape === 'cloud') return { x: Math.max(size * 0.72, 22), y: Math.max(size * 0.55, 16) };
@@ -5338,7 +5338,7 @@ function drawSubtitle(sub, isSelected) {
     offsetY = Math.sin(elapsed * 2.6) * (sub.size * 0.11);
   } else if (anim === 'neonFlicker') {
     const k = Math.floor(elapsed * 13);
-    alpha = (k % 11 === 0) ? 0.42 : (k % 7 === 0 ? 0.72 : 1);
+    alpha = (k % 11 === 0) ? 0.55 : (k % 7 === 0 ? 0.8 : 1);
   } else if (anim === 'heartbeat') {
     const beat = Math.pow(Math.max(0, Math.sin(elapsed * 3.4)), 12);
     scale = 1 + 0.13 * beat;
