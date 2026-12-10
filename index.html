@@ -12,7 +12,7 @@
 <title>릴스 초간단 편집기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Gamja+Flower&family=Gowun+Batang:wght@400;700&family=Hi+Melody&family=Jua&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=Poor+Story&family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bebas+Neue&family=Black+Han+Sans&family=Cute+Font&family=Do+Hyeon&family=Dongle:wght@400;700&family=East+Sea+Dokdo&family=Gaegu:wght@400;700&family=Gamja+Flower&family=Gowun+Batang:wght@400;700&family=Gugi&family=Hahmlet:wght@400;700&family=Hi+Melody&family=Jua&family=Nanum+Brush+Script&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=Pacifico&family=Playfair+Display:wght@700&family=Poor+Story&family=Single+Day&family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
 <style id="korean-fonts">
 @font-face {
@@ -474,10 +474,78 @@
   }
 
   /* Frame presets */
+  .frame-tabs {
+    display: flex;
+    gap: 5px;
+    margin: 0 0 9px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: var(--panel);
+  }
+  .ftab {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 7px 4px;
+    border-radius: 9px;
+    background: #1b2029;
+    border: 1px solid #2e3446;
+    color: #b6c2d1;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.15;
+  }
+  .ftab small { display: block; font-size: 9.5px; font-weight: 600; opacity: 0.72; }
+  .ftab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #111827;
+  }
   .frame-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
     gap: 8px;
+  }
+  .style-card {
+    padding: 5px 4px 6px;
+    border-radius: 11px;
+    background: #10131a;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .style-card:hover, .style-card:active { border-color: var(--accent); }
+  .style-card canvas {
+    width: 100%;
+    height: 62px;
+    display: block;
+    border-radius: 7px;
+    background: linear-gradient(160deg, #232a38 0%, #171c26 100%);
+  }
+  .style-card .sname {
+    font-size: 10.5px;
+    line-height: 1.15;
+    color: #b6c2d1;
+    text-align: center;
+    word-break: keep-all;
+    font-weight: 600;
+  }
+  @media (max-width: 600px) {
+    .frame-tabs { gap: 4px; }
+    .ftab { padding: 6px 2px; font-size: 12px; border-radius: 8px; }
+    .ftab small { font-size: 8.5px; }
+    .frame-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .style-card { padding: 4px 3px 5px; border-radius: 9px; gap: 3px; }
+    .style-card canvas { height: 48px; border-radius: 6px; }
+    .style-card .sname { font-size: 9px; }
   }
   .frame-btn {
     padding: 11px 8px;
@@ -989,12 +1057,13 @@
     <!-- Step 1: Frame Presets -->
     <div class="section" data-tab="frames">
       <div class="section-title">
-        <span>1️⃣ 자막 프레임 (14종)</span>
-        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--accent); cursor:pointer;">
-          <input type="checkbox" id="applyToSelectedChk" /> 선택한 기존 자막에 적용
-        </label>
+        <span>1️⃣ 자막 스타일 프리셋 <small id="frameCountLabel" style="color:var(--accent); font-weight:700;"></small></span>
       </div>
+      <div class="frame-tabs" id="frameTabs"></div>
       <div class="frame-grid" id="frameGrid"></div>
+      <div style="font-size:11px; color:var(--muted); margin-top:9px; line-height:1.5;">
+        카드를 누르면 새 자막이 생기고, 자막을 먼저 선택해두면 그 자막에 스타일만 적용돼요. 문구는 만든 뒤 그대로 고치면 됩니다.
+      </div>
     </div>
 
     <!-- Step 2: Edit Selected Subtitle -->
@@ -1028,25 +1097,36 @@
           <label>자막 등장 애니메이션</label>
           <select id="subAnim" onchange="updateSelected('anim', this.value)" disabled>
             <option value="none">없음 (바로 등장)</option>
-            <option value="pop">🫧 통통 팝업 (릴스 인기)</option>
-            <option value="fade">✨ 부드러운 페이드 인</option>
-            <option value="slideUp">⬆ 아래에서 위로 슬라이드</option>
-            <option value="zoomIn">🔍 크게 나타났다 줌인</option>
-            <option value="typewriter">⌨️ 한 글자씩 타자기</option>
-          <option value="wave">🌊 꾸불꾸불 웨이브 (글자 물결)</option>
-          <option value="tremble">🥺 덜덜·울먹 떨림</option>
-          <option value="credits">🎬 엔딩 크레딧 (아래→위 스크롤)</option>
-          <option value="pulse">💓 두근두근 펄스</option>
-          <option value="swing">↔️ 살랑살랑 좌우 흔들</option>
-          <option value="shake">⚡ 쿵! 등장 흔들림</option>
-          <option value="bounce">🎾 통통 바운스 (예능 1순위)</option>
-          <option value="charPop">🥁 한 글자씩 톡톡 (글자별 팝)</option>
-          <option value="tilt">🌪️ 갸우뚱 기울기 (귀여운 스윙)</option>
-          <option value="blink">✨ 반짝반짝 깜빡임</option>
-          <option value="slideLeft">🚀 옆에서 쓱 등장 (브이로그)</option>
-          <option value="stretch">📏 탄성 늘어나기</option>
-          <option value="stopmotion">⚡ 키치 스톱모션 (뚝뚝 흔들)</option>
-          <option value="rainbow">🌈 파스텔 무지개 순환</option>
+            <optgroup label="── 등장 (인) ──">
+              <option value="pop">🫧 통통 팝업 (릴스 인기)</option>
+              <option value="fade">✨ 부드러운 페이드 인</option>
+              <option value="slideUp">⬆ 아래에서 위로 슬라이드</option>
+              <option value="slideLeft">🚀 옆에서 쓱 등장</option>
+              <option value="zoomIn">🔍 크게 나타났다 줌인</option>
+              <option value="whipIn">💨 휙! 빠르게 때려박기</option>
+              <option value="flipIn">🪄 뒤집혀서 등장</option>
+              <option value="bounce">🎾 통통 바운스 (예능 1순위)</option>
+              <option value="shake">⚡ 쿵! 등장 흔들림</option>
+              <option value="charPop">🥁 한 글자씩 톡톡</option>
+              <option value="typewriter">⌨️ 한 글자씩 타자기</option>
+              <option value="stretch">📏 탄성 늘어나기</option>
+              <option value="neonOn">💡 네온 켜지듯 깜빡 등장</option>
+            </optgroup>
+            <optgroup label="── 반복 (루프) ──">
+              <option value="wave">🌊 꾸불꾸불 웨이브 (글자 물결)</option>
+              <option value="float">☁️ 둥실둥실 떠다님</option>
+              <option value="pulse">💓 두근두근 펄스</option>
+              <option value="heartbeat">❤️ 심장박동 (강한 펄스)</option>
+              <option value="swing">↔️ 살랑살랑 좌우 흔들</option>
+              <option value="tilt">🌪️ 갸우뚱 기울기</option>
+              <option value="tremble">🥺 덜덜·울먹 떨림</option>
+              <option value="blink">✨ 반짝반짝 깜빡임</option>
+              <option value="neonFlicker">🩷 네온 사인 깜빡임</option>
+              <option value="glitch">📺 키치 글리치</option>
+              <option value="rainbow">🌈 파스텔 무지개 순환</option>
+              <option value="stopmotion">⚡ 키치 스톱모션 (뚝뚝 흔들)</option>
+              <option value="credits">🎬 엔딩 크레딧 (아래→위)</option>
+            </optgroup>
           </select>
           <div style="display:flex; align-items:center; gap:6px; margin-top:5px;">
             <span style="font-size:11.5px; color:var(--muted);">애니메이션 속도:</span>
@@ -1207,6 +1287,17 @@ const FONTS = [
   { name: '세로 길쭉 릴스 고딕', family: 'IBM Plex Sans KR', weight: 600, tall: 1.18 },
   { name: '고운바탕 (감성 명조)', family: 'Gowun Batang', weight: 700 },
   { name: 'Noto Serif KR (진지한 명조)', family: 'Noto Serif KR', weight: 700 },
+  { name: '베이글 팻 원 (통통 제목)', family: 'Bagel Fat One', weight: 400 },
+  { name: '동글 (둥글둥글)', family: 'Dongle', weight: 700 },
+  { name: '싱글데이 (귀여운 손글씨)', family: 'Single Day', weight: 400 },
+  { name: '구기체 (개성 제목)', family: 'Gugi', weight: 400 },
+  { name: '나눔붓 (붓글씨 감성)', family: 'Nanum Brush Script', weight: 400 },
+  { name: '함렛 (감성 세리프)', family: 'Hahmlet', weight: 700 },
+  { name: '동해독도 (힘찬 붓글씨)', family: 'East Sea Dokdo', weight: 400 },
+  { name: '큐트 (아기자기 손글씨)', family: 'Cute Font', weight: 400 },
+  { name: '비바스 네우 (영문 임팩트)', family: 'Bebas Neue', weight: 400 },
+  { name: '플레이페어 (영문 세리프)', family: 'Playfair Display', weight: 700 },
+  { name: '파시피코 (영문 스크립트)', family: 'Pacifico', weight: 400 },
 ];
 
 const COLOR_COMBOS = [
@@ -1277,6 +1368,122 @@ const SFX_LIST = [
   { id: 'bulb', name: '💡 띵! (아이디어)' },
   { id: 'sigh', name: '😮‍💨 삐질~ (당황)' },
 ];
+
+/* ==========================================================
+   텍스트 스타일 프리셋 (VLLO식 4탭: 제목 / 라벨 / 자막 / 말풍선)
+   shape: none|capsule|roundbox|box|bar|bubble|burst|tape|postit|cloud|doublebox|badge
+   dx/dy/thickness 등 치수는 모두 글자 크기(size) 대비 비율
+   ========================================================== */
+const PRESET_CATS = [
+  { id: 'title', label: '제목', hint: '임팩트' },
+  { id: 'label', label: '라벨', hint: '배지·태그' },
+  { id: 'caption', label: '자막', hint: '정보 전달' },
+  { id: 'bubble', label: '말풍선', hint: '대사·속마음' },
+];
+
+const CURATED_PRESETS = [
+  /* ---------------- 제목 (title) ---------------- */
+  { cat: 'title', name: '네온 핑크', sample: '크로플', font: 'Bagel Fat One', size: 104, color: '#FFF0FA', stroke: '#7A0B44', thinStroke: true, effect: 'glow', glowColor: '#FF2D95', y: 0.20 },
+  { cat: 'title', name: '네온 시안', sample: '크로플', font: 'GmarketSans', size: 100, color: '#EAFBFF', stroke: '#0E7490', thinStroke: true, effect: 'glow', glowColor: '#22D3EE', y: 0.20 },
+  { cat: 'title', name: '네온 라임', sample: '크로플', font: 'Cafe24Ssurround', size: 100, color: '#FBFFE8', stroke: '#3F6212', thinStroke: true, effect: 'glow', glowColor: '#A3E635', y: 0.20 },
+  { cat: 'title', name: '3D 팝 입체', sample: '크로플', font: 'BMHANNAPro', size: 108, color: '#FFD84D', stroke: '#7C2D12', extrude: { color1: '#FB923C', color2: '#7C2D12', depth: 7, dx: 0.015, dy: 0.055 }, y: 0.21 },
+  { cat: 'title', name: '외곽선+하드섀도우', sample: '크로플', font: 'Black Han Sans', size: 104, color: '#FFFFFF', stroke: '#000000', hardShadow: { color: '#000000', dx: 0.09, dy: 0.09 }, y: 0.20 },
+  { cat: 'title', name: '그라데이션 선셋', sample: '크로플', font: 'Bagel Fat One', size: 100, gradient: ['#FFE066', '#FF7A18', '#FF2D95'], effect: 'softShadow', y: 0.21 },
+  { cat: 'title', name: '그라데이션 오션', sample: '크로플', font: 'GmarketSans', size: 100, gradient: ['#67E8F9', '#3B82F6', '#7C3AED'], effect: 'softShadow', y: 0.21 },
+  { cat: 'title', name: 'Y2K 레트로 팝', sample: '크로플', font: 'Gugi', size: 96, color: '#FFC7F5', stroke: '#4C1D95', hardShadow: { color: '#22D3EE', dx: -0.07, dy: 0.07 }, y: 0.22 },
+  { cat: 'title', name: '감성 세리프', sample: '오후 세 시', font: 'Hahmlet', weight: 700, size: 86, color: '#FFF8ED', effect: 'softShadow', y: 0.20 },
+  { cat: 'title', name: '감성 필기', sample: '오늘의 기록', font: 'Nanum Pen Script', size: 96, color: '#FFFDF5', stroke: '#3B2F2F', thinStroke: true, effect: 'softShadow', y: 0.22 },
+  { cat: 'title', name: '형광펜 밑줄', sample: '여기 진짜 맛집', font: 'Pretendard', weight: 900, size: 82, color: '#111827', underline: { color: '#FFE047', thickness: 0.42, style: 'marker' }, y: 0.22 },
+  { cat: 'title', name: '별 반짝이', sample: '크로플 맛집', font: 'Jua', size: 96, color: '#FFFFFF', stroke: '#5B21B6', thinStroke: true, effect: 'glow', glowColor: '#FDE047', decor: 'stars', y: 0.20 },
+  { cat: 'title', name: '스티커 흰테두리', sample: '크로플', font: 'Binggrae-Bold', size: 98, color: '#FF4D6D', stroke: '#FFFFFF', hardShadow: { color: '#111827', dx: 0, dy: 0.10 }, y: 0.21 },
+  { cat: 'title', name: '블록 3D', sample: '크로플', font: 'Black Han Sans', size: 100, color: '#A7F3D0', stroke: '#064E3B', extrude: { color1: '#34D399', color2: '#065F46', depth: 6, dx: 0, dy: 0.05 }, y: 0.21 },
+  { cat: 'title', name: '폭발 제목', sample: '대박', font: 'Bagel Fat One', size: 80, color: '#111827', shape: 'burst', shapeFill: '#FFE033', shapeStroke: '#111827', spikes: 16, shapeShadow: true, y: 0.24 },
+  { cat: 'title', name: '영문 세리프', sample: 'Croffle', font: 'Playfair Display', weight: 700, size: 86, color: '#FFFFFF', effect: 'softShadow', y: 0.21 },
+  { cat: 'title', name: '영문 임팩트', sample: 'NEW MENU', font: 'Bebas Neue', size: 112, color: '#FFFFFF', stroke: '#111827', y: 0.21 },
+  { cat: 'title', name: '영문 스크립트', sample: 'Hello', font: 'Pacifico', size: 92, color: '#FFE6F2', effect: 'glow', glowColor: '#F472B6', y: 0.22 },
+  { cat: 'title', name: '네온 아웃라인', sample: '크로플', font: 'Dongle', weight: 700, size: 118, color: '#FFFFFF', stroke: '#FF2D95', effect: 'glow', glowColor: '#FF2D95', y: 0.20 },
+  { cat: 'title', name: '붓글씨 제목', sample: '오늘 뭐 먹지', font: 'East Sea Dokdo', size: 120, color: '#FFFFFF', stroke: '#111827', thinStroke: true, y: 0.21 },
+
+  /* ---------------- 라벨 (label) ---------------- */
+  { cat: 'label', name: '알약 블랙', sample: '크로플', font: 'Pretendard', weight: 800, size: 44, color: '#FFFFFF', shape: 'capsule', shapeFill: '#111827', bgRadius: 999, y: 0.28 },
+  { cat: 'label', name: '알약 화이트', sample: '크로플', font: 'Pretendard', weight: 800, size: 44, color: '#111827', shape: 'capsule', shapeFill: '#FFFFFF', bgRadius: 999, y: 0.28 },
+  { cat: 'label', name: '알약 핑크', sample: '크로플', font: 'Pretendard', weight: 800, size: 44, color: '#9D174D', shape: 'capsule', shapeFill: '#FBCFE8', bgRadius: 999, y: 0.28 },
+  { cat: 'label', name: '알약 라임', sample: '크로플', font: 'Pretendard', weight: 800, size: 44, color: '#1A2E05', shape: 'capsule', shapeFill: '#D9F99D', bgRadius: 999, y: 0.28 },
+  { cat: 'label', name: '알약 민트', sample: '크로플', font: 'Pretendard', weight: 800, size: 44, color: '#065F46', shape: 'capsule', shapeFill: '#A7F3D0', bgRadius: 999, y: 0.28 },
+  { cat: 'label', name: '알약 스카이', sample: '크로플', font: 'Pretendard', weight: 800, size: 44, color: '#075985', shape: 'capsule', shapeFill: '#BAE6FD', bgRadius: 999, y: 0.28 },
+  { cat: 'label', name: '만화 폭발 배지', sample: '크로플', font: 'BMHANNAPro', size: 46, color: '#111827', shape: 'burst', shapeFill: '#FFE033', shapeStroke: '#111827', spikes: 14, shapeShadow: true, y: 0.30 },
+  { cat: 'label', name: '폭발 배지 레드', sample: '크로플', font: 'BMHANNAPro', size: 46, color: '#FFFFFF', shape: 'burst', shapeFill: '#EF4444', shapeStroke: '#7F1D1D', spikes: 14, shapeShadow: true, y: 0.30 },
+  { cat: 'label', name: '마스킹테이프', sample: '크로플', font: 'Cute Font', size: 48, color: '#3F2D0B', shape: 'tape', shapeFill: '#FDE68A', shapeShadow: true, y: 0.30 },
+  { cat: 'label', name: '포스트잇', sample: '크로플', font: 'Single Day', size: 44, color: '#422006', shape: 'postit', shapeFill: '#FEF08A', shapeShadow: true, y: 0.30 },
+  { cat: 'label', name: '[대괄호] 태그', sample: '크로플', font: 'Pretendard', weight: 700, size: 52, color: '#FFFFFF', stroke: '#111827', thinStroke: true, decor: 'bracket', y: 0.27 },
+  { cat: 'label', name: '♡ 하트 라벨', sample: '크로플', font: 'Jua', size: 52, color: '#FF7AA2', stroke: '#5B0B2B', thinStroke: true, decor: 'hearts', y: 0.27 },
+  { cat: 'label', name: '★ 별 라벨', sample: '크로플', font: 'Do Hyeon', size: 50, color: '#FFE047', stroke: '#3F2D0B', thinStroke: true, decor: 'stars', y: 0.27 },
+  { cat: 'label', name: '더블 테두리', sample: '크로플', font: 'GmarketSans', size: 42, color: '#FFE033', shape: 'doublebox', shapeFill: '#0F172A', shapeStroke: '#FFE033', bgRadius: 14, y: 0.28 },
+  { cat: 'label', name: '테두리 배지', sample: '크로플', font: 'BMHANNAPro', size: 46, color: '#FFFFFF', shape: 'badge', shapeStroke: '#FFFFFF', bgRadius: 8, y: 0.28 },
+  { cat: 'label', name: '캡슐 외곽선', sample: '크로플', font: 'Pretendard', weight: 700, size: 40, color: '#FFFFFF', shape: 'capsule', shapeFill: 'rgba(0,0,0,0.55)', shapeStroke: '#FFFFFF', bgRadius: 999, shapeShadow: true, y: 0.28 },
+
+  /* ---------------- 자막 (caption) ---------------- */
+  { cat: 'caption', name: '방송 자막 바', sample: '맛있다', font: 'Pretendard', weight: 700, size: 56, color: '#FFFFFF', shape: 'bar', shapeFill: 'rgba(0,0,0,0.62)', bgRadius: 6, y: 0.74 },
+  { cat: 'caption', name: '둥근 화이트 박스', sample: '맛있다', font: 'Pretendard', weight: 700, size: 52, color: '#111827', shape: 'roundbox', shapeFill: '#FFFFFF', bgRadius: 26, y: 0.72 },
+  { cat: 'caption', name: '둥근 다크 박스', sample: '맛있다', font: 'Pretendard', weight: 700, size: 52, color: '#FFFFFF', shape: 'roundbox', shapeFill: 'rgba(15,23,42,0.82)', bgRadius: 24, y: 0.72 },
+  { cat: 'caption', name: '얇은 검정 외곽선', sample: '맛있다', font: 'Pretendard', weight: 600, size: 60, color: '#FFFFFF', stroke: '#111827', thinStroke: true, y: 0.74 },
+  { cat: 'caption', name: '2색 강조', sample: '오늘의 *추천* 메뉴', font: 'Pretendard', weight: 800, size: 54, color: '#FFFFFF', stroke: '#111827', thinStroke: true, accentColor: '#FFE047', y: 0.73 },
+  { cat: 'caption', name: '손글씨 자막', sample: '맛있다', font: 'Nanum Brush Script', size: 70, color: '#FFFFFF', stroke: '#111827', thinStroke: true, y: 0.73 },
+  { cat: 'caption', name: '노란 포인트', sample: '맛있다', font: 'Pretendard', weight: 800, size: 60, color: '#FFE047', stroke: '#111827', thinStroke: true, y: 0.74 },
+  { cat: 'caption', name: '뉴스 하단 띠', sample: '속보', font: 'Pretendard', weight: 700, size: 50, color: '#FFFFFF', shape: 'bar', shapeFill: 'rgba(185,28,28,0.92)', bgRadius: 4, y: 0.78 },
+  { cat: 'caption', name: '미니멀 그레이', sample: '맛있다', font: 'Pretendard', weight: 500, size: 54, color: '#E5E7EB', stroke: 'rgba(0,0,0,0.55)', thinStroke: true, y: 0.74 },
+  { cat: 'caption', name: '크림 브라운', sample: '맛있다', font: 'Gowun Batang', weight: 700, size: 48, color: '#FFEDD5', shape: 'roundbox', shapeFill: '#431407', bgRadius: 20, y: 0.74 },
+  { cat: 'caption', name: '민트 키치', sample: '맛있다', font: 'Jua', size: 50, color: '#CCFBF1', shape: 'roundbox', shapeFill: '#0F766E', bgRadius: 18, y: 0.74 },
+  { cat: 'caption', name: '세리프 무드', sample: '맛있다', font: 'Hahmlet', weight: 700, size: 58, color: '#F5F5F4', effect: 'softShadow', y: 0.74 },
+  { cat: 'caption', name: '카페 통통', sample: '맛있다', font: 'Cafe24Ssurround', size: 62, color: '#FFFFFF', stroke: '#1E293B', y: 0.73 },
+  { cat: 'caption', name: '개구 귀염', sample: '맛있다', font: 'Gaegu', weight: 700, size: 64, color: '#FFFFFF', stroke: '#334155', y: 0.73 },
+  { cat: 'caption', name: '형광펜 자막', sample: '맛있다', font: 'Pretendard', weight: 800, size: 54, color: '#111827', underline: { color: '#FFE047', thickness: 0.38, style: 'marker' }, y: 0.76 },
+  { cat: 'caption', name: '딤 배경 자막', sample: '맛있다', font: 'Pretendard', weight: 600, size: 52, color: '#FFFFFF', shape: 'box', shapeFill: 'rgba(0,0,0,0.45)', bgRadius: 6, y: 0.76 },
+
+  /* ---------------- 말풍선 (bubble) ---------------- */
+  { cat: 'bubble', name: '화이트 말풍선', sample: '안녕!', font: 'Pretendard', weight: 700, size: 48, color: '#111827', shape: 'bubble', shapeFill: '#FFFFFF', bgRadius: 30, shapeShadow: true, y: 0.44 },
+  { cat: 'bubble', name: '블랙 말풍선', sample: '안녕!', font: 'Pretendard', weight: 700, size: 48, color: '#FFFFFF', shape: 'bubble', shapeFill: '#111827', bgRadius: 30, shapeShadow: true, y: 0.44 },
+  { cat: 'bubble', name: '버터 말풍선', sample: '안녕!', font: 'Jua', size: 50, color: '#422006', shape: 'bubble', shapeFill: '#FDE68A', bgRadius: 30, shapeShadow: true, y: 0.44 },
+  { cat: 'bubble', name: '핑크 말풍선', sample: '안녕!', font: 'Jua', size: 50, color: '#831843', shape: 'bubble', shapeFill: '#FBCFE8', bgRadius: 30, shapeShadow: true, y: 0.44 },
+  { cat: 'bubble', name: '스카이 말풍선', sample: '안녕!', font: 'Jua', size: 50, color: '#0C4A6E', shape: 'bubble', shapeFill: '#BAE6FD', bgRadius: 30, shapeShadow: true, y: 0.44 },
+  { cat: 'bubble', name: '라임 말풍선', sample: '안녕!', font: 'Jua', size: 50, color: '#1A2E05', shape: 'bubble', shapeFill: '#D9F99D', bgRadius: 30, shapeShadow: true, y: 0.44 },
+  { cat: 'bubble', name: '만화 외침', sample: '안녕!', font: 'BMHANNAPro', size: 50, color: '#111827', shape: 'burst', shapeFill: '#FFFFFF', shapeStroke: '#111827', spikes: 14, shapeShadow: true, y: 0.44 },
+  { cat: 'bubble', name: '구름 생각', sample: '음...', font: 'Gaegu', weight: 700, size: 46, color: '#334155', shape: 'cloud', shapeFill: '#FFFFFF', shapeShadow: true, y: 0.44 },
+  { cat: 'bubble', name: '각진 네모', sample: '안녕!', font: 'Pretendard', weight: 700, size: 48, color: '#111827', shape: 'bubble', shapeFill: '#FFFFFF', shapeStroke: '#111827', bgRadius: 4, y: 0.44 },
+  { cat: 'bubble', name: '크림 말풍선', sample: '안녕!', font: 'Gowun Batang', weight: 700, size: 46, color: '#78350F', shape: 'bubble', shapeFill: '#FEF3C7', shapeStroke: '#92400E', bgRadius: 28, y: 0.44 },
+  { cat: 'bubble', name: '네온 라임', sample: '안녕!', font: 'Bagel Fat One', size: 48, color: '#D9F99D', stroke: '#A3E635', thinStroke: true, shape: 'bubble', shapeFill: '#0B132B', shapeStroke: '#A3E635', bgRadius: 28, y: 0.44 },
+  { cat: 'bubble', name: '파스텔 핑크', sample: '안녕!', font: 'Pretendard', weight: 700, size: 46, color: '#9F1239', shape: 'bubble', shapeFill: '#FFE4E6', shapeStroke: '#FB7185', bgRadius: 28, y: 0.44 },
+  { cat: 'bubble', name: '민트 말풍선', sample: '안녕!', font: 'Pretendard', weight: 700, size: 46, color: '#134E4A', shape: 'bubble', shapeFill: '#CCFBF1', shapeStroke: '#0D9488', bgRadius: 28, y: 0.44 },
+  { cat: 'bubble', name: '왼쪽 꼬리', sample: '안녕!', font: 'Pretendard', weight: 700, size: 48, color: '#111827', shape: 'bubble', shapeFill: '#FFFFFF', bgRadius: 30, tailPos: 0.22, shapeShadow: true, y: 0.44 },
+];
+
+/* 기존 프레임(29종)도 카테고리에 합류시킨다 */
+const LEGACY_CAT = {
+  'chisang-yellow': 'title', 'chisang-white': 'title', 'seori-yellow': 'title', 'coral-title': 'title',
+  'olyoung-bold': 'title', 'yellow-pop': 'title', 'pastel-pink': 'title', 'pink-glow': 'title',
+  'sky-pastel': 'title', 'butter-pastel': 'title',
+  'white-clean': 'caption', 'cafe-bubble': 'caption', 'seori-clean': 'caption', 'pastel-lime': 'caption',
+  'pastel-mint': 'caption', 'seori-whitebox': 'caption', 'black-box': 'caption', 'serif-mood': 'caption',
+  'hand-note': 'caption', 'gaegu-cute': 'caption', 'seori-hand': 'caption',
+  'white-box': 'label', 'highlight-bar': 'label', 'red-alert': 'label', 'navy-cream': 'label',
+  'mint-green': 'label', 'pink-purple': 'label', 'mini-badge-dark': 'label', 'mini-badge-pink': 'label',
+};
+FRAMES.forEach(f => { f.cat = LEGACY_CAT[f.id] || 'caption'; });
+
+const STYLE_PRESETS = [...CURATED_PRESETS, ...FRAMES];
+const PRESET_STYLE_KEYS = [
+  'font', 'size', 'weight', 'color', 'stroke', 'thinStroke', 'bg', 'bgRadius', 'effect', 'glowColor',
+  'accentColor', 'shape', 'shapeFill', 'shapeStroke', 'shapeLine', 'shapeShadow', 'spikes', 'tailPos', 'tailLen',
+  'gradient', 'hardShadow', 'extrude', 'underline', 'decor',
+];
+
+const DECOR_MAP = {
+  stars: { pre: '✦ ', post: ' ✦' },
+  hearts: { pre: '♡ ', post: ' ♡' },
+  bracket: { pre: '[ ', post: ' ]' },
+  sparkle: { pre: '✧ ', post: ' ✧' },
+  bolt: { pre: '⚡ ', post: '' },
+};
 
 const state = {
   hasVideo: false,
@@ -2606,6 +2813,89 @@ function openEditorTab(tabName, btnEl) {
   document.querySelectorAll('.controls-col .section[data-tab]').forEach(sec => {
     sec.style.display = (tabName === 'all' || sec.dataset.tab === tabName) ? 'block' : 'none';
   });
+  if (tabName === 'frames' || tabName === 'all') setTimeout(() => { try { refreshPresetCards(); } catch (_) {} }, 60);
+}
+
+
+/* ===== 스타일 프리셋 탭 UI ===== */
+let activeFrameCat = 'title';
+function renderFrameTabs() {
+  const box = document.getElementById('frameTabs');
+  if (!box) return;
+  box.innerHTML = '';
+  PRESET_CATS.forEach(cat => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ftab' + (cat.id === activeFrameCat ? ' active' : '');
+    const n = STYLE_PRESETS.filter(p => p.cat === cat.id).length;
+    b.innerHTML = `${cat.label}<small>${n}종</small>`;
+    b.onclick = () => {
+      activeFrameCat = cat.id;
+      renderFrameTabs();
+      renderFrameGrid();
+    };
+    box.appendChild(b);
+  });
+  const label = document.getElementById('frameCountLabel');
+  if (label) label.textContent = `(${STYLE_PRESETS.length}종)`;
+}
+function renderFrameGrid() {
+  const grid = document.getElementById('frameGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  STYLE_PRESETS.forEach((p, idx) => {
+    if (p.cat !== activeFrameCat) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'style-card';
+    btn.dataset.idx = String(idx);
+    btn.title = p.name;
+    const cv = document.createElement('canvas');
+    const nm = document.createElement('span');
+    nm.className = 'sname';
+    nm.textContent = p.name;
+    btn.appendChild(cv);
+    btn.appendChild(nm);
+    btn.onclick = () => addSubtitleWithFrame(p);
+    grid.appendChild(btn);
+  });
+  requestAnimationFrame(() => {
+    refreshPresetCards();
+    loadPresetFonts().then(() => requestAnimationFrame(refreshPresetCards));
+  });
+}
+function refreshPresetCards() {
+  const grid = document.getElementById('frameGrid');
+  if (!grid) return;
+  grid.querySelectorAll('button.style-card').forEach(b => {
+    const p = STYLE_PRESETS[Number(b.dataset.idx)];
+    const cv = b.querySelector('canvas');
+    if (p && cv) drawPresetCard(cv, p);
+  });
+}
+function loadPresetFonts() {
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  const fams = new Set(STYLE_PRESETS.map(p => p.font));
+  const jobs = [];
+  fams.forEach(f => {
+    const meta = FONTS.find(x => x.family === f);
+    jobs.push(document.fonts.load(`${meta ? meta.weight : 700} 64px "${f}"`).catch(() => {}));
+  });
+  return Promise.all(jobs);
+}
+function initFrameTabs() {
+  renderFrameTabs();
+  renderFrameGrid();
+}
+function applyPresetStyle(sub, p) {
+  PRESET_STYLE_KEYS.forEach(k => {
+    const v = p[k];
+    if (v === undefined || v === null) { sub[k] = null; return; }
+    if (Array.isArray(v)) sub[k] = v.slice();
+    else if (typeof v === 'object') sub[k] = Object.assign({}, v);
+    else sub[k] = v;
+  });
+  sub.shape = p.shape || 'none';
 }
 
 function initUI() {
@@ -2621,13 +2911,14 @@ function initUI() {
 
 
   const frameGrid = document.getElementById('frameGrid');
-  FRAMES.forEach(f => {
-    const btn = document.createElement('button');
-    btn.className = 'frame-btn';
-    btn.onclick = () => addSubtitleWithFrame(f);
-    btn.innerHTML = `<span class="frame-preview" style="${f.css} font-family:'${f.font}', sans-serif;">${f.preview}</span><span class="frame-name">${f.name}</span>`;
-    frameGrid.appendChild(btn);
-  });
+  initFrameTabs();
+  try {
+    let presetResizeT = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(presetResizeT);
+      presetResizeT = setTimeout(refreshPresetCards, 220);
+    });
+  } catch (_) {}
 
   const fontSel = document.getElementById('subFont');
   const qAnimSel = document.getElementById('quickAnim'); const sAnimSel = document.getElementById('subAnim'); if (qAnimSel && sAnimSel) qAnimSel.innerHTML = sAnimSel.innerHTML;
@@ -2829,16 +3120,9 @@ function addSubtitleWithFrame(frame) {
   if (state.selectedSubId) {
     const sub = state.subtitles.find(s => s.id === state.selectedSubId);
     if (sub) {
-      sub.font = frame.font;
-      sub.color = frame.color;
-      sub.stroke = frame.stroke;
-      sub.bg = frame.bg;
-      sub.effect = frame.effect || 'none';
-      sub.glowColor = frame.glowColor || null;
-      sub.weight = frame.weight || 800;
-      sub.thinStroke = !!frame.thinStroke;
-            sub.size = frame.size;
+      applyPresetStyle(sub, frame);
       selectSubtitle(sub.id);
+      saveDraft();
       render();
       showToast(`"${frame.name}" 스타일을 기존 자막에 적용했어요!`);
       return;
@@ -2849,29 +3133,20 @@ function addSubtitleWithFrame(frame) {
   const end = Number(Math.min(state.duration, start + 2.0).toFixed(1));
   const sub = {
     id,
-    text: '여기에 글자를 입력하세요',
-    font: frame.font,
-    size: frame.size,
-    color: frame.color,
-    stroke: frame.stroke,
-    bg: frame.bg,
-    effect: frame.effect || 'none',
-    glowColor: frame.glowColor || null,
-    weight: frame.weight || 800,
-    thinStroke: !!frame.thinStroke,
+    text: frame.sampleText || frame.preview || '여기에 글자를 입력하세요',
     x: 0.5,
-    y: frame.y,
+    y: (typeof frame.y === 'number') ? frame.y : 0.22,
     start,
     end: Math.max(start + 0.1, end),
     anim: 'pop',
   };
+  applyPresetStyle(sub, frame);
   state.subtitles.push(sub);
   selectSubtitle(id);
   renderChips();
   render();
   const ta = document.getElementById('subText');
-  ta.focus();
-  ta.select();
+  if (ta) { ta.focus(); ta.select(); }
 }
 
 function selectSubtitle(id) {
@@ -3018,19 +3293,12 @@ function applyStyleToAllSubtitles() {
   }
   state.subtitles.forEach(s => {
     if (s.id === refSub.id) return;
-    s.font = refSub.font;
-    s.size = refSub.size;
-    s.weight = refSub.weight;
-    s.color = refSub.color;
-    s.accentColor = refSub.accentColor || '#FFE047';
-    s.stroke = refSub.stroke;
-    s.thinStroke = !!refSub.thinStroke;
-    s.bg = refSub.bg;
-    s.bgRadius = refSub.bgRadius || 8;
+    applyPresetStyle(s, refSub);
     s.x = refSub.x;
     s.y = refSub.y;
     s.anim = refSub.anim || 'none';
-    s.effect = refSub.effect || 'softShadow';
+    s.animOut = refSub.animOut || 'none';
+    s.animSpeed = refSub.animSpeed || 1;
   });
   saveDraft();
   render();
@@ -4638,6 +4906,330 @@ function render(forExport = false) {
   ctx.restore();
 }
 
+/* ==========================================================
+   스타일 렌더 헬퍼: 도형·그라데이션·입체·하드섀도우·장식
+   ========================================================== */
+function subFontWeight(sub) {
+  const m = FONTS.find(f => f.family === sub.font);
+  return m ? m.weight : (sub.weight || 700);
+}
+function subFontStr(sub, size, weight) {
+  const w = weight || subFontWeight(sub);
+  return `${w} ${size}px "${sub.font}", "Noto Sans KR", "Pretendard", sans-serif`;
+}
+function hexToRgb(h) {
+  let s = String(h || '#000000').trim();
+  if (s[0] === '#') s = s.slice(1);
+  if (s.length === 3) s = s.split('').map(x => x + x).join('');
+  if (s.length > 6) s = s.slice(0, 6);
+  const n = parseInt(s, 16);
+  if (isNaN(n)) return [0, 0, 0];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function lerpColor(a, b, t) {
+  const A = hexToRgb(a), B = hexToRgb(b);
+  const k = Math.max(0, Math.min(1, t));
+  return `rgb(${Math.round(A[0] + (B[0] - A[0]) * k)},${Math.round(A[1] + (B[1] - A[1]) * k)},${Math.round(A[2] + (B[2] - A[2]) * k)})`;
+}
+function pathRoundRect(c, x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+  c.beginPath();
+  c.moveTo(x + rr, y);
+  c.lineTo(x + w - rr, y); c.quadraticCurveTo(x + w, y, x + w, y + rr);
+  c.lineTo(x + w, y + h - rr); c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  c.lineTo(x + rr, y + h); c.quadraticCurveTo(x, y + h, x, y + h - rr);
+  c.lineTo(x, y + rr); c.quadraticCurveTo(x, y, x + rr, y);
+  c.closePath();
+}
+function pathBubble(c, x, y, w, h, r, tailLen, pos) {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  const tl = Math.max(6, tailLen);
+  const tx = x + w * Math.max(0.12, Math.min(0.88, pos));
+  const tw = Math.min(w * 0.2, tl * 0.95);
+  c.beginPath();
+  c.moveTo(x + rr, y);
+  c.lineTo(x + w - rr, y); c.quadraticCurveTo(x + w, y, x + w, y + rr);
+  c.lineTo(x + w, y + h - rr); c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  c.lineTo(tx + tw, y + h);
+  c.lineTo(tx + tw * 0.30, y + h + tl);
+  c.lineTo(tx, y + h);
+  c.lineTo(x + rr, y + h); c.quadraticCurveTo(x, y + h, x, y + h - rr);
+  c.lineTo(x, y + rr); c.quadraticCurveTo(x, y, x + rr, y);
+  c.closePath();
+}
+function pathBurst(c, cx, cy, rx, ry, spikes) {
+  const n = Math.max(6, spikes || 14);
+  c.beginPath();
+  for (let i = 0; i < n * 2; i++) {
+    const ang = (Math.PI * i) / n - Math.PI / 2;
+    const k = (i % 2 === 0) ? 1 : 0.74;
+    const px = cx + Math.cos(ang) * rx * k;
+    const py = cy + Math.sin(ang) * ry * k;
+    if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+  }
+  c.closePath();
+}
+function pathTape(c, x, y, w, h) {
+  const t = Math.min(h * 0.22, 14);
+  const n = Math.max(2, Math.round(h / (t * 2.4)));
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(x + w, y);
+  for (let i = 0; i < n; i++) {
+    const y1 = y + (h / n) * (i + 0.5);
+    const y2 = y + (h / n) * (i + 1);
+    c.lineTo(x + w - t, y1);
+    c.lineTo(x + w, y2);
+  }
+  c.lineTo(x, y + h);
+  for (let i = n - 1; i >= 0; i--) {
+    const y1 = y + (h / n) * (i + 0.5);
+    const y0 = y + (h / n) * i;
+    c.lineTo(x + t, y1);
+    c.lineTo(x, y0);
+  }
+  c.closePath();
+}
+function pathPostit(c, x, y, w, h, fold) {
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(x + w, y);
+  c.lineTo(x + w, y + h - fold);
+  c.lineTo(x + w - fold, y + h);
+  c.lineTo(x, y + h);
+  c.closePath();
+}
+function pathCloud(c, x, y, w, h) {
+  pathRoundRect(c, x, y + h * 0.22, w, h * 0.78, h * 0.34);
+  const r = h * 0.30;
+  [[0.22, 0.30, 1.02], [0.50, 0.22, 1.18], [0.78, 0.32, 0.94]].forEach(([px, py, k]) => {
+    const bx = x + w * px, by = y + h * py, br = r * k;
+    c.moveTo(bx + br, by);
+    c.arc(bx, by, br, 0, Math.PI * 2);
+  });
+}
+function subShapePad(sub) {
+  const shape = sub.shape || 'none';
+  const size = sub.size || 40;
+  if (shape === 'none' || shape === 'underline') {
+    return sub.bg ? { x: 24, y: 12 } : { x: 0, y: 0 };
+  }
+  if (shape === 'capsule') return { x: Math.max(size * 0.66, 18), y: Math.max(size * 0.30, 10) };
+  if (shape === 'burst') return { x: Math.max(size * 0.62, 20), y: Math.max(size * 0.58, 16) };
+  if (shape === 'tape') return { x: Math.max(size * 0.55, 18), y: Math.max(size * 0.34, 12) };
+  if (shape === 'postit') return { x: Math.max(size * 0.48, 16), y: Math.max(size * 0.38, 12) };
+  if (shape === 'cloud') return { x: Math.max(size * 0.72, 22), y: Math.max(size * 0.55, 16) };
+  if (shape === 'bar') return { x: Math.max(size * 0.55, 20), y: Math.max(size * 0.30, 10) };
+  return { x: Math.max(size * 0.55, 16), y: Math.max(size * 0.30, 10) };
+}
+function drawSubShape(c, sub, x, y, w, h) {
+  const shape = sub.shape || 'none';
+  if (shape === 'none' || shape === 'underline') {
+    if (sub.bg) {
+      c.save();
+      c.fillStyle = sub.bg;
+      roundRect(c, x, y, w, h, sub.bgRadius !== undefined ? sub.bgRadius : 6);
+      c.fill();
+      c.restore();
+    }
+    return;
+  }
+  const size = sub.size || 40;
+  const R = sub.bgRadius !== undefined ? sub.bgRadius : size * 0.36;
+  const fill = sub.shapeFill || sub.bg || 'rgba(0,0,0,0.72)';
+  const stroke = sub.shapeStroke || null;
+  const lw = sub.shapeLine || Math.max(3, size * 0.055);
+  const buildPath = () => {
+    if (shape === 'capsule') pathRoundRect(c, x, y, w, h, h / 2);
+    else if (shape === 'bar') pathRoundRect(c, x, y, w, h, Math.min(R, 14));
+    else if (shape === 'box') pathRoundRect(c, x, y, w, h, Math.min(R, 10));
+    else if (shape === 'badge') pathRoundRect(c, x, y, w, h, R);
+    else if (shape === 'bubble') pathBubble(c, x, y, w, h, R, (sub.tailLen ? sub.tailLen * size : size * 0.6), sub.tailPos || 0.76);
+    else if (shape === 'burst') pathBurst(c, x + w / 2, y + h / 2, w / 2, h / 2, sub.spikes || 14);
+    else if (shape === 'tape') pathTape(c, x, y, w, h);
+    else if (shape === 'postit') pathPostit(c, x, y, w, h, Math.max(10, size * 0.45));
+    else if (shape === 'cloud') pathCloud(c, x, y, w, h);
+    else pathRoundRect(c, x, y, w, h, R);
+  };
+  c.save();
+  if (sub.shapeShadow) {
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,0.5)';
+    c.shadowBlur = Math.max(8, size * 0.24);
+    c.shadowOffsetY = Math.max(4, size * 0.10);
+    buildPath();
+    c.fillStyle = fill;
+    c.fill();
+    c.restore();
+  }
+  if (shape === 'tape') {
+    c.translate(x + w / 2, y + h / 2);
+    c.rotate(-0.03);
+    c.translate(-(x + w / 2), -(y + h / 2));
+  }
+  if (shape === 'doublebox') {
+    buildPath();
+    c.fillStyle = stroke || '#FFFFFF';
+    c.fill();
+    const g = Math.max(3, size * 0.09);
+    pathRoundRect(c, x + g, y + g, Math.max(2, w - g * 2), Math.max(2, h - g * 2), Math.max(0, Math.min(R, size * 0.3)));
+    c.fillStyle = fill;
+    c.fill();
+  } else if (shape === 'badge') {
+    buildPath();
+    c.lineWidth = lw;
+    c.strokeStyle = stroke || '#FFFFFF';
+    c.stroke();
+  } else {
+    buildPath();
+    c.fillStyle = fill;
+    c.fill();
+    if (stroke) {
+      c.lineWidth = lw;
+      c.strokeStyle = stroke;
+      c.lineJoin = 'round';
+      c.stroke();
+    }
+  }
+  if (shape === 'postit') {
+    const fold = Math.max(10, size * 0.45);
+    c.beginPath();
+    c.moveTo(x + w, y + h - fold);
+    c.lineTo(x + w - fold, y + h - fold);
+    c.lineTo(x + w - fold, y + h);
+    c.closePath();
+    c.fillStyle = 'rgba(0,0,0,0.15)';
+    c.fill();
+  }
+  if (shape === 'cloud') {
+    const dr = Math.max(5, size * 0.14);
+    [[0.30, 1.5, 1], [0.42, 2.9, 0.64]].forEach(([px, ky, k]) => {
+      c.beginPath();
+      c.arc(x + w * px, y + h + dr * ky, dr * k, 0, Math.PI * 2);
+      c.fillStyle = fill;
+      c.fill();
+    });
+  }
+  c.restore();
+}
+function paintTextFx(c, text, x, y, sub, fontStr, fillStyle) {
+  c.font = fontStr;
+  const size = sub.size || 40;
+  const ex = sub.extrude;
+  if (ex && ex.depth > 0) {
+    const dx = (ex.dx || 0) * size;
+    const dy = (ex.dy !== undefined ? ex.dy : 0.06) * size;
+    for (let i = ex.depth; i >= 1; i--) {
+      const t = i / ex.depth;
+      c.fillStyle = lerpColor(ex.color2 || '#000000', ex.color1 || '#000000', t);
+      c.fillText(text, x + dx * i, y + dy * i);
+    }
+  } else if (sub.hardShadow) {
+    const hs = sub.hardShadow;
+    c.save();
+    c.fillStyle = hs.color || 'rgba(0,0,0,0.85)';
+    c.fillText(text, x + (hs.dx || 0) * size, y + (hs.dy || 0) * size);
+    c.restore();
+  }
+  const fx = sub.effect;
+  c.save();
+  if (fx === 'glow') {
+    c.shadowColor = sub.glowColor || sub.color || '#FFFFFF';
+    c.shadowBlur = size * 0.45;
+  } else if (fx === 'shadow') {
+    c.shadowColor = 'rgba(0,0,0,0.75)';
+    c.shadowBlur = 10;
+    c.shadowOffsetX = 4;
+    c.shadowOffsetY = 5;
+  } else if (fx === 'softShadow') {
+    c.shadowColor = 'rgba(0,0,0,0.9)';
+    c.shadowBlur = 22;
+    c.shadowOffsetY = Math.max(4, size * 0.07);
+  }
+  if (sub.stroke) {
+    c.lineWidth = sub.thinStroke ? Math.max(2, size * 0.045) : Math.max(4, size * 0.085);
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    c.miterLimit = 2;
+    c.strokeStyle = sub.stroke;
+    c.strokeText(text, x, y);
+  }
+  c.fillStyle = fillStyle;
+  c.fillText(text, x, y);
+  c.restore();
+}
+function paintSubText(c, sub, parsedLines, cx, cy, lineHeight, totalH, o) {
+  o = o || {};
+  const baseFont = o.fontStr || subFontStr(sub, sub.size);
+  const anim = o.anim || 'none';
+  const elapsed = o.elapsed || 0;
+  c.font = baseFont;
+  c.textAlign = 'left';
+  c.textBaseline = 'middle';
+  parsedLines.forEach((toks, idx) => {
+    const ly = cy - totalH / 2 + lineHeight * (idx + 0.5);
+    const getTokFont = (t) => (t.accent && sub.accentScale && sub.accentScale !== 1)
+      ? baseFont.replace(/(\d+(?:\.\d+)?)px/, (_, n) => Math.round(Number(n) * sub.accentScale) + 'px')
+      : baseFont;
+    let totalLineW = 0;
+    toks.forEach(t => { c.font = getTokFont(t); totalLineW += c.measureText(t.text).width; });
+    c.font = baseFont;
+    let curX = cx - totalLineW / 2;
+    if (sub.underline) {
+      const uh = Math.max(3, (sub.underline.thickness || 0.3) * sub.size);
+      const uy = ly + sub.size * 0.36;
+      c.save();
+      c.fillStyle = sub.underline.color || '#FFE033';
+      roundRect(c, curX - sub.size * 0.08, uy, totalLineW + sub.size * 0.16, uh, uh * 0.5);
+      c.fill();
+      c.restore();
+    }
+    toks.forEach(tok => {
+      const tFont = getTokFont(tok);
+      c.font = tFont;
+      const tw = c.measureText(tok.text).width;
+      const baseFill = tok.accent ? (sub.accentColor || '#FFE047') : (sub.color || '#FFFFFF');
+      const fillFor = (x0, w0, y0) => {
+        if (sub.gradient && sub.gradient.length > 1) {
+          const g = c.createLinearGradient(x0, y0 - sub.size * 0.55, x0 + Math.max(1, w0), y0 + sub.size * 0.55);
+          sub.gradient.forEach((col, i) => g.addColorStop(i / (sub.gradient.length - 1), col));
+          return g;
+        }
+        return baseFill;
+      };
+      if (anim === 'wave' || anim === 'tremble' || anim === 'charPop' || anim === 'rainbow') {
+        let chX = curX;
+        for (let ci = 0; ci < tok.text.length; ci++) {
+          const ch = tok.text[ci];
+          const cw = c.measureText(ch).width;
+          let wy = 0;
+          let chFill = null;
+          let chAlpha = 1;
+          if (anim === 'wave') {
+            wy = Math.sin(elapsed * 7.5 + ci * 0.65) * (sub.size * 0.14);
+          } else if (anim === 'tremble') {
+            wy = Math.sin(elapsed * 42 + ci * 1.9) * 3.5;
+          } else if (anim === 'charPop') {
+            const ct = elapsed - ci * 0.055;
+            if (ct < 0) { chAlpha = 0; }
+            else if (ct < 0.18) { wy = -Math.sin((ct / 0.18) * Math.PI) * (sub.size * 0.25); }
+          } else if (anim === 'rainbow') {
+            const hue = Math.round((elapsed * 120 + ci * 28) % 360);
+            chFill = `hsl(${hue}, 92%, 78%)`;
+          }
+          if (chAlpha > 0) {
+            paintTextFx(c, ch, chX, ly + wy, sub, tFont, chFill || fillFor(chX, cw, ly + wy));
+          }
+          chX += cw;
+        }
+      } else {
+        paintTextFx(c, tok.text, curX, ly, sub, tFont, fillFor(curX, tw, ly));
+      }
+      curX += tw;
+    });
+  });
+}
+
 function drawSubtitle(sub, isSelected) {
   const W = canvas.width;
   const H = canvas.height;
@@ -4645,10 +5237,11 @@ function drawSubtitle(sub, isSelected) {
   const anim = sub.anim || 'none';
   let alpha = 1;
   let scale = 1;
+  let scaleX = 1;
+  let scaleY = 1;
   let offsetX = 0;
   let offsetY = 0;
   let rot = 0;
-  let scaleX = 1;
   let textToDraw = sub.text || '';
 
   if (anim === 'fade') {
@@ -4715,6 +5308,37 @@ function drawSubtitle(sub, isSelected) {
     const totalChars = textToDraw.length;
     const shown = Math.max(1, Math.min(totalChars, Math.floor((elapsed / 0.6) * totalChars) + 1));
     textToDraw = textToDraw.slice(0, shown);
+  } else if (anim === 'whipIn') {
+    const p = Math.min(1, elapsed / 0.26);
+    const ease = 1 - Math.pow(1 - p, 3);
+    offsetX = (1 - ease) * 240;
+    rot = (1 - ease) * -0.22;
+    alpha = Math.min(1, p * 2.4);
+  } else if (anim === 'flipIn') {
+    const p = Math.min(1, elapsed / 0.34);
+    const ease = 1 - Math.pow(1 - p, 3);
+    scaleY = 0.06 + 0.94 * ease;
+    scaleX = 1 + 0.08 * Math.sin(p * Math.PI);
+    alpha = Math.min(1, p * 2.2);
+  } else if (anim === 'neonOn') {
+    if (elapsed < 0.5) {
+      const k = Math.floor(elapsed * 46);
+      alpha = (k % 5 === 0 || k % 8 === 0) ? 0.22 : 1;
+    }
+  } else if (anim === 'float') {
+    offsetY = Math.sin(elapsed * 2.6) * (sub.size * 0.11);
+  } else if (anim === 'neonFlicker') {
+    const k = Math.floor(elapsed * 13);
+    alpha = (k % 11 === 0) ? 0.42 : (k % 7 === 0 ? 0.72 : 1);
+  } else if (anim === 'heartbeat') {
+    const beat = Math.pow(Math.max(0, Math.sin(elapsed * 3.4)), 12);
+    scale = 1 + 0.13 * beat;
+  } else if (anim === 'glitch') {
+    const k = Math.floor(elapsed * 15);
+    offsetX = (k % 3 === 0 ? 1 : (k % 5 === 0 ? -1 : 0)) * (sub.size * 0.09);
+    offsetY = (k % 4 === 0 ? 1 : 0) * (sub.size * 0.05);
+    alpha = (k % 9 === 0) ? 0.68 : 1;
+    rot = (k % 6 === 0 ? 1 : 0) * 0.012;
   }
 
   const animOut = sub.animOut || 'none';
@@ -4755,6 +5379,14 @@ function drawSubtitle(sub, isSelected) {
     }
   }
 
+  // 좌우 장식(별·하트·대괄호 등)은 첫 줄 앞, 마지막 줄 뒤에 붙인다
+  const deco = sub.decor && DECOR_MAP[sub.decor];
+  if (deco) {
+    const ls = textToDraw.split('\n');
+    if (ls[0].length) ls[0] = deco.pre + ls[0];
+    if (ls[ls.length - 1].length) ls[ls.length - 1] = ls[ls.length - 1] + deco.post;
+    textToDraw = ls.join('\n');
+  }
 
   const lines = textToDraw.split('\n');
   const cx = sub.x * W + offsetX;
@@ -4762,21 +5394,21 @@ function drawSubtitle(sub, isSelected) {
   const lineHeight = sub.size * 1.28;
   const totalH = lines.length * lineHeight;
 
-
   ctx.save();
   ctx.globalAlpha = alpha;
   const fMetaScale = FONTS.find(f => f.family === sub.font);
   const tallY = (fMetaScale && fMetaScale.tall) ? fMetaScale.tall : 1;
   ctx.translate(cx, cy);
   ctx.rotate(rot);
-  ctx.scale(scale * scaleX, scale * tallY);
+  ctx.scale(scale * scaleX, scale * scaleY * tallY);
   ctx.translate(-cx, -cy);
-  const fMeta = FONTS.find(f => f.family === sub.font);
-  const fw = fMeta ? fMeta.weight : (sub.weight || 700);
+
+  const fw = subFontWeight(sub);
   if (document.fonts && document.fonts.check && !document.fonts.check(`${fw} 48px "${sub.font}"`)) {
     document.fonts.load(`${fw} 48px "${sub.font}"`).then(() => render()).catch(() => {});
   }
-  ctx.font = `${fw} ${sub.size}px "${sub.font}", "Noto Sans KR", "Pretendard", sans-serif`;
+  const fontStr = subFontStr(sub, sub.size, fw);
+  ctx.font = fontStr;
   ctx.textBaseline = 'middle';
 
   const parseLineTokens = (l) => {
@@ -4793,114 +5425,23 @@ function drawSubtitle(sub, isSelected) {
     return tokens.length ? tokens : [{ text: l, accent: false }];
   };
 
+  const parsedLines = lines.map(l => parseLineTokens(l));
   let maxW = 0;
-  const parsedLines = lines.map(l => {
-    const toks = parseLineTokens(l);
-    const plain = toks.map(t => t.text).join('');
-    const w = ctx.measureText(plain).width;
+  parsedLines.forEach(toks => {
+    const w = toks.reduce((sum, t) => sum + ctx.measureText(t.text).width, 0);
     if (w > maxW) maxW = w;
-    return toks;
   });
 
-  if (sub.bg) {
-    const padX = 24;
-    const padY = 12;
-    const bx = cx - maxW / 2 - padX;
-    const by = cy - totalH / 2 - padY;
-    const bw = maxW + padX * 2;
-    const bh = totalH + padY * 2;
-    ctx.fillStyle = sub.bg;
-    roundRect(ctx, bx, by, bw, bh, sub.bgRadius !== undefined ? sub.bgRadius : 6);
-    ctx.fill();
-  }
+  const pad = subShapePad(sub);
+  const bx = cx - maxW / 2 - pad.x;
+  const by = cy - totalH / 2 - pad.y;
+  const bw = maxW + pad.x * 2;
+  const bh = totalH + pad.y * 2;
 
-  parsedLines.forEach((toks, idx) => {
-    const ly = cy - totalH / 2 + lineHeight * (idx + 0.5);
-    const baseTokFont = ctx.font;
-    const getTokFont = (t) => (t.accent && sub.accentScale && sub.accentScale !== 1)
-      ? baseTokFont.replace(/(\d+(?:\.\d+)?)px/, (_, n) => Math.round(Number(n) * sub.accentScale) + 'px')
-      : baseTokFont;
-    const totalLineW = toks.reduce((sum, t) => { ctx.font = getTokFont(t); return sum + ctx.measureText(t.text).width; }, 0);
-    ctx.font = baseTokFont;
-    let curX = cx - totalLineW / 2;
-    ctx.textAlign = 'left';
-    toks.forEach(tok => {
-      const tFont = getTokFont(tok);
-      ctx.font = tFont;
-      const tw = ctx.measureText(tok.text).width;
-      const fillC = tok.accent ? (sub.accentColor || '#FFE047') : sub.color;
-      ctx.save();
-      ctx.font = tFont;
-      if (sub.effect === 'glow') {
-        ctx.shadowColor = (tok.accent ? fillC : (sub.glowColor || sub.color));
-        ctx.shadowBlur = 24;
-      } else if (sub.effect === 'shadow') {
-        ctx.shadowColor = 'rgba(0,0,0,0.75)';
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetX = 4;
-        ctx.shadowOffsetY = 5;
-      } else if (sub.effect === 'softShadow') {
-        ctx.shadowColor = 'rgba(0,0,0,0.9)';
-        ctx.shadowBlur = 22;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 6;
-      }
-      if (anim === 'wave' || anim === 'tremble' || anim === 'charPop' || anim === 'rainbow') {
-        let chX = curX;
-        for (let ci = 0; ci < tok.text.length; ci++) {
-          const ch = tok.text[ci];
-          const cw = ctx.measureText(ch).width;
-          let wy = 0;
-          let chFill = fillC;
-          let chAlpha = 1;
-          if (anim === 'wave') {
-            wy = Math.sin(elapsed * 7.5 + ci * 0.65) * (sub.size * 0.14);
-          } else if (anim === 'tremble') {
-            wy = Math.sin(elapsed * 42 + ci * 1.9) * 3.5;
-          } else if (anim === 'charPop') {
-            const ct = elapsed - ci * 0.055;
-            if (ct < 0) { chAlpha = 0; }
-            else if (ct < 0.18) { wy = -Math.sin((ct / 0.18) * Math.PI) * (sub.size * 0.25); }
-          } else if (anim === 'rainbow') {
-            const hue = Math.round((elapsed * 120 + ci * 28) % 360);
-            chFill = `hsl(${hue}, 92%, 78%)`;
-          }
-          if (chAlpha > 0) {
-            if (sub.stroke) {
-              ctx.lineWidth = sub.thinStroke ? Math.max(2, sub.size * 0.045) : Math.max(4, sub.size * 0.085);
-              ctx.lineJoin = 'round';
-              ctx.lineCap = 'round';
-              ctx.miterLimit = 2;
-              ctx.strokeStyle = sub.stroke;
-              ctx.strokeText(ch, chX, ly + wy);
-            }
-            ctx.fillStyle = chFill;
-            ctx.fillText(ch, chX, ly + wy);
-          }
-          chX += cw;
-        }
-      } else {
-        if (sub.stroke) {
-          ctx.lineWidth = sub.thinStroke ? Math.max(2, sub.size * 0.045) : Math.max(4, sub.size * 0.085);
-          ctx.lineJoin = 'round';
-          ctx.lineCap = 'round';
-          ctx.miterLimit = 2;
-          ctx.strokeStyle = sub.stroke;
-          ctx.strokeText(tok.text, curX, ly);
-        }
-        ctx.fillStyle = fillC;
-        ctx.fillText(tok.text, curX, ly);
-      }
-      ctx.restore();
-      curX += tw;
-    });
-  });
+  drawSubShape(ctx, sub, bx, by, bw, bh);
+  paintSubText(ctx, sub, parsedLines, cx, cy, lineHeight, totalH, { fontStr, anim, elapsed });
 
   if (isSelected) {
-    const bx = cx - maxW / 2 - 44;
-    const by = cy - totalH / 2 - 28;
-    const bw = maxW + 88;
-    const bh = totalH + 56;
     sub._box = { x: bx / W, y: by / H, w: bw / W, h: bh / H };
     ctx.strokeStyle = '#FFE033';
     ctx.lineWidth = 3;
@@ -4917,6 +5458,63 @@ function drawSubtitle(sub, isSelected) {
     ctx.fillText('⤢', bx + bw, by + bh + 1);
   }
   ctx.restore();
+}
+
+/* 프리셋 카드 미리보기: 캔버스와 똑같은 렌더러로 작은 카드에 그린다 */
+function drawPresetCard(cv, p) {
+  if (!cv || !p) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(40, Math.round(cv.clientWidth || 110));
+  const h = Math.max(30, Math.round(cv.clientHeight || 56));
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  const c = cv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  const txt = p.sampleText || p.preview || '크로플';
+  const sub = Object.assign({}, p);
+  sub.shape = sub.shape || 'none';
+  const fw = subFontWeight(sub);
+  const oneLine = txt.replace(/\n/g, ' ');
+  c.font = `${fw} 100px "${sub.font}", "Noto Sans KR", "Pretendard", sans-serif`;
+  const w100 = Math.max(1, c.measureText(oneLine).width) / 100;
+  const shapeK = (sub.shape === 'bubble' || sub.shape === 'burst' || sub.shape === 'cloud') ? 0.72 : 0.9;
+  let size = Math.min((h * 0.54) / 1.3, (w * 0.80) / Math.max(1, w100)) * shapeK;
+  if (sub.decor && DECOR_MAP[sub.decor]) size *= 0.86;
+  size = Math.max(9, Math.round(size));
+  sub.size = size;
+  const lines = txt.split('\n');
+  const lh = size * 1.28;
+  const totalH = lines.length * lh;
+  let maxW = 0;
+  c.font = `${fw} ${size}px "${sub.font}", "Noto Sans KR", "Pretendard", sans-serif`;
+  const parsed = lines.map(l => {
+    const toks = [];
+    const parts = l.split(/(\*[^*]+\*)/g);
+    parts.forEach(pt => {
+      if (!pt) return;
+      if (pt.startsWith('*') && pt.endsWith('*') && pt.length >= 3) toks.push({ text: pt.slice(1, -1), accent: true });
+      else toks.push({ text: pt, accent: false });
+    });
+    if (!toks.length) toks.push({ text: l, accent: false });
+    const plain = toks.map(t => t.text).join('');
+    const tw = c.measureText(plain).width;
+    if (tw > maxW) maxW = tw;
+    return toks;
+  });
+  let cx = w / 2;
+  let cy = h / 2;
+  if (sub.shape === 'bubble') cy = h / 2 - size * 0.26;
+  if (sub.shape === 'cloud') cy = h / 2 - size * 0.14;
+  const pad = subShapePad(sub);
+  const bx = cx - maxW / 2 - pad.x;
+  const by = cy - totalH / 2 - pad.y;
+  const bw = maxW + pad.x * 2;
+  const bh = totalH + pad.y * 2;
+  c.save();
+  drawSubShape(c, sub, bx, by, bw, bh);
+  paintSubText(c, sub, parsed, cx, cy, lh, totalH, { fontStr: `${fw} ${size}px "${sub.font}", "Noto Sans KR", "Pretendard", sans-serif`, anim: 'none', elapsed: 0 });
+  c.restore();
 }
 
 function roundRect(ctx, x, y, w, h, r) {
