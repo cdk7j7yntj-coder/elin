@@ -1391,10 +1391,10 @@ const CURATED_PRESETS = [
   { cat: 'title', name: '그라데이션 선셋', sample: '크로플', font: 'Bagel Fat One', size: 100, gradient: ['#FFE066', '#FF7A18', '#FF2D95'], effect: 'softShadow', y: 0.21 },
   { cat: 'title', name: '그라데이션 오션', sample: '크로플', font: 'GmarketSans', size: 100, gradient: ['#67E8F9', '#3B82F6', '#7C3AED'], effect: 'softShadow', y: 0.21 },
   { cat: 'title', name: 'Y2K 레트로 팝', sample: '크로플', font: 'Gugi', size: 96, color: '#FFC7F5', stroke: '#4C1D95', hardShadow: { color: '#22D3EE', dx: -0.07, dy: 0.07 }, y: 0.22 },
-  { cat: 'title', name: '감성 세리프', sample: '오후 세 시', font: 'Hahmlet', weight: 700, size: 86, color: '#FFF8ED', effect: 'softShadow', y: 0.20 },
-  { cat: 'title', name: '감성 필기', sample: '오늘의 기록', font: 'Nanum Pen Script', size: 96, color: '#FFFDF5', stroke: '#3B2F2F', thinStroke: true, effect: 'softShadow', y: 0.22 },
-  { cat: 'title', name: '형광펜 밑줄', sample: '여기 진짜 맛집', font: 'Pretendard', weight: 900, size: 82, color: '#111827', underline: { color: '#FFE047', thickness: 0.42, style: 'marker' }, y: 0.22 },
-  { cat: 'title', name: '별 반짝이', sample: '크로플 맛집', font: 'Jua', size: 96, color: '#FFFFFF', stroke: '#5B21B6', thinStroke: true, effect: 'glow', glowColor: '#FDE047', decor: 'stars', y: 0.20 },
+  { cat: 'title', name: '감성 세리프', sample: '크로플', font: 'Hahmlet', weight: 700, size: 86, color: '#FFF8ED', effect: 'softShadow', y: 0.20 },
+  { cat: 'title', name: '감성 필기', sample: '크로플', font: 'Nanum Pen Script', size: 96, color: '#FFFDF5', stroke: '#3B2F2F', thinStroke: true, effect: 'softShadow', y: 0.22 },
+  { cat: 'title', name: '형광펜 밑줄', sample: '크로플', font: 'Pretendard', weight: 900, size: 82, color: '#111827', underline: { color: '#FFE047', thickness: 0.42, style: 'marker' }, y: 0.22 },
+  { cat: 'title', name: '별 반짝이', sample: '크로플', font: 'Jua', size: 96, color: '#FFFFFF', stroke: '#5B21B6', thinStroke: true, effect: 'glow', glowColor: '#FDE047', decor: 'stars', y: 0.20 },
   { cat: 'title', name: '스티커 흰테두리', sample: '크로플', font: 'Binggrae-Bold', size: 98, color: '#FF4D6D', stroke: '#FFFFFF', hardShadow: { color: '#111827', dx: 0, dy: 0.10 }, y: 0.21 },
   { cat: 'title', name: '블록 3D', sample: '크로플', font: 'Black Han Sans', size: 100, color: '#A7F3D0', stroke: '#064E3B', extrude: { color1: '#34D399', color2: '#065F46', depth: 6, dx: 0, dy: 0.05 }, y: 0.21 },
   { cat: 'title', name: '폭발 제목', sample: '대박', font: 'Bagel Fat One', size: 80, color: '#111827', shape: 'burst', shapeFill: '#FFE033', shapeStroke: '#111827', spikes: 16, shapeShadow: true, y: 0.24 },
@@ -1402,7 +1402,7 @@ const CURATED_PRESETS = [
   { cat: 'title', name: '영문 임팩트', sample: 'NEW MENU', font: 'Bebas Neue', size: 112, color: '#FFFFFF', stroke: '#111827', y: 0.21 },
   { cat: 'title', name: '영문 스크립트', sample: 'Hello', font: 'Pacifico', size: 92, color: '#FFE6F2', effect: 'glow', glowColor: '#F472B6', y: 0.22 },
   { cat: 'title', name: '네온 아웃라인', sample: '크로플', font: 'Dongle', weight: 700, size: 118, color: '#FFFFFF', stroke: '#FF2D95', effect: 'glow', glowColor: '#FF2D95', y: 0.20 },
-  { cat: 'title', name: '붓글씨 제목', sample: '오늘 뭐 먹지', font: 'East Sea Dokdo', size: 120, color: '#FFFFFF', stroke: '#111827', thinStroke: true, y: 0.21 },
+  { cat: 'title', name: '붓글씨 제목', sample: '크로플', font: 'East Sea Dokdo', size: 120, color: '#FFFFFF', stroke: '#111827', thinStroke: true, y: 0.21 },
 
   /* ---------------- 라벨 (label) ---------------- */
   { cat: 'label', name: '알약 블랙', sample: '크로플', font: 'Pretendard', weight: 800, size: 44, color: '#FFFFFF', shape: 'capsule', shapeFill: '#111827', bgRadius: 999, y: 0.28 },
@@ -5177,7 +5177,7 @@ function paintSubText(c, sub, parsedLines, cx, cy, lineHeight, totalH, o) {
     let curX = cx - totalLineW / 2;
     if (sub.underline) {
       const uh = Math.max(3, (sub.underline.thickness || 0.3) * sub.size);
-      const uy = ly + sub.size * 0.36;
+      const uy = ly + sub.size * 0.14;
       c.save();
       c.fillStyle = sub.underline.color || '#FFE033';
       roundRect(c, curX - sub.size * 0.08, uy, totalLineW + sub.size * 0.16, uh, uh * 0.5);
@@ -5461,6 +5461,19 @@ function drawSubtitle(sub, isSelected) {
 }
 
 /* 프리셋 카드 미리보기: 캔버스와 똑같은 렌더러로 작은 카드에 그린다 */
+function colorLum(col) {
+  if (!col) return 1;
+  let r = 255, g = 255, b = 255;
+  if (String(col)[0] === '#') {
+    const rgb = hexToRgb(col); r = rgb[0]; g = rgb[1]; b = rgb[2];
+  } else {
+    const m = String(col).match(/rgba?\(([^)]+)\)/);
+    if (!m) return 1;
+    const parts = m[1].split(',').map(v => parseFloat(v));
+    r = parts[0] || 0; g = parts[1] || 0; b = parts[2] || 0;
+  }
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
 function drawPresetCard(cv, p) {
   if (!cv || !p) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -5471,23 +5484,27 @@ function drawPresetCard(cv, p) {
   const c = cv.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, w, h);
-  const txt = p.sampleText || p.preview || '크로플';
+  const rawTxt = p.sampleText || p.preview || '크로플';
+  const deco = p.decor && DECOR_MAP[p.decor];
+  const txt = deco ? (deco.pre + rawTxt + deco.post) : rawTxt;
   const sub = Object.assign({}, p);
   sub.shape = sub.shape || 'none';
   const fw = subFontWeight(sub);
-  const oneLine = txt.replace(/\n/g, ' ');
-  c.font = `${fw} 100px "${sub.font}", "Noto Sans KR", "Pretendard", sans-serif`;
-  const w100 = Math.max(1, c.measureText(oneLine).width) / 100;
-  const shapeK = (sub.shape === 'bubble' || sub.shape === 'burst' || sub.shape === 'cloud') ? 0.72 : 0.9;
-  let size = Math.min((h * 0.54) / 1.3, (w * 0.80) / Math.max(1, w100)) * shapeK;
-  if (sub.decor && DECOR_MAP[sub.decor]) size *= 0.86;
-  size = Math.max(9, Math.round(size));
+  const fontAt = (px) => `${fw} ${px}px "${sub.font}", "Noto Sans KR", "Pretendard", sans-serif`;
+  c.font = fontAt(100);
+  const w100 = Math.max(0.6, c.measureText(txt).width / 100);
+  const padR = subShapePad(Object.assign({}, sub, { size: 100 }));
+  const padYr = padR.y / 100, padXr = padR.x / 100;
+  const tailK = (sub.shape === 'bubble') ? 0.6 : ((sub.shape === 'cloud') ? 0.55 : 0);
+  const hFit = (h - 6) / (1.28 + 2 * padYr + tailK);
+  const wFit = (w - 8) / Math.max(0.6, w100 + 2 * padXr);
+  let size = Math.max(9, Math.min(hFit, wFit));
   sub.size = size;
   const lines = txt.split('\n');
   const lh = size * 1.28;
   const totalH = lines.length * lh;
+  c.font = fontAt(size);
   let maxW = 0;
-  c.font = `${fw} ${size}px "${sub.font}", "Noto Sans KR", "Pretendard", sans-serif`;
   const parsed = lines.map(l => {
     const toks = [];
     const parts = l.split(/(\*[^*]+\*)/g);
@@ -5497,23 +5514,31 @@ function drawPresetCard(cv, p) {
       else toks.push({ text: pt, accent: false });
     });
     if (!toks.length) toks.push({ text: l, accent: false });
-    const plain = toks.map(t => t.text).join('');
-    const tw = c.measureText(plain).width;
+    const tw = c.measureText(toks.map(t => t.text).join('')).width;
     if (tw > maxW) maxW = tw;
     return toks;
   });
-  let cx = w / 2;
-  let cy = h / 2;
-  if (sub.shape === 'bubble') cy = h / 2 - size * 0.26;
-  if (sub.shape === 'cloud') cy = h / 2 - size * 0.14;
   const pad = subShapePad(sub);
+  const cx = w / 2;
+  const cy = (h - tailK * size) / 2;
   const bx = cx - maxW / 2 - pad.x;
   const by = cy - totalH / 2 - pad.y;
   const bw = maxW + pad.x * 2;
   const bh = totalH + pad.y * 2;
+  const hasShapeFill = (sub.shape !== 'none' && sub.shape !== 'badge' && sub.shape !== 'doublebox' && (sub.shapeFill || sub.bg));
+  const firstCol = sub.gradient ? sub.gradient[0] : (sub.color || '#FFFFFF');
+  const shapeFillLum = sub.shapeFill || sub.bg ? colorLum(sub.shapeFill || sub.bg) : null;
+  const darkText = colorLum(firstCol) < 0.55;
+  if (!hasShapeFill && !sub.bg && darkText) {
+    c.save();
+    c.fillStyle = 'rgba(255,255,255,0.93)';
+    roundRect(c, bx - size * 0.42, by - size * 0.34, bw + size * 0.84, bh + size * 0.68, size * 0.5);
+    c.fill();
+    c.restore();
+  }
   c.save();
   drawSubShape(c, sub, bx, by, bw, bh);
-  paintSubText(c, sub, parsed, cx, cy, lh, totalH, { fontStr: `${fw} ${size}px "${sub.font}", "Noto Sans KR", "Pretendard", sans-serif`, anim: 'none', elapsed: 0 });
+  paintSubText(c, sub, parsed, cx, cy, lh, totalH, { fontStr: fontAt(size), anim: 'none', elapsed: 0 });
   c.restore();
 }
 
