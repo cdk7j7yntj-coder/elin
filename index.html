@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bebas+Neue&family=Black+Han+Sans&family=Cute+Font&family=Do+Hyeon&family=Dongle:wght@400;700&family=East+Sea+Dokdo&family=Gaegu:wght@400;700&family=Gamja+Flower&family=Gowun+Batang:wght@400;700&family=Gugi&family=Hahmlet:wght@400;700&family=Hi+Melody&family=Jua&family=Nanum+Brush+Script&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=Pacifico&family=Playfair+Display:wght@700&family=Poor+Story&family=Single+Day&family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Diphylleia&family=Gasoek+One&family=Kirang+Haerang&family=Lobster&family=Monoton&family=Moirai+One&family=Nanum+Gothic+Coding:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Orbit&family=Press+Start+2P&family=Righteous&family=Sunflower:wght@500;700&family=Yeon+Sung&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
 <style id="korean-fonts">
 @font-face {
@@ -1240,7 +1241,7 @@
       </div>
 
       <div class="section-title">
-        <span>4️⃣ 꾸미기 아이콘 · 특수문자 스티커</span>
+        <span>4️⃣ 꾸미기 스티커 · 도형 · 배지 · 이모지</span>
         <small>누르면 화면에 얹혀서 드래그·크기조절 돼요</small>
       </div>
       <div class="timeline-chips" id="decoGrid"></div>
@@ -1298,6 +1299,21 @@ const FONTS = [
   { name: '비바스 네우 (영문 임팩트)', family: 'Bebas Neue', weight: 400 },
   { name: '플레이페어 (영문 세리프)', family: 'Playfair Display', weight: 700 },
   { name: '파시피코 (영문 스크립트)', family: 'Pacifico', weight: 400 },
+  { name: '가솔체 (묵직한 임팩트)', family: 'Gasoek One', weight: 400 },
+  { name: '기랑해랑 (레트로 픽셀)', family: 'Kirang Haerang', weight: 400 },
+  { name: '디필리아 (우아한 명조)', family: 'Diphylleia', weight: 400 },
+  { name: '나눔명조 (정통 명조)', family: 'Nanum Myeongjo', weight: 800 },
+  { name: '오르빗 (테크 느낌)', family: 'Orbit', weight: 400 },
+  { name: '모라이 (장식 제목)', family: 'Moirai One', weight: 400 },
+  { name: '해바라기 (동글 친근)', family: 'Sunflower', weight: 700 },
+  { name: '나눔고딕코딩 (코드 느낌)', family: 'Nanum Gothic Coding', weight: 700 },
+  { name: '연성 (붓글씨 흘림)', family: 'Yeon Sung', weight: 400 },
+  { name: '안톤 (영문 임팩트)', family: 'Anton', weight: 400 },
+  { name: '벙기 (영문 청키)', family: 'Bungee', weight: 400 },
+  { name: '모노톤 (영문 네온 라인)', family: 'Monoton', weight: 400 },
+  { name: '로브스터 (영문 레트로 필기)', family: 'Lobster', weight: 400 },
+  { name: '라이트이어스 (영문 레트로 산세)', family: 'Righteous', weight: 400 },
+  { name: '픽셀게임 (영문 8비트)', family: 'Press Start 2P', weight: 400 },
 ];
 
 const COLOR_COMBOS = [
@@ -1312,38 +1328,6 @@ const COLOR_COMBOS = [
   { name: '민트+딥그린', color: '#D1FAE5', stroke: null, bg: '#065F46' },
   { name: '연핑크+딥퍼플', color: '#FCE7F3', stroke: null, bg: '#581C87' },
   { name: '오렌지+다크브라운', color: '#FFEDD5', stroke: null, bg: '#431407' },
-];
-
-const FRAMES = [
-  { id: 'chisang-yellow', name: '참고릴스 연노랑 제목', preview: '떡상한 계정', css: 'color:#F7E36D; text-shadow:0 4px 12px rgba(0,0,0,0.95); font-weight:900;', color: '#F7E36D', stroke: 'rgba(0,0,0,0.65)', thinStroke: true, bg: null, effect: 'softShadow', weight: 900, font: 'Pretendard', size: 92, y: 0.19 },
-  { id: 'chisang-white', name: '참고릴스 화이트 제목', preview: '공통점 3가지', css: 'color:#FFFFFF; text-shadow:0 4px 12px rgba(0,0,0,0.95); font-weight:900;', color: '#FFFFFF', stroke: 'rgba(0,0,0,0.65)', thinStroke: true, bg: null, effect: 'softShadow', weight: 900, font: 'Pretendard', size: 92, y: 0.19 },
-  { id: 'seori-clean', name: '깔끔 얇은 흰자막', preview: '칼칼한 국물', css: 'color:#FFFFFF; text-shadow:0 1px 4px #000; font-weight:600;', color: '#FFFFFF', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 600, font: 'Pretendard', size: 68, y: 0.22 },
-  { id: 'seori-yellow', name: '노랑 강조 타이틀', preview: '인플루언서', css: 'color:#FFE047; text-shadow:0 2px 6px #000; font-weight:800;', color: '#FFE047', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 800, font: 'Pretendard', size: 84, y: 0.19 },
-  { id: 'seori-hand', name: '가벼운 손글씨 펜', preview: '뷰에 한번 치이고', css: 'color:#FFFFFF; text-shadow:0 1px 4px #000;', color: '#FFFFFF', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 700, font: 'Nanum Pen Script', size: 86, y: 0.22 },
-  { id: 'pastel-pink', name: '파스텔 핑크 외곽선', preview: '화제의', css: 'color:#F8D0F8; text-shadow:0 1px 4px #000;', color: '#F8D0F8', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 600, font: 'Pretendard', size: 74, y: 0.2 },
-  { id: 'pastel-lime', name: '파스텔 라임 외곽선', preview: '청담샵쿠션', css: 'color:#E6FF80; text-shadow:0 1px 4px #000;', color: '#E6FF80', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 600, font: 'Pretendard', size: 74, y: 0.72 },
-  { id: 'pastel-mint', name: '파스텔 민트 외곽선', preview: '드디어 써봄', css: 'color:#9BF6FF; text-shadow:0 1px 4px #000;', color: '#9BF6FF', stroke: '#111827', thinStroke: true, bg: null, effect: 'softShadow', weight: 600, font: 'Pretendard', size: 74, y: 0.8 },
-  { id: 'seori-whitebox', name: '반투명 화이트 카드', preview: '1. 맛집 리스트', css: 'color:#111827; background:rgba(255,255,255,0.88); font-weight:600;', color: '#111827', stroke: null, bg: 'rgba(255,255,255,0.88)', bgRadius: 8, weight: 600, font: 'Pretendard', size: 46, y: 0.72 },
-  { id: 'yellow-pop', name: '릴스 노랑 강조', preview: '노랑 자막', css: 'color:#FFE033; text-shadow:0 2px 6px #000;', color: '#FFE033', stroke: '#000000', bg: null, font: 'GmarketSans', size: 96, y: 0.72 },
-  { id: 'white-clean', name: '화이트 클린', preview: '깔끔 자막', css: 'color:#FFFFFF; text-shadow:0 2px 6px #000;', color: '#FFFFFF', stroke: '#000000', bg: null, font: 'Pretendard', size: 82, y: 0.75 },
-  { id: 'cafe-bubble', name: '통통 카페체', preview: '통통 자막', css: 'color:#FFFFFF; text-shadow:0 2px 6px #1e293b;', color: '#FFFFFF', stroke: '#1E293B', bg: null, font: 'Cafe24Ssurround', size: 92, y: 0.72 },
-  { id: 'black-box', name: '블랙 반투명 박스', preview: '검정 박스', css: 'color:#FFFFFF; background:rgba(0,0,0,0.78);', color: '#FFFFFF', stroke: null, bg: 'rgba(0,0,0,0.78)', font: 'Pretendard', size: 126, y: 0.74 },
-  { id: 'white-box', name: '화이트 라벨 박스', preview: '흰색 라벨', css: 'color:#111827; background:#FFFFFF;', color: '#111827', stroke: null, bg: '#FFFFFF', font: 'Jua', size: 82, y: 0.22 },
-  { id: 'highlight-bar', name: '노랑 형광펜 바', preview: '형광펜 바', css: 'color:#111827; background:#FFE033;', color: '#111827', stroke: null, bg: '#FFE033', font: 'Do Hyeon', size: 88, y: 0.20 },
-  { id: 'red-alert', name: '코랄레드 강조 배지', preview: '강조 배지', css: 'color:#FFFFFF; background:#EF4444;', color: '#FFFFFF', stroke: null, bg: '#EF4444', font: 'BMHANNAPro', size: 88, y: 0.19 },
-  { id: 'navy-cream', name: '네이비 크림 카드', preview: '네이비 톡', css: 'color:#FEF3C7; background:#0F2942;', color: '#FEF3C7', stroke: null, bg: '#0F2942', font: 'Binggrae-Bold', size: 82, y: 0.22 },
-  { id: 'mint-green', name: '민트 그린 라벨', preview: '민트 라벨', css: 'color:#D1FAE5; background:#065F46;', color: '#D1FAE5', stroke: null, bg: '#065F46', font: 'Pretendard', size: 126, y: 0.74 },
-  { id: 'pink-purple', name: '핑크 퍼플 감성', preview: '핑크 퍼플', css: 'color:#FCE7F3; background:#581C87;', color: '#FCE7F3', stroke: null, bg: '#581C87', font: 'Jua', size: 82, y: 0.50 },
-  { id: 'coral-title', name: '코랄 포인트 제목', preview: '포인트 제목', css: 'color:#FF6B6B; text-shadow:0 2px 6px #000;', color: '#FF6B6B', stroke: '#111827', bg: null, font: 'Black Han Sans', size: 108, y: 0.19 },
-  { id: 'hand-note', name: '손글씨 속마음', preview: '속마음 톡', css: 'color:#FDE68A; background:rgba(17,24,39,0.58);', color: '#FDE68A', stroke: null, bg: 'rgba(17,24,39,0.58)', font: 'Gamja Flower', size: 88, y: 0.50 },
-  { id: 'gaegu-cute', name: '귀여운 개구 손글씨', preview: '귀염 손글씨', css: 'color:#FFFFFF; text-shadow:0 2px 6px #000;', color: '#FFFFFF', stroke: '#334155', bg: null, font: 'Gaegu', size: 98, y: 0.52 },
-  { id: 'serif-mood', name: '감성 명조 자막', preview: '감성 무드', css: 'color:#FFFFFF; text-shadow:0 2px 8px rgba(0,0,0,0.9);', color: '#FFFFFF', stroke: '#111827', bg: null, font: 'Gowun Batang', size: 126, y: 0.76 },
-  { id: 'pink-glow', name: '핑크 네온 글로우', preview: '행궁동 느낌', css: 'color:#FFFFFF; text-shadow:0 0 10px #F472B6;', color: '#FFFFFF', stroke: '#9D174D', bg: null, effect: 'glow', glowColor: '#F472B6', font: 'Cafe24Ssurround', size: 98, y: 0.48 },
-  { id: 'sky-pastel', name: '파스텔 하늘 외곽선', preview: '가기 좋은 곳', css: 'color:#BAE6FD; text-shadow:0 2px 4px #1E293B;', color: '#BAE6FD', stroke: '#1E293B', bg: null, effect: 'shadow', font: 'Jua', size: 96, y: 0.42 },
-  { id: 'butter-pastel', name: '파스텔 버터 외곽선', preview: '버터 타이틀', css: 'color:#FEF08A; text-shadow:0 2px 4px #1E293B;', color: '#FEF08A', stroke: '#1E293B', bg: null, effect: 'shadow', font: 'BMHANNAPro', size: 96, y: 0.32 },
-  { id: 'olyoung-bold', name: '블랙+노랑 두꺼운테두리', preview: 'BLACK FRIDAY', css: 'color:#111827; text-shadow:0 0 6px #FFE033;', color: '#111827', stroke: '#FFE033', bg: null, effect: 'shadow', font: 'Black Han Sans', size: 108, y: 0.24 },
-  { id: 'mini-badge-dark', name: '미니 블랙 띠라벨', preview: '내돈내산', css: 'color:#FFFFFF; background:#111827;', color: '#FFFFFF', stroke: null, bg: '#111827', font: 'Pretendard', size: 52, y: 0.28 },
-  { id: 'mini-badge-pink', name: '미니 핑크 띠라벨', preview: '쌩얼에도 착', css: 'color:#111827; background:#FBCFE8;', color: '#111827', stroke: null, bg: '#FBCFE8', font: 'Pretendard', size: 52, y: 0.35 },
 ];
 
 const SFX_LIST = [
@@ -1367,6 +1351,25 @@ const SFX_LIST = [
   { id: 'coin', name: '🪙 띠링! (득템)' },
   { id: 'bulb', name: '💡 띵! (아이디어)' },
   { id: 'sigh', name: '😮‍💨 삐질~ (당황)' },
+  { id: 'jelly', name: '🍮 쫀득 팝' },
+  { id: 'drop', name: '💧 물방울 톡' },
+  { id: 'swish', name: '🌀 휘릭 (전환)' },
+  { id: 'impact', name: '💥 두둥 임팩트' },
+  { id: 'ring', name: '🔔 띠링~ (성공)' },
+  { id: 'keyboard', name: '⌨️ 타닥타닥 (키보드)' },
+  { id: 'levelup', name: '🆙 레벨업' },
+  { id: 'jump8bit', name: '🎮 8비트 점프' },
+  { id: 'bop', name: '🐣 뽀잉 (귀여움)' },
+  { id: 'bleep', name: '🚫 삐- (검열)' },
+  { id: 'heartbeat', name: '💓 두근두근' },
+  { id: 'notify', name: '📩 알림 딩동' },
+  { id: 'vinyl', name: '💿 레코드 브레이크' },
+  { id: 'riser', name: '📈 긴장 고조' },
+  { id: 'clap', name: '👏 짝짝 (박수)' },
+  { id: 'zoom', name: '🔍 줌 슥' },
+  { id: 'cash', name: '💰 캐시 카운트' },
+  { id: 'buzzer', name: '⛔ 부저 (땡!)' },
+  { id: 'twinkle', name: '🌟 반짝반짝' },
 ];
 
 /* ==========================================================
@@ -1381,108 +1384,113 @@ const PRESET_CATS = [
   { id: 'bubble', label: '말풍선', hint: '대사·속마음' },
 ];
 
+/* 한눈에 확 다른 스타일만 남긴 큐레이션 프리셋
+   shape: none|capsule|roundbox|box|bar|badge|doublebox|bubble|burst|tape|postit|cloud
+          |ribbon|pixel|glass|stamp|slant|oval
+   doubleStroke: { outer, inner }  글자 2중 컷라인
+   pixelShadow: { color, dx, dy, steps }  도트 그림자
+   highlight: { color, style: 'slant'|'box', height }  글자 뒤 사선/박스 하이라이트
+   underline: { color, thickness, style: 'marker'|'double'|'wave' }
+   sampleText: 영문 전용 폰트는 영문('Zzanggom'), 한글 폰트는 '짱고미'
+*/
 const CURATED_PRESETS = [
-  /* ---------------- 제목 (title) ---------------- */
-  { cat: 'title', name: '네온 핑크', sample: '짱고미', font: 'Bagel Fat One', size: 104, color: '#FFF0FA', stroke: '#7A0B44', thinStroke: true, effect: 'glow', glowColor: '#FF2D95', y: 0.20 },
-  { cat: 'title', name: '네온 시안', sample: '짱고미', font: 'GmarketSans', size: 100, color: '#EAFBFF', stroke: '#0E7490', thinStroke: true, effect: 'glow', glowColor: '#22D3EE', y: 0.20 },
-  { cat: 'title', name: '네온 라임', sample: '짱고미', font: 'Cafe24Ssurround', size: 100, color: '#FBFFE8', stroke: '#3F6212', thinStroke: true, effect: 'glow', glowColor: '#A3E635', y: 0.20 },
+  /* ================= 제목 (title) ================= */
+  { cat: 'title', name: '네온 핑크 글로우', sample: '짱고미', font: 'Bagel Fat One', size: 104, color: '#FFF0FA', stroke: '#7A0B44', thinStroke: true, effect: 'glow', glowColor: '#FF2D95', y: 0.20 },
+  { cat: 'title', name: '네온 시안 아웃라인', sample: '짱고미', font: 'Dongle', weight: 700, size: 126, color: 'rgba(255,255,255,0.12)', stroke: '#22D3EE', effect: 'glow', glowColor: '#22D3EE', y: 0.20 },
   { cat: 'title', name: '3D 팝 입체', sample: '짱고미', font: 'BMHANNAPro', size: 108, color: '#FFD84D', stroke: '#7C2D12', extrude: { color1: '#FB923C', color2: '#7C2D12', depth: 7, dx: 0.015, dy: 0.055 }, y: 0.21 },
-  { cat: 'title', name: '외곽선+하드섀도우', sample: '짱고미', font: 'Black Han Sans', size: 104, color: '#FFFFFF', stroke: '#000000', hardShadow: { color: '#000000', dx: 0.09, dy: 0.09 }, y: 0.20 },
+  { cat: 'title', name: '픽셀 레트로', sample: '짱고미', font: 'Kirang Haerang', size: 100, color: '#FFFFFF', stroke: '#2E1065', pixelShadow: { color: '#7C3AED', dx: 0.09, dy: 0.09, steps: 5 }, y: 0.21 },
+  { cat: 'title', name: '더블 스티커 컷', sample: '짱고미', font: 'Binggrae-Bold', size: 98, color: '#FF4D6D', doubleStroke: { outer: '#111827', inner: '#FFFFFF' }, y: 0.21 },
+  { cat: 'title', name: '하드 섀도우 임팩트', sample: '짱고미', font: 'Black Han Sans', size: 104, color: '#FFFFFF', stroke: '#000000', hardShadow: { color: '#000000', dx: 0.09, dy: 0.09 }, y: 0.20 },
   { cat: 'title', name: '그라데이션 선셋', sample: '짱고미', font: 'Bagel Fat One', size: 100, gradient: ['#FFE066', '#FF7A18', '#FF2D95'], effect: 'softShadow', y: 0.21 },
-  { cat: 'title', name: '그라데이션 오션', sample: '짱고미', font: 'GmarketSans', size: 100, gradient: ['#67E8F9', '#3B82F6', '#7C3AED'], effect: 'softShadow', y: 0.21 },
+  { cat: 'title', name: '홀로그램 그라데이션', sample: '짱고미', font: 'Gasoek One', size: 94, gradient: ['#67E8F9', '#A78BFA', '#F9A8D4', '#FDE68A'], effect: 'glow', glowColor: '#C4B5FD', y: 0.21 },
   { cat: 'title', name: 'Y2K 레트로 팝', sample: '짱고미', font: 'Gugi', size: 96, color: '#FFC7F5', stroke: '#4C1D95', hardShadow: { color: '#22D3EE', dx: -0.07, dy: 0.07 }, y: 0.22 },
+  { cat: 'title', name: '리본 배너 제목', sample: '짱고미', font: 'GmarketSans', weight: 700, size: 66, color: '#FFFFFF', shape: 'ribbon', shapeFill: '#EF4444', shapeShadow: true, y: 0.22 },
   { cat: 'title', name: '감성 세리프', sample: '짱고미', font: 'Hahmlet', weight: 700, size: 86, color: '#FFF8ED', effect: 'softShadow', y: 0.20 },
+  { cat: 'title', name: '명조 무드', sample: '짱고미', font: 'Diphylleia', size: 94, color: '#F7F4EC', effect: 'softShadow', y: 0.20 },
   { cat: 'title', name: '감성 필기', sample: '짱고미', font: 'Nanum Pen Script', size: 96, color: '#FFFDF5', stroke: '#3B2F2F', thinStroke: true, effect: 'softShadow', y: 0.22 },
-  { cat: 'title', name: '형광펜 밑줄', sample: '짱고미', font: 'Pretendard', weight: 900, size: 82, color: '#111827', underline: { color: '#FFE047', thickness: 0.42, style: 'marker' }, y: 0.22 },
-  { cat: 'title', name: '별 반짝이', sample: '짱고미', font: 'Jua', size: 96, color: '#FFFFFF', stroke: '#5B21B6', thinStroke: true, effect: 'glow', glowColor: '#FDE047', decor: 'stars', y: 0.20 },
-  { cat: 'title', name: '스티커 흰테두리', sample: '짱고미', font: 'Binggrae-Bold', size: 98, color: '#FF4D6D', stroke: '#FFFFFF', hardShadow: { color: '#111827', dx: 0, dy: 0.10 }, y: 0.21 },
-  { cat: 'title', name: '블록 3D', sample: '짱고미', font: 'Black Han Sans', size: 100, color: '#A7F3D0', stroke: '#064E3B', extrude: { color1: '#34D399', color2: '#065F46', depth: 6, dx: 0, dy: 0.05 }, y: 0.21 },
-  { cat: 'title', name: '폭발 제목', sample: '대박', font: 'Bagel Fat One', size: 80, color: '#111827', shape: 'burst', shapeFill: '#FFE033', shapeStroke: '#111827', spikes: 16, shapeShadow: true, y: 0.24 },
-  { cat: 'title', name: '영문 세리프', sample: 'Zzanggom', font: 'Playfair Display', weight: 700, size: 86, color: '#FFFFFF', effect: 'softShadow', y: 0.21 },
-  { cat: 'title', name: '영문 임팩트', sample: 'NEW MENU', font: 'Bebas Neue', size: 112, color: '#FFFFFF', stroke: '#111827', y: 0.21 },
-  { cat: 'title', name: '영문 스크립트', sample: 'Hello', font: 'Pacifico', size: 92, color: '#FFE6F2', effect: 'glow', glowColor: '#F472B6', y: 0.22 },
-  { cat: 'title', name: '네온 아웃라인', sample: '짱고미', font: 'Dongle', weight: 700, size: 118, color: '#FFFFFF', stroke: '#FF2D95', effect: 'glow', glowColor: '#FF2D95', y: 0.20 },
   { cat: 'title', name: '붓글씨 제목', sample: '짱고미', font: 'East Sea Dokdo', size: 120, color: '#FFFFFF', stroke: '#111827', thinStroke: true, y: 0.21 },
+  { cat: 'title', name: '형광펜 밑줄', sample: '짱고미', font: 'Pretendard', weight: 900, size: 82, color: '#111827', underline: { color: '#FFE047', thickness: 0.42, style: 'marker' }, y: 0.22 },
+  { cat: 'title', name: '사선 하이라이트', sample: '짱고미', font: 'Pretendard', weight: 900, size: 78, color: '#111827', highlight: { color: '#FFE047', style: 'slant', height: 0.92 }, y: 0.22 },
+  { cat: 'title', name: '별 반짝이', sample: '짱고미', font: 'Jua', size: 96, color: '#FFFFFF', stroke: '#5B21B6', thinStroke: true, effect: 'glow', glowColor: '#FDE047', decor: 'stars', y: 0.20 },
+  { cat: 'title', name: '글라스 카드', sample: '짱고미', font: 'Pretendard', weight: 800, size: 78, color: '#FFFFFF', shape: 'glass', shapeFill: 'rgba(255,255,255,0.18)', shapeStroke: 'rgba(255,255,255,0.72)', shapeLine: 3, y: 0.22 },
+  { cat: 'title', name: '폭발 제목', sample: '대박', font: 'Bagel Fat One', size: 80, color: '#111827', shape: 'burst', shapeFill: '#FFE033', shapeStroke: '#111827', spikes: 16, shapeShadow: true, y: 0.24 },
+  { cat: 'title', name: '스탬프 도장', sample: '인정', font: 'Gasoek One', size: 72, color: '#E11D48', shape: 'stamp', shapeStroke: '#E11D48', y: 0.24 },
+  { cat: 'title', name: '영문 세리프', sample: 'Zzanggom', font: 'Playfair Display', weight: 700, size: 86, color: '#FFFFFF', effect: 'softShadow', y: 0.21 },
+  { cat: 'title', name: '영문 임팩트', sample: 'ZZANGGOM', font: 'Anton', size: 104, color: '#FFFFFF', stroke: '#111827', y: 0.21 },
+  { cat: 'title', name: '영문 스크립트', sample: 'Zzanggom', font: 'Lobster', size: 96, color: '#FFE6F2', effect: 'glow', glowColor: '#F472B6', y: 0.22 },
+  { cat: 'title', name: '영문 레트로 네온', sample: 'ZZANGGOM', font: 'Monoton', size: 92, color: '#FFE9F6', effect: 'glow', glowColor: '#FF2D95', y: 0.22 },
+  { cat: 'title', name: '영문 청키', sample: 'ZZANGGOM', font: 'Bungee', size: 92, color: '#FFE047', stroke: '#111827', y: 0.21 },
+  { cat: 'title', name: '모던 테크', sample: 'ZZANGGOM', font: 'Orbit', size: 96, color: '#7DD3FC', effect: 'glow', glowColor: '#0EA5E9', y: 0.21 },
 
-  /* ---------------- 라벨 (label) ---------------- */
+  /* ================= 라벨 (label) ================= */
   { cat: 'label', name: '알약 블랙', sample: '짱고미', font: 'Pretendard', weight: 800, size: 44, color: '#FFFFFF', shape: 'capsule', shapeFill: '#111827', bgRadius: 999, y: 0.28 },
-  { cat: 'label', name: '알약 화이트', sample: '짱고미', font: 'Pretendard', weight: 800, size: 44, color: '#111827', shape: 'capsule', shapeFill: '#FFFFFF', bgRadius: 999, y: 0.28 },
-  { cat: 'label', name: '알약 핑크', sample: '짱고미', font: 'Pretendard', weight: 800, size: 44, color: '#9D174D', shape: 'capsule', shapeFill: '#FBCFE8', bgRadius: 999, y: 0.28 },
-  { cat: 'label', name: '알약 라임', sample: '짱고미', font: 'Pretendard', weight: 800, size: 44, color: '#1A2E05', shape: 'capsule', shapeFill: '#D9F99D', bgRadius: 999, y: 0.28 },
-  { cat: 'label', name: '알약 민트', sample: '짱고미', font: 'Pretendard', weight: 800, size: 44, color: '#065F46', shape: 'capsule', shapeFill: '#A7F3D0', bgRadius: 999, y: 0.28 },
-  { cat: 'label', name: '알약 스카이', sample: '짱고미', font: 'Pretendard', weight: 800, size: 44, color: '#075985', shape: 'capsule', shapeFill: '#BAE6FD', bgRadius: 999, y: 0.28 },
-  { cat: 'label', name: '만화 폭발 배지', sample: '짱고미', font: 'BMHANNAPro', size: 46, color: '#111827', shape: 'burst', shapeFill: '#FFE033', shapeStroke: '#111827', spikes: 14, shapeShadow: true, y: 0.30 },
-  { cat: 'label', name: '폭발 배지 레드', sample: '짱고미', font: 'BMHANNAPro', size: 46, color: '#FFFFFF', shape: 'burst', shapeFill: '#EF4444', shapeStroke: '#7F1D1D', spikes: 14, shapeShadow: true, y: 0.30 },
+  { cat: 'label', name: '캡슐 외곽선', sample: '짱고미', font: 'Pretendard', weight: 700, size: 40, color: '#FFFFFF', shape: 'capsule', shapeFill: 'rgba(0,0,0,0.42)', shapeStroke: '#FFFFFF', bgRadius: 999, y: 0.28 },
   { cat: 'label', name: '마스킹테이프', sample: '짱고미', font: 'Cute Font', size: 48, color: '#3F2D0B', shape: 'tape', shapeFill: '#FDE68A', shapeShadow: true, y: 0.30 },
   { cat: 'label', name: '포스트잇', sample: '짱고미', font: 'Single Day', size: 44, color: '#422006', shape: 'postit', shapeFill: '#FEF08A', shapeShadow: true, y: 0.30 },
-  { cat: 'label', name: '[대괄호] 태그', sample: '짱고미', font: 'Pretendard', weight: 700, size: 52, color: '#FFFFFF', stroke: '#111827', thinStroke: true, decor: 'bracket', y: 0.27 },
-  { cat: 'label', name: '♡ 하트 라벨', sample: '짱고미', font: 'Jua', size: 52, color: '#FF7AA2', stroke: '#5B0B2B', thinStroke: true, decor: 'hearts', y: 0.27 },
+  { cat: 'label', name: '리본 라벨', sample: '짱고미', font: 'GmarketSans', weight: 700, size: 38, color: '#FFFFFF', shape: 'ribbon', shapeFill: '#2563EB', shapeShadow: true, y: 0.30 },
+  { cat: 'label', name: '픽셀 태그', sample: '짱고미', font: 'Kirang Haerang', size: 44, color: '#A7F3D0', shape: 'pixel', shapeFill: '#0F172A', y: 0.30 },
+  { cat: 'label', name: '글라스 태그', sample: '짱고미', font: 'Pretendard', weight: 700, size: 40, color: '#FFFFFF', shape: 'glass', shapeFill: 'rgba(255,255,255,0.2)', shapeStroke: 'rgba(255,255,255,0.7)', shapeLine: 2, y: 0.30 },
+  { cat: 'label', name: '코너 브래킷', sample: '짱고미', font: 'Pretendard', weight: 700, size: 52, color: '#FFFFFF', stroke: '#111827', thinStroke: true, decor: 'corner', y: 0.27 },
+  { cat: 'label', name: '♥ 하트 라벨', sample: '짱고미', font: 'Jua', size: 52, color: '#FF7AA2', stroke: '#5B0B2B', thinStroke: true, decor: 'hearts', y: 0.27 },
   { cat: 'label', name: '★ 별 라벨', sample: '짱고미', font: 'Do Hyeon', size: 50, color: '#FFE047', stroke: '#3F2D0B', thinStroke: true, decor: 'stars', y: 0.27 },
-  { cat: 'label', name: '더블 테두리', sample: '짱고미', font: 'GmarketSans', size: 42, color: '#FFE033', shape: 'doublebox', shapeFill: '#0F172A', shapeStroke: '#FFE033', bgRadius: 14, y: 0.28 },
+  { cat: 'label', name: '따옴표 태그', sample: '짱고미', font: 'Diphylleia', size: 54, color: '#FFFFFF', stroke: '#111827', thinStroke: true, decor: 'quote', y: 0.27 },
+  { cat: 'label', name: '만화 폭발 배지', sample: '짱고미', font: 'BMHANNAPro', size: 46, color: '#111827', shape: 'burst', shapeFill: '#FFE033', shapeStroke: '#111827', spikes: 14, shapeShadow: true, y: 0.30 },
+  { cat: 'label', name: '스탬프 배지', sample: 'NEW', font: 'Bungee', size: 42, color: '#EF4444', shape: 'stamp', shapeStroke: '#EF4444', y: 0.30 },
+  { cat: 'label', name: '더블 테두리 박스', sample: '짱고미', font: 'GmarketSans', weight: 700, size: 42, color: '#FFE033', shape: 'doublebox', shapeFill: '#0F172A', shapeStroke: '#FFE033', bgRadius: 14, y: 0.28 },
   { cat: 'label', name: '테두리 배지', sample: '짱고미', font: 'BMHANNAPro', size: 46, color: '#FFFFFF', shape: 'badge', shapeStroke: '#FFFFFF', bgRadius: 8, y: 0.28 },
-  { cat: 'label', name: '캡슐 외곽선', sample: '짱고미', font: 'Pretendard', weight: 700, size: 40, color: '#FFFFFF', shape: 'capsule', shapeFill: 'rgba(0,0,0,0.55)', shapeStroke: '#FFFFFF', bgRadius: 999, shapeShadow: true, y: 0.28 },
+  { cat: 'label', name: '미니 띠라벨', sample: '내돈내산', font: 'Pretendard', weight: 800, size: 44, color: '#FFFFFF', shape: 'bar', shapeFill: '#111827', bgRadius: 4, y: 0.28 },
 
-  /* ---------------- 자막 (caption) ---------------- */
+  /* ================= 자막 (caption) ================= */
   { cat: 'caption', name: '방송 자막 바', sample: '맛있다', font: 'Pretendard', weight: 700, size: 56, color: '#FFFFFF', shape: 'bar', shapeFill: 'rgba(0,0,0,0.62)', bgRadius: 6, y: 0.74 },
   { cat: 'caption', name: '둥근 화이트 박스', sample: '맛있다', font: 'Pretendard', weight: 700, size: 52, color: '#111827', shape: 'roundbox', shapeFill: '#FFFFFF', bgRadius: 26, y: 0.72 },
-  { cat: 'caption', name: '둥근 다크 박스', sample: '맛있다', font: 'Pretendard', weight: 700, size: 52, color: '#FFFFFF', shape: 'roundbox', shapeFill: 'rgba(15,23,42,0.82)', bgRadius: 24, y: 0.72 },
   { cat: 'caption', name: '얇은 검정 외곽선', sample: '맛있다', font: 'Pretendard', weight: 600, size: 60, color: '#FFFFFF', stroke: '#111827', thinStroke: true, y: 0.74 },
   { cat: 'caption', name: '2색 강조', sample: '오늘의 *추천* 메뉴', font: 'Pretendard', weight: 800, size: 54, color: '#FFFFFF', stroke: '#111827', thinStroke: true, accentColor: '#FFE047', y: 0.73 },
   { cat: 'caption', name: '손글씨 자막', sample: '맛있다', font: 'Nanum Brush Script', size: 70, color: '#FFFFFF', stroke: '#111827', thinStroke: true, y: 0.73 },
   { cat: 'caption', name: '노란 포인트', sample: '맛있다', font: 'Pretendard', weight: 800, size: 60, color: '#FFE047', stroke: '#111827', thinStroke: true, y: 0.74 },
-  { cat: 'caption', name: '뉴스 하단 띠', sample: '속보', font: 'Pretendard', weight: 700, size: 50, color: '#FFFFFF', shape: 'bar', shapeFill: 'rgba(185,28,28,0.92)', bgRadius: 4, y: 0.78 },
-  { cat: 'caption', name: '미니멀 그레이', sample: '맛있다', font: 'Pretendard', weight: 500, size: 54, color: '#E5E7EB', stroke: 'rgba(0,0,0,0.55)', thinStroke: true, y: 0.74 },
-  { cat: 'caption', name: '크림 브라운', sample: '맛있다', font: 'Gowun Batang', weight: 700, size: 48, color: '#FFEDD5', shape: 'roundbox', shapeFill: '#431407', bgRadius: 20, y: 0.74 },
-  { cat: 'caption', name: '민트 키치', sample: '맛있다', font: 'Jua', size: 50, color: '#CCFBF1', shape: 'roundbox', shapeFill: '#0F766E', bgRadius: 18, y: 0.74 },
-  { cat: 'caption', name: '세리프 무드', sample: '맛있다', font: 'Hahmlet', weight: 700, size: 58, color: '#F5F5F4', effect: 'softShadow', y: 0.74 },
+  { cat: 'caption', name: '세리프 무드', sample: '맛있다', font: 'Nanum Myeongjo', weight: 800, size: 58, color: '#F5F5F4', effect: 'softShadow', y: 0.74 },
   { cat: 'caption', name: '카페 통통', sample: '맛있다', font: 'Cafe24Ssurround', size: 62, color: '#FFFFFF', stroke: '#1E293B', y: 0.73 },
   { cat: 'caption', name: '개구 귀염', sample: '맛있다', font: 'Gaegu', weight: 700, size: 64, color: '#FFFFFF', stroke: '#334155', y: 0.73 },
   { cat: 'caption', name: '형광펜 자막', sample: '맛있다', font: 'Pretendard', weight: 800, size: 54, color: '#111827', underline: { color: '#FFE047', thickness: 0.38, style: 'marker' }, y: 0.76 },
-  { cat: 'caption', name: '딤 배경 자막', sample: '맛있다', font: 'Pretendard', weight: 600, size: 52, color: '#FFFFFF', shape: 'box', shapeFill: 'rgba(0,0,0,0.45)', bgRadius: 6, y: 0.76 },
+  { cat: 'caption', name: '이중 밑줄 자막', sample: '맛있다', font: 'Pretendard', weight: 700, size: 56, color: '#FFFFFF', stroke: '#111827', thinStroke: true, underline: { color: '#7DD3FC', thickness: 0.12, style: 'double' }, y: 0.74 },
+  { cat: 'caption', name: '물결 밑줄 자막', sample: '맛있다', font: 'Jua', size: 58, color: '#FFF7ED', stroke: '#7C2D12', thinStroke: true, underline: { color: '#FDBA74', thickness: 0.14, style: 'wave' }, y: 0.74 },
+  { cat: 'caption', name: '픽셀 자막', sample: '맛있다', font: 'Kirang Haerang', size: 58, color: '#FFFFFF', shape: 'pixel', shapeFill: 'rgba(15,23,42,0.88)', y: 0.74 },
+  { cat: 'caption', name: '글라스 자막', sample: '맛있다', font: 'Pretendard', weight: 600, size: 52, color: '#FFFFFF', shape: 'glass', shapeFill: 'rgba(255,255,255,0.16)', shapeStroke: 'rgba(255,255,255,0.58)', shapeLine: 2, y: 0.74 },
 
-  /* ---------------- 말풍선 (bubble) ---------------- */
+  /* ================= 말풍선 (bubble) ================= */
   { cat: 'bubble', name: '화이트 말풍선', sample: '안녕!', font: 'Pretendard', weight: 700, size: 48, color: '#111827', shape: 'bubble', shapeFill: '#FFFFFF', bgRadius: 30, shapeShadow: true, y: 0.44 },
   { cat: 'bubble', name: '블랙 말풍선', sample: '안녕!', font: 'Pretendard', weight: 700, size: 48, color: '#FFFFFF', shape: 'bubble', shapeFill: '#111827', bgRadius: 30, shapeShadow: true, y: 0.44 },
   { cat: 'bubble', name: '버터 말풍선', sample: '안녕!', font: 'Jua', size: 50, color: '#422006', shape: 'bubble', shapeFill: '#FDE68A', bgRadius: 30, shapeShadow: true, y: 0.44 },
-  { cat: 'bubble', name: '핑크 말풍선', sample: '안녕!', font: 'Jua', size: 50, color: '#831843', shape: 'bubble', shapeFill: '#FBCFE8', bgRadius: 30, shapeShadow: true, y: 0.44 },
-  { cat: 'bubble', name: '스카이 말풍선', sample: '안녕!', font: 'Jua', size: 50, color: '#0C4A6E', shape: 'bubble', shapeFill: '#BAE6FD', bgRadius: 30, shapeShadow: true, y: 0.44 },
-  { cat: 'bubble', name: '라임 말풍선', sample: '안녕!', font: 'Jua', size: 50, color: '#1A2E05', shape: 'bubble', shapeFill: '#D9F99D', bgRadius: 30, shapeShadow: true, y: 0.44 },
+  { cat: 'bubble', name: '파스텔 핑크 말풍선', sample: '안녕!', font: 'Jua', size: 50, color: '#9F1239', shape: 'bubble', shapeFill: '#FFE4E6', shapeStroke: '#FB7185', bgRadius: 28, y: 0.44 },
   { cat: 'bubble', name: '만화 외침', sample: '안녕!', font: 'BMHANNAPro', size: 50, color: '#111827', shape: 'burst', shapeFill: '#FFFFFF', shapeStroke: '#111827', spikes: 14, shapeShadow: true, y: 0.44 },
   { cat: 'bubble', name: '구름 생각', sample: '음...', font: 'Gaegu', weight: 700, size: 46, color: '#334155', shape: 'cloud', shapeFill: '#FFFFFF', shapeShadow: true, y: 0.44 },
   { cat: 'bubble', name: '각진 네모', sample: '안녕!', font: 'Pretendard', weight: 700, size: 48, color: '#111827', shape: 'bubble', shapeFill: '#FFFFFF', shapeStroke: '#111827', bgRadius: 4, y: 0.44 },
   { cat: 'bubble', name: '크림 말풍선', sample: '안녕!', font: 'Gowun Batang', weight: 700, size: 46, color: '#78350F', shape: 'bubble', shapeFill: '#FEF3C7', shapeStroke: '#92400E', bgRadius: 28, y: 0.44 },
   { cat: 'bubble', name: '네온 라임', sample: '안녕!', font: 'Bagel Fat One', size: 48, color: '#D9F99D', stroke: '#A3E635', thinStroke: true, shape: 'bubble', shapeFill: '#0B132B', shapeStroke: '#A3E635', bgRadius: 28, y: 0.44 },
-  { cat: 'bubble', name: '파스텔 핑크', sample: '안녕!', font: 'Pretendard', weight: 700, size: 46, color: '#9F1239', shape: 'bubble', shapeFill: '#FFE4E6', shapeStroke: '#FB7185', bgRadius: 28, y: 0.44 },
-  { cat: 'bubble', name: '민트 말풍선', sample: '안녕!', font: 'Pretendard', weight: 700, size: 46, color: '#134E4A', shape: 'bubble', shapeFill: '#CCFBF1', shapeStroke: '#0D9488', bgRadius: 28, y: 0.44 },
   { cat: 'bubble', name: '왼쪽 꼬리', sample: '안녕!', font: 'Pretendard', weight: 700, size: 48, color: '#111827', shape: 'bubble', shapeFill: '#FFFFFF', bgRadius: 30, tailPos: 0.22, shapeShadow: true, y: 0.44 },
+  { cat: 'bubble', name: '픽셀 말풍선', sample: '안녕!', font: 'Kirang Haerang', size: 48, color: '#E0F2FE', shape: 'pixel', shapeFill: '#0F172A', shapeStroke: '#38BDF8', shapeLine: 3, y: 0.44 },
+  { cat: 'bubble', name: '글라스 말풍선', sample: '안녕!', font: 'Pretendard', weight: 600, size: 46, color: '#FFFFFF', shape: 'bubble', shapeFill: 'rgba(255,255,255,0.18)', shapeStroke: 'rgba(255,255,255,0.75)', bgRadius: 28, y: 0.44 },
 ];
 
-/* 기존 프레임(29종)도 카테고리에 합류시킨다 */
-const LEGACY_CAT = {
-  'chisang-yellow': 'title', 'chisang-white': 'title', 'seori-yellow': 'title', 'coral-title': 'title',
-  'olyoung-bold': 'title', 'yellow-pop': 'title', 'pastel-pink': 'title', 'pink-glow': 'title',
-  'sky-pastel': 'title', 'butter-pastel': 'title',
-  'white-clean': 'caption', 'cafe-bubble': 'caption', 'seori-clean': 'caption', 'pastel-lime': 'caption',
-  'pastel-mint': 'caption', 'seori-whitebox': 'caption', 'black-box': 'caption', 'serif-mood': 'caption',
-  'hand-note': 'caption', 'gaegu-cute': 'caption', 'seori-hand': 'caption',
-  'white-box': 'label', 'highlight-bar': 'label', 'red-alert': 'label', 'navy-cream': 'label',
-  'mint-green': 'label', 'pink-purple': 'label', 'mini-badge-dark': 'label', 'mini-badge-pink': 'label',
-};
-FRAMES.forEach(f => { f.cat = LEGACY_CAT[f.id] || 'caption'; });
-
-const STYLE_PRESETS = [...CURATED_PRESETS, ...FRAMES];
+const STYLE_PRESETS = [...CURATED_PRESETS];
 const PRESET_STYLE_KEYS = [
   'font', 'size', 'weight', 'color', 'stroke', 'thinStroke', 'bg', 'bgRadius', 'effect', 'glowColor',
   'accentColor', 'shape', 'shapeFill', 'shapeStroke', 'shapeLine', 'shapeShadow', 'spikes', 'tailPos', 'tailLen',
   'gradient', 'hardShadow', 'extrude', 'underline', 'decor',
+  'doubleStroke', 'pixelShadow', 'highlight', 'vec', 'accentScale',
 ];
 
 const DECOR_MAP = {
   stars: { pre: '✦ ', post: ' ✦' },
-  hearts: { pre: '♡ ', post: ' ♡' },
+  hearts: { pre: '♥ ', post: ' ♥' },
   bracket: { pre: '[ ', post: ' ]' },
+  corner: { pre: '⌜ ', post: ' ⌟' },
+  quote: { pre: '“', post: '”' },
+  quoteGray: { pre: '「 ', post: ' 」' },
   sparkle: { pre: '✧ ', post: ' ✧' },
+  sparkleBig: { pre: '✨ ', post: ' ✨' },
+  line: { pre: '— ', post: ' —' },
   bolt: { pre: '⚡ ', post: '' },
+  dot: { pre: '• ', post: ' •' },
 };
 
 const state = {
@@ -1563,6 +1571,16 @@ function playSfx(id, destNode = null) {
   const connectOut = (node) => {
     node.connect(audioCtx.destination);
     if (sfxDest) node.connect(sfxDest);
+  };
+  /* 새 효과음용 짧은 노이즈 소스 */
+  const noiseSrc = (dur) => {
+    const n = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+    const b = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = audioCtx.createBufferSource();
+    src.buffer = b;
+    return src;
   };
 
   if (id === 'pop') {
@@ -1787,6 +1805,245 @@ function playSfx(id, destNode = null) {
     g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
     osc.connect(g); connectOut(g);
     osc.start(now); osc.stop(now + 0.48);
+  } else if (id === 'jelly') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(640, now + 0.06);
+    osc.frequency.exponentialRampToValueAtTime(210, now + 0.18);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.5, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.25);
+  } else if (id === 'drop') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1250, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.09);
+    g.gain.setValueAtTime(0.42, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.2);
+  } else if (id === 'swish') {
+    const src = noiseSrc(0.3);
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass'; filter.Q.value = 1.2;
+    filter.frequency.setValueAtTime(2600, now);
+    filter.frequency.exponentialRampToValueAtTime(520, now + 0.28);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.4, now + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    src.connect(filter); filter.connect(g); connectOut(g);
+    src.start(now);
+  } else if (id === 'impact') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(112, now);
+    osc.frequency.exponentialRampToValueAtTime(36, now + 0.42);
+    g.gain.setValueAtTime(0.75, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.52);
+    const src = noiseSrc(0.2);
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, now);
+    const ng = audioCtx.createGain();
+    ng.gain.setValueAtTime(0.35, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    src.connect(lp); lp.connect(ng); connectOut(ng);
+    src.start(now);
+  } else if (id === 'ring') {
+    [1567.98, 2093].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.02);
+      g.gain.setValueAtTime(0.30, now + i * 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.02 + 0.75);
+      osc.connect(g); connectOut(g);
+      osc.start(now + i * 0.02); osc.stop(now + i * 0.02 + 0.8);
+    });
+  } else if (id === 'keyboard') {
+    for (let i = 0; i < 7; i++) {
+      const t = now + i * 0.055;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1500 + Math.random() * 1200, t);
+      g.gain.setValueAtTime(0.10, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+      osc.connect(g); connectOut(g);
+      osc.start(t); osc.stop(t + 0.03);
+    }
+  } else if (id === 'levelup') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, now + i * 0.075);
+      g.gain.setValueAtTime(0.13, now + i * 0.075);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.14);
+      osc.connect(g); connectOut(g);
+      osc.start(now + i * 0.075); osc.stop(now + i * 0.075 + 0.15);
+    });
+  } else if (id === 'jump8bit') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(360, now);
+    osc.frequency.setValueAtTime(520, now + 0.05);
+    osc.frequency.setValueAtTime(760, now + 0.1);
+    osc.frequency.setValueAtTime(1120, now + 0.15);
+    g.gain.setValueAtTime(0.14, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.25);
+  } else if (id === 'bop') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(250, now);
+    osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+    osc.frequency.exponentialRampToValueAtTime(300, now + 0.2);
+    g.gain.setValueAtTime(0.42, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.27);
+  } else if (id === 'bleep') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(1050, now);
+    g.gain.setValueAtTime(0.0001, now);
+    for (let i = 0; i < 3; i++) {
+      const t = now + i * 0.13;
+      g.gain.setValueAtTime(0.17, t);
+      g.gain.setValueAtTime(0.0001, t + 0.09);
+    }
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.42);
+  } else if (id === 'heartbeat') {
+    [0, 0.24].forEach((off, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(62 - i * 6, now + off);
+      osc.frequency.exponentialRampToValueAtTime(38, now + off + 0.16);
+      g.gain.setValueAtTime(0.6, now + off);
+      g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.18);
+      osc.connect(g); connectOut(g);
+      osc.start(now + off); osc.stop(now + off + 0.2);
+    });
+  } else if (id === 'notify') {
+    [1046.5, 1567.98, 1396.91].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.11);
+      g.gain.setValueAtTime(0.26, now + i * 0.11);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.3);
+      osc.connect(g); connectOut(g);
+      osc.start(now + i * 0.11); osc.stop(now + i * 0.11 + 0.32);
+    });
+  } else if (id === 'vinyl') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.exponentialRampToValueAtTime(38, now + 0.3);
+    g.gain.setValueAtTime(0.3, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.34);
+    const src = noiseSrc(0.28);
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(1600, now);
+    const ng = audioCtx.createGain();
+    ng.gain.setValueAtTime(0.22, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    src.connect(lp); lp.connect(ng); connectOut(ng);
+    src.start(now);
+  } else if (id === 'riser') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(1500, now + 0.85);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.18, now + 0.8);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.96);
+  } else if (id === 'clap') {
+    [0, 0.09, 0.17].forEach((off, i) => {
+      const src = noiseSrc(0.08);
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1400, now + off);
+      bp.Q.value = 0.8;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.35 - i * 0.05, now + off);
+      g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.07);
+      src.connect(bp); bp.connect(g); connectOut(g);
+      src.start(now + off);
+    });
+  } else if (id === 'zoom') {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1600, now);
+    osc.frequency.exponentialRampToValueAtTime(240, now + 0.15);
+    g.gain.setValueAtTime(0.3, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+    osc.connect(g); connectOut(g);
+    osc.start(now); osc.stop(now + 0.18);
+  } else if (id === 'cash') {
+    [1046.5, 1567.98].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, now + i * 0.07);
+      g.gain.setValueAtTime(0.13, now + i * 0.07);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+      osc.connect(g); connectOut(g);
+      osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.24);
+    });
+    const src = noiseSrc(0.22);
+    const hp = audioCtx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.setValueAtTime(4500, now);
+    const ng = audioCtx.createGain();
+    ng.gain.setValueAtTime(0.12, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    src.connect(hp); hp.connect(ng); connectOut(ng);
+    src.start(now);
+  } else if (id === 'buzzer') {
+    [168, 84].forEach((freq) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.16, now);
+      g.gain.setValueAtTime(0.16, now + 0.24);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.connect(g); connectOut(g);
+      osc.start(now); osc.stop(now + 0.38);
+    });
+  } else if (id === 'twinkle') {
+    [1567.98, 1975.53, 2349.32, 2793.83].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.06);
+      g.gain.setValueAtTime(0.14, now + i * 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.34);
+      osc.connect(g); connectOut(g);
+      osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.36);
+    });
   }
 }
 
@@ -1801,31 +2058,102 @@ function showToast(msg) {
 // Init UI
 
 const DECOS = [
-  { label: '🍀 클로버', text: '🍀', size: 78 },
+  /* ---------- 벡터 스티커 (캔버스 도형) ---------- */
+  { group: '✏️ 벡터 스티커 · 도형', label: '➜ 화살표', vec: 'arrow', size: 110, color: '#FFE047', stroke: '#111827' },
+  { label: '↖ 화살표 위', vec: 'arrow', vecRot: -1.02, size: 100, color: '#FFFFFF', stroke: '#111827' },
+  { label: '↘ 화살표 아래', vec: 'arrow', vecRot: 0.95, size: 100, color: '#FFE047', stroke: '#111827' },
+  { label: '⤳ 점선 화살표', vec: 'arrowDashed', size: 110, color: '#FFFFFF', stroke: '#111827' },
+  { label: '✏️ 밑줄', vec: 'underline', size: 100, color: '#FFE047' },
+  { label: '⭕ 동그라미 강조', vec: 'circle', size: 100, color: '#FF3B5C' },
+  { label: '✔ 체크', vec: 'check', size: 100, color: '#22C55E', stroke: '#111827' },
+  { label: '❤️ 하트 모양', vec: 'heart', size: 100, color: '#FF4D6D', stroke: '#5B0B2B' },
+  { label: '★ 별 모양', vec: 'star', size: 100, color: '#FFE047', stroke: '#3F2D0B' },
+  { label: '✦ 반짝이', vec: 'sparkle', size: 100, color: '#FFFFFF', stroke: '#7C3AED' },
+  { label: '💥 만화 별', vec: 'burst', size: 100, color: '#FFE033', stroke: '#111827' },
+  { label: '🎗️ 리본', vec: 'ribbon', size: 100, color: '#EF4444' },
+  { label: '〰️ 스크리블', vec: 'scribble', size: 100, color: '#FFFFFF' },
+  { label: '➖ 구분선', vec: 'line', size: 90, color: '#FFFFFF' },
+  { label: '✖ 크로스', vec: 'cross', size: 90, color: '#FF3B5C' },
+
+  /* ---------- 배지·태그 (도형 + 글자) ---------- */
+  { group: '🏷️ 배지 · 태그', label: 'NEW 배지', text: 'NEW', font: 'Bungee', size: 50, color: '#EF4444', shape: 'stamp', shapeStroke: '#EF4444' },
+  { label: 'HOT 배지', text: 'HOT', font: 'Anton', size: 54, color: '#FFFFFF', shape: 'burst', shapeFill: '#FF2D55', spikes: 12, shapeShadow: true },
+  { label: '추천 배지', text: '추천', font: 'Pretendard', weight: 800, size: 46, color: '#FFE047', shape: 'capsule', shapeFill: '#111827', shapeShadow: true },
+  { label: '필수 배지', text: '필수', font: 'BMHANNAPro', size: 48, color: '#FF3B5C', shape: 'badge', shapeStroke: '#FF3B5C', bgRadius: 10 },
+  { label: '꿀팁 배지', text: '꿀팁', font: 'GmarketSans', weight: 700, size: 44, color: '#FFFFFF', shape: 'ribbon', shapeFill: '#F59E0B', shapeShadow: true },
+  { label: '저장 배지', text: '🔖 저장', font: 'Pretendard', weight: 800, size: 44, color: '#FFFFFF', shape: 'capsule', shapeFill: '#2563EB', shapeShadow: true },
+  { label: 'SALE 배지', text: 'SALE', font: 'Bungee', size: 48, color: '#E11D48', shape: 'stamp', shapeStroke: '#E11D48' },
+  { label: '1+1 배지', text: '1+1', font: 'Anton', size: 56, color: '#111827', shape: 'burst', shapeFill: '#A3E635', shapeStroke: '#3F6212', spikes: 12, shapeShadow: true },
+  { label: '마감임박', text: '마감임박', font: 'Gasoek One', size: 42, color: '#DC2626', shape: 'stamp', shapeStroke: '#DC2626' },
+  { label: '오늘만', text: '오늘만', font: 'Jua', size: 46, color: '#FFFFFF', shape: 'ribbon', shapeFill: '#7C3AED', shapeShadow: true },
+  { label: 'SOLD OUT', text: 'SOLD OUT', font: 'Anton', size: 44, color: '#FFFFFF', shape: 'bar', shapeFill: '#111827', bgRadius: 4 },
+  { label: '리뷰 이벤트', text: '리뷰 이벤트', font: 'Pretendard', weight: 800, size: 40, color: '#831843', shape: 'capsule', shapeFill: '#FBCFE8', bgRadius: 999 },
+  { label: '광고❌ 내돈내산', text: '광고❌ 내돈내산', font: 'Pretendard', weight: 700, size: 44, color: '#111827', bg: '#FFFFFF' },
+  { label: '무료배송', text: '🚚 무료배송', font: 'Pretendard', weight: 800, size: 42, color: '#065F46', shape: 'capsule', shapeFill: '#D1FAE5', bgRadius: 999 },
+
+  /* ---------- 이모지 스티커 ---------- */
+  { group: '😍 이모지 스티커', label: '🍀 클로버', text: '🍀', size: 78 },
   { label: '⭐ 별', text: '⭐', size: 78 },
-  { label: '🐾 발자국', text: '🐾', size: 74 },
+  { label: '🌟 반짝별', text: '🌟', size: 78 },
   { label: '✨ 반짝', text: '✨', size: 78 },
-  { label: '🦋 나비', text: '🦋', size: 74 },
+  { label: '💫 뱅글별', text: '💫', size: 78 },
   { label: '💖 하트', text: '💖', size: 74 },
+  { label: '💛 하트', text: '💛', size: 74 },
+  { label: '💗 하트', text: '💗', size: 74 },
+  { label: '💘 화살하트', text: '💘', size: 74 },
+  { label: '🔥 불꽃', text: '🔥', size: 78 },
+  { label: '⚡ 번개', text: '⚡', size: 78 },
+  { label: '💥 팡', text: '💥', size: 78 },
   { label: '👑 왕관', text: '👑', size: 74 },
   { label: '🎀 리본', text: '🎀', size: 74 },
-  { label: '🔥 불꽃', text: '🔥', size: 78 },
+  { label: '🎉 파티', text: '🎉', size: 74 },
+  { label: '🎊 축하', text: '🎊', size: 74 },
+  { label: '🏆 트로피', text: '🏆', size: 74 },
+  { label: '💯 백점', text: '💯', size: 74 },
+  { label: '🐶 강아지', text: '🐶', size: 74 },
+  { label: '🐾 발바닥', text: '🐾', size: 74 },
   { label: '🐟 물고기', text: '🐟', size: 78 },
-  { label: '＼ | ／ 집중선', text: '＼  |  ／', size: 82, color: '#FFFFFF', stroke: '#111827' },
+  { label: '🦋 나비', text: '🦋', size: 74 },
+  { label: '🌸 벚꽃', text: '🌸', size: 74 },
+  { label: '🌷 튤립', text: '🌷', size: 74 },
+  { label: '🌻 해바라기', text: '🌻', size: 74 },
+  { label: '📸 카메라', text: '📸', size: 74 },
+  { label: '🎵 음표', text: '🎵', size: 74 },
+  { label: '🎶 음표2', text: '🎶', size: 74 },
+  { label: '💸 돈', text: '💸', size: 78 },
+  { label: '🛒 카트', text: '🛒', size: 74 },
+  { label: '👀 눈', text: '👀', size: 74 },
+  { label: '😭 울음', text: '😭', size: 74 },
+  { label: '🤯 충격', text: '🤯', size: 74 },
+  { label: '💡 전구', text: '💡', size: 74 },
+  { label: '📌 핀', text: '📌', size: 74 },
+  { label: '☕ 커피', text: '☕', size: 74 },
+  { label: '🍰 케이크', text: '🍰', size: 74 },
+  { label: '🎁 선물', text: '🎁', size: 74 },
+
+  /* ---------- 글자 장식 ---------- */
+  { group: '✍️ 글자 장식 스티커', label: '＼ | ／ 집중선', text: '＼  |  ／', size: 82, color: '#FFFFFF', stroke: '#111827' },
   { label: '·˚✧ 반짝줄', text: '·˚✧₊⁎⁺˳✧༚', size: 46, color: '#FFFFFF', effect: 'glow', glowColor: '#F472B6' },
+  { label: '“따옴표”', text: '짱고미', decor: 'quote', font: 'Diphylleia', size: 62, color: '#FFFFFF', stroke: '#111827' },
+  { label: '⌜코너⌟', text: '짱고미', decor: 'corner', font: 'Pretendard', weight: 700, size: 58, color: '#FFFFFF', stroke: '#111827' },
+  { label: '— 양옆 라인 —', text: '짱고미', decor: 'line', font: 'Hahmlet', weight: 700, size: 56, color: '#FFFFFF', stroke: '#111827' },
+  { label: '✨반짝 글자✨', text: '짱고미', decor: 'sparkleBig', font: 'Jua', size: 52, color: '#FFFFFF', effect: 'glow', glowColor: '#FDE047' },
   { label: '٩(ˊᗜˋ*)و', text: '٩(ˊᗜˋ*)و', size: 48, color: '#FFFFFF', stroke: '#111827' },
   { label: '(*ˊᵕˋ*)♡', text: '(*ˊᵕˋ*) ♡', size: 48, color: '#FBCFE8', stroke: '#111827' },
-  { label: '🗯️ 해보자!', text: '해보자!', size: 44, color: '#111827', bg: '#FFE033', font: 'Jua' },
-  { label: '❌ 광고X', text: '광고❌ 내돈내산', size: 52, color: '#111827', bg: '#FFFFFF', font: 'Pretendard' },
+  { label: '해보자!', text: '해보자!', size: 44, color: '#111827', bg: '#FFE033', font: 'Jua' },
+  { label: '★ SOLD ★', text: '★ SOLD ★', size: 50, color: '#FFE047', stroke: '#111827', font: 'Do Hyeon' },
+  { label: '오늘의 추천', text: '오늘의 추천', size: 46, color: '#FFFFFF', stroke: '#111827', underline: { color: '#FFE047', thickness: 0.16, style: 'wave' }, font: 'Jua' },
+  { label: '사선 하이라이트', text: '핵심만', size: 56, color: '#111827', highlight: { color: '#FFE047', style: 'slant', height: 0.92 }, font: 'Pretendard', weight: 900 },
 ];
 
 function addDecoSticker(d) {
   const id = 'sub_' + Date.now();
   const start = Number(state.currentTime.toFixed(1));
   const end = Number(Math.min(state.duration, start + 2.0).toFixed(1));
-  state.subtitles.push({
+  const sub = {
     id,
-    text: d.text,
+    text: d.text || '',
+    label: d.label || '',
     font: d.font || 'Pretendard',
     size: d.size || 72,
     color: d.color || '#FFFFFF',
@@ -1834,11 +2162,18 @@ function addDecoSticker(d) {
     effect: d.effect || 'none',
     glowColor: d.glowColor || null,
     x: 0.5,
-    y: 0.35,
+    y: d.y !== undefined ? d.y : 0.35,
     start,
     end: Math.max(start + 0.1, end),
     anim: 'pop',
+  };
+  ['weight', 'thinStroke', 'shape', 'shapeFill', 'shapeStroke', 'shapeLine', 'shapeShadow', 'spikes',
+   'vec', 'vecRot', 'decor', 'underline', 'highlight', 'doubleStroke', 'pixelShadow', 'gradient',
+   'extrude', 'hardShadow', 'bgRadius', 'accentColor'].forEach(k => {
+    if (d[k] === undefined) return;
+    sub[k] = (d[k] && typeof d[k] === 'object') ? Object.assign({}, d[k]) : d[k];
   });
+  state.subtitles.push(sub);
   selectSubtitle(id);
   renderChips();
   render();
@@ -2875,11 +3210,15 @@ function refreshPresetCards() {
 }
 function loadPresetFonts() {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
-  const fams = new Set(STYLE_PRESETS.map(p => p.font));
+  const fams = new Map();
+  STYLE_PRESETS.forEach(p => {
+    const txt = p.sampleText || p.sample || '짱고미';
+    if (!fams.has(p.font)) fams.set(p.font, txt);
+  });
   const jobs = [];
-  fams.forEach(f => {
+  fams.forEach((txt, f) => {
     const meta = FONTS.find(x => x.family === f);
-    jobs.push(document.fonts.load(`${meta ? meta.weight : 700} 64px "${f}"`).catch(() => {}));
+    jobs.push(document.fonts.load(`${meta ? meta.weight : 700} 64px "${f}"`, txt).catch(() => {}));
   });
   return Promise.all(jobs);
 }
@@ -2946,7 +3285,15 @@ function initUI() {
   });
 
   const decoGrid = document.getElementById('decoGrid');
+  let decoGroup = '';
   DECOS.forEach(d => {
+    if (d.group && d.group !== decoGroup) {
+      decoGroup = d.group;
+      const h = document.createElement('div');
+      h.style.cssText = 'width:100%; margin:6px 0 1px; font-size:11px; font-weight:800; color:#94a3b8; letter-spacing:0.2px;';
+      h.textContent = d.group;
+      decoGrid.appendChild(h);
+    }
     const b = document.createElement('button');
     b.className = 'tl-chip';
     b.style.fontSize = '12.5px';
@@ -3133,7 +3480,7 @@ function addSubtitleWithFrame(frame) {
   const end = Number(Math.min(state.duration, start + 2.0).toFixed(1));
   const sub = {
     id,
-    text: frame.sampleText || frame.preview || '여기에 글자를 입력하세요',
+    text: frame.sampleText || frame.sample || frame.preview || '여기에 글자를 입력하세요',
     x: 0.5,
     y: (typeof frame.y === 'number') ? frame.y : 0.22,
     start,
@@ -4230,7 +4577,7 @@ function renderChips() {
   state.subtitles.forEach((s, idx) => {
     const wrap = document.createElement('span');
     wrap.className = 'tl-chip' + (s.id === state.selectedSubId ? ' active' : '');
-    const shortTxt = (s.text || '빈 자막').replace(/\n/g, ' ').slice(0, 10);
+    const shortTxt = (s.vec ? (s.label || '도형 스티커') : (s.text || '빈 자막')).replace(/\n/g, ' ').slice(0, 10);
     const lbl = document.createElement('span');
     lbl.textContent = `${idx + 1}. ${shortTxt} (${s.start}~${s.end}s)`;
     lbl.onclick = () => {
@@ -4910,8 +5257,9 @@ function render(forExport = false) {
    스타일 렌더 헬퍼: 도형·그라데이션·입체·하드섀도우·장식
    ========================================================== */
 function subFontWeight(sub) {
+  if (sub.weight) return sub.weight;
   const m = FONTS.find(f => f.family === sub.font);
-  return m ? m.weight : (sub.weight || 700);
+  return m ? m.weight : 700;
 }
 function subFontStr(sub, size, weight) {
   const w = weight || subFontWeight(sub);
@@ -5020,7 +5368,58 @@ function subShapePad(sub) {
   if (shape === 'postit') return { x: Math.max(size * 0.48, 16), y: Math.max(size * 0.38, 12) };
   if (shape === 'cloud') return { x: Math.max(size * 0.72, 22), y: Math.max(size * 0.55, 16) };
   if (shape === 'bar') return { x: Math.max(size * 0.55, 20), y: Math.max(size * 0.30, 10) };
+  if (shape === 'ribbon') return { x: Math.max(size * 1.05, 30), y: Math.max(size * 0.34, 12) };
+  if (shape === 'pixel') return { x: Math.max(size * 0.64, 18), y: Math.max(size * 0.44, 14) };
+  if (shape === 'glass') return { x: Math.max(size * 0.70, 20), y: Math.max(size * 0.44, 14) };
+  if (shape === 'stamp') return { x: Math.max(size * 0.76, 22), y: Math.max(size * 0.46, 16) };
+  if (shape === 'slant') return { x: Math.max(size * 0.62, 18), y: Math.max(size * 0.30, 10) };
+  if (shape === 'oval') return { x: Math.max(size * 0.78, 24), y: Math.max(size * 0.52, 18) };
   return { x: Math.max(size * 0.55, 16), y: Math.max(size * 0.30, 10) };
+}
+function pathRibbon(c, x, y, w, h) {
+  const n = Math.min(h * 0.36, w * 0.12);
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(x + w, y);
+  c.lineTo(x + w - n, y + h / 2);
+  c.lineTo(x + w, y + h);
+  c.lineTo(x, y + h);
+  c.lineTo(x + n, y + h / 2);
+  c.closePath();
+}
+function pathPixel(c, x, y, w, h, size) {
+  const s = Math.max(3, Math.min(size * 0.17, h * 0.24));
+  c.beginPath();
+  c.moveTo(x + s * 2, y);
+  c.lineTo(x + w - s * 2, y);
+  c.lineTo(x + w - s * 2, y + s);
+  c.lineTo(x + w - s, y + s);
+  c.lineTo(x + w - s, y + s * 2);
+  c.lineTo(x + w, y + s * 2);
+  c.lineTo(x + w, y + h - s * 2);
+  c.lineTo(x + w - s, y + h - s * 2);
+  c.lineTo(x + w - s, y + h - s);
+  c.lineTo(x + w - s * 2, y + h - s);
+  c.lineTo(x + w - s * 2, y + h);
+  c.lineTo(x + s * 2, y + h);
+  c.lineTo(x + s * 2, y + h - s);
+  c.lineTo(x + s, y + h - s);
+  c.lineTo(x + s, y + h - s * 2);
+  c.lineTo(x, y + h - s * 2);
+  c.lineTo(x, y + s * 2);
+  c.lineTo(x + s, y + s * 2);
+  c.lineTo(x + s, y + s);
+  c.lineTo(x + s * 2, y + s);
+  c.closePath();
+}
+function pathSlant(c, x, y, w, h, size) {
+  const k = Math.max(6, size * 0.22);
+  c.beginPath();
+  c.moveTo(x + k, y);
+  c.lineTo(x + w + k * 0.35, y);
+  c.lineTo(x + w - k * 0.35, y + h);
+  c.lineTo(x, y + h);
+  c.closePath();
 }
 function drawSubShape(c, sub, x, y, w, h) {
   const shape = sub.shape || 'none';
@@ -5049,6 +5448,14 @@ function drawSubShape(c, sub, x, y, w, h) {
     else if (shape === 'tape') pathTape(c, x, y, w, h);
     else if (shape === 'postit') pathPostit(c, x, y, w, h, Math.max(10, size * 0.45));
     else if (shape === 'cloud') pathCloud(c, x, y, w, h);
+    else if (shape === 'ribbon') pathRibbon(c, x, y, w, h);
+    else if (shape === 'pixel') pathPixel(c, x, y, w, h, size);
+    else if (shape === 'slant') pathSlant(c, x, y, w, h, size);
+    else if (shape === 'glass' || shape === 'stamp') pathRoundRect(c, x, y, w, h, Math.min(R, size * 0.32));
+    else if (shape === 'oval') {
+      c.beginPath();
+      c.ellipse(x + w / 2, y + h / 2, Math.max(2, w / 2), Math.max(2, h / 2), -0.02, 0, Math.PI * 2);
+    }
     else pathRoundRect(c, x, y, w, h, R);
   };
   c.save();
@@ -5066,6 +5473,39 @@ function drawSubShape(c, sub, x, y, w, h) {
     c.translate(x + w / 2, y + h / 2);
     c.rotate(-0.03);
     c.translate(-(x + w / 2), -(y + h / 2));
+  }
+  /* 스탬프·동그라미 강조는 채우지 않고 테두리만 (shapeFill을 주면 채움) */
+  if (shape === 'stamp' || shape === 'oval') {
+    buildPath();
+    if (sub.shapeFill) {
+      c.fillStyle = sub.shapeFill;
+      c.fill();
+    }
+    c.lineWidth = Math.max(3, lw);
+    c.strokeStyle = stroke || fill;
+    c.lineJoin = 'round';
+    c.stroke();
+    if (shape === 'stamp') {
+      const g2 = Math.max(5, size * 0.17);
+      c.save();
+      c.setLineDash([Math.max(6, size * 0.18), Math.max(5, size * 0.12)]);
+      c.lineWidth = Math.max(2, size * 0.045);
+      c.strokeStyle = stroke || fill;
+      pathRoundRect(c, x + g2, y + g2, Math.max(2, w - g2 * 2), Math.max(2, h - g2 * 2), Math.min(R, size * 0.2));
+      c.stroke();
+      c.restore();
+    } else {
+      c.save();
+      c.lineWidth = Math.max(2, lw * 0.45);
+      c.strokeStyle = stroke || fill;
+      c.globalAlpha = 0.55;
+      c.beginPath();
+      c.ellipse(x + w / 2 + 2, y + h / 2 - 2, Math.max(2, w / 2 - 1), Math.max(2, h / 2 - 1), 0.02, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
+    c.restore();
+    return;
   }
   if (shape === 'doublebox') {
     buildPath();
@@ -5090,6 +5530,51 @@ function drawSubShape(c, sub, x, y, w, h) {
       c.lineJoin = 'round';
       c.stroke();
     }
+  }
+  if (shape === 'ribbon') {
+    buildPath();
+    const g = c.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, 'rgba(255,255,255,0.18)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.16)');
+    c.fillStyle = g;
+    c.fill();
+  }
+  if (shape === 'glass') {
+    pathRoundRect(c, x, y, w, h, Math.min(R, size * 0.32));
+    const g = c.createLinearGradient(0, y, 0, y + h * 0.62);
+    g.addColorStop(0, 'rgba(255,255,255,0.38)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g;
+    c.fill();
+    c.save();
+    c.beginPath();
+    c.moveTo(x + Math.min(R, size * 0.3) + 4, y + 2.5);
+    c.lineTo(x + w - Math.min(R, size * 0.3) - 4, y + 2.5);
+    c.lineWidth = Math.max(1.6, size * 0.028);
+    c.strokeStyle = 'rgba(255,255,255,0.85)';
+    c.lineCap = 'round';
+    c.stroke();
+    c.restore();
+  }
+  if (shape === 'pixel') {
+    const s = Math.max(3, Math.min(size * 0.17, h * 0.24));
+    const pc = stroke || 'rgba(0,0,0,0.55)';
+    c.save();
+    c.fillStyle = pc;
+    c.globalAlpha = 0.5;
+    [[w * 0.62, h + s * 0.2, 3], [w * 0.82, h + s * 0.2, 2], [w * 0.95, h + s * 0.2, 1]].forEach(([px, py, k]) => {
+      for (let i = 0; i < k; i++) c.fillRect(x + px - i * s, y + py - i * s, s * 0.72, s * 0.72);
+    });
+    c.restore();
+  }
+  if (shape === 'slant') {
+    c.save();
+    c.globalAlpha = 0.18;
+    c.fillStyle = '#FFFFFF';
+    pathSlant(c, x, y, w, h * 0.34, size);
+    c.fill();
+    c.restore();
   }
   if (shape === 'postit') {
     const fold = Math.max(10, size * 0.45);
@@ -5124,6 +5609,15 @@ function paintTextFx(c, text, x, y, sub, fontStr, fillStyle) {
       c.fillStyle = lerpColor(ex.color2 || '#000000', ex.color1 || '#000000', t);
       c.fillText(text, x + dx * i, y + dy * i);
     }
+  } else if (sub.pixelShadow) {
+    const ps = sub.pixelShadow;
+    const steps = Math.max(2, ps.steps || 4);
+    c.save();
+    c.fillStyle = ps.color || '#111827';
+    for (let i = steps; i >= 1; i--) {
+      c.fillText(text, x + (ps.dx || 0.1) * size * (i / steps), y + (ps.dy || 0.1) * size * (i / steps));
+    }
+    c.restore();
   } else if (sub.hardShadow) {
     const hs = sub.hardShadow;
     c.save();
@@ -5146,7 +5640,18 @@ function paintTextFx(c, text, x, y, sub, fontStr, fillStyle) {
     c.shadowBlur = 22;
     c.shadowOffsetY = Math.max(4, size * 0.07);
   }
-  if (sub.stroke) {
+  if (sub.doubleStroke) {
+    const ds = sub.doubleStroke;
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    c.miterLimit = 2;
+    c.strokeStyle = ds.outer || '#111827';
+    c.lineWidth = Math.max(8, size * 0.19);
+    c.strokeText(text, x, y);
+    c.strokeStyle = ds.inner || '#FFFFFF';
+    c.lineWidth = Math.max(5, size * 0.105);
+    c.strokeText(text, x, y);
+  } else if (sub.stroke) {
     c.lineWidth = sub.thinStroke ? Math.max(2, size * 0.045) : Math.max(4, size * 0.085);
     c.lineJoin = 'round';
     c.lineCap = 'round';
@@ -5184,13 +5689,61 @@ function paintSubText(c, sub, parsedLines, cx, cy, lineHeight, totalH, o) {
     }
     const baseY = ly + (asc - desc) / 2;
     let curX = cx - totalLineW / 2;
+    /* 글자 뒤 하이라이트 바 (사선 · 박스) */
+    if (sub.highlight) {
+      const hl = sub.highlight;
+      const hh = sub.size * (hl.height || 0.9);
+      const hx = curX - sub.size * 0.14;
+      const hw = totalLineW + sub.size * 0.28;
+      const hy = baseY - asc * 0.88;
+      c.save();
+      c.fillStyle = hl.color || '#FFE047';
+      if (hl.style === 'slant') {
+        const k = sub.size * 0.22;
+        c.beginPath();
+        c.moveTo(hx + k, hy);
+        c.lineTo(hx + hw + k * 0.3, hy);
+        c.lineTo(hx + hw - k * 0.3, hy + hh);
+        c.lineTo(hx, hy + hh);
+        c.closePath();
+        c.fill();
+      } else {
+        roundRect(c, hx, hy, hw, hh, sub.size * 0.12);
+        c.fill();
+      }
+      c.restore();
+    }
     if (sub.underline) {
+      const us = sub.underline.style || 'marker';
       const uh = Math.max(3, (sub.underline.thickness || 0.5) * sub.size);
-      const uy = baseY - asc * 0.30;
+      const uw = totalLineW + sub.size * 0.16;
+      const ux = curX - sub.size * 0.08;
       c.save();
       c.fillStyle = sub.underline.color || '#FFE033';
-      roundRect(c, curX - sub.size * 0.08, uy, totalLineW + sub.size * 0.16, uh, uh * 0.5);
-      c.fill();
+      c.strokeStyle = sub.underline.color || '#FFE033';
+      if (us === 'double') {
+        const gap = Math.max(4, sub.size * 0.16);
+        roundRect(c, ux, baseY + desc * 0.62, uw, uh, uh * 0.5); c.fill();
+        roundRect(c, ux + sub.size * 0.10, baseY + desc * 0.62 + uh + gap, uw - sub.size * 0.20, uh, uh * 0.5); c.fill();
+      } else if (us === 'wave') {
+        const amp = Math.max(3, sub.size * 0.10);
+        const y0 = baseY + desc * 0.75 + amp;
+        c.lineWidth = uh;
+        c.lineCap = 'round'; c.lineJoin = 'round';
+        c.beginPath();
+        const step = Math.max(6, sub.size * 0.16);
+        const n = Math.max(2, Math.round(uw / step));
+        for (let i = 0; i <= n; i++) {
+          const px = ux + (uw / n) * i;
+          const py = y0 + (i % 2 === 0 ? -amp : amp);
+          if (i === 0) c.moveTo(px, py); else c.quadraticCurveTo(px - (uw / n) / 2, py, px, py);
+        }
+        c.stroke();
+      } else {
+        const uy = baseY - asc * 0.30;
+        roundRect(c, ux, uy, uw, uh, uh * 0.5);
+        c.fill();
+      }
       c.restore();
     }
     toks.forEach(tok => {
@@ -5237,6 +5790,240 @@ function paintSubText(c, sub, parsedLines, cx, cy, lineHeight, totalH, o) {
       curX += tw;
     });
   });
+}
+
+/* ==========================================================
+   벡터 스티커: 글자 대신 캔버스 도형으로 그리는 스티커
+   (화살표 · 밑줄 · 동그라미 강조 · 체크 · 하트 · 별 · 반짝 · 만화 별 · 리본 · 스크리블)
+   ========================================================== */
+function pathHeart(c, cx, cy, s) {
+  c.beginPath();
+  c.moveTo(cx, cy + s * 0.72);
+  c.bezierCurveTo(cx - s * 1.15, cy + s * 0.02, cx - s * 0.62, cy - s * 0.95, cx, cy - s * 0.36);
+  c.bezierCurveTo(cx + s * 0.62, cy - s * 0.95, cx + s * 1.15, cy + s * 0.02, cx, cy + s * 0.72);
+  c.closePath();
+}
+function pathStar(c, cx, cy, s, points, innerK) {
+  const n = points || 5;
+  const ik = innerK || 0.45;
+  c.beginPath();
+  for (let i = 0; i < n * 2; i++) {
+    const ang = (Math.PI * i) / n - Math.PI / 2;
+    const r = (i % 2 === 0) ? s : s * ik;
+    const px = cx + Math.cos(ang) * r;
+    const py = cy + Math.sin(ang) * r;
+    if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+  }
+  c.closePath();
+}
+function pathSparkle4(c, cx, cy, s) {
+  c.beginPath();
+  c.moveTo(cx, cy - s);
+  c.quadraticCurveTo(cx + s * 0.16, cy - s * 0.16, cx + s, cy);
+  c.quadraticCurveTo(cx + s * 0.16, cy + s * 0.16, cx, cy + s);
+  c.quadraticCurveTo(cx - s * 0.16, cy + s * 0.16, cx - s, cy);
+  c.quadraticCurveTo(cx - s * 0.16, cy - s * 0.16, cx, cy - s);
+  c.closePath();
+}
+function drawVecSticker(c, sub, cx, cy, size) {
+  const kind = sub.vec;
+  const fill = sub.color || '#FFE047';
+  const stroke = sub.stroke || null;
+  const s = size;
+  const rot = sub.vecRot || 0;
+  const withPaint = (fn, fillIt) => {
+    c.save();
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    c.translate(cx, cy);
+    if (rot) c.rotate(rot);
+    c.translate(-cx, -cy);
+    fn();
+    c.restore();
+  };
+  const outline = (lw) => {
+    if (!stroke) return;
+    c.lineWidth = lw || Math.max(3, s * 0.11);
+    c.strokeStyle = stroke;
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    c.stroke();
+  };
+  if (kind === 'arrow') {
+    withPaint(() => {
+      /* 몸통 곡선 */
+      c.beginPath();
+      c.moveTo(cx - s * 0.95, cy + s * 0.10);
+      c.quadraticCurveTo(cx - s * 0.20, cy + s * 0.36, cx + s * 0.52, cy - s * 0.02);
+      c.lineWidth = Math.max(6, s * 0.17);
+      c.strokeStyle = fill;
+      c.lineCap = 'round';
+      c.stroke();
+      /* 화살촉 */
+      c.beginPath();
+      c.moveTo(cx + s * 0.98, cy - s * 0.24);
+      c.lineTo(cx + s * 0.24, cy - s * 0.58);
+      c.lineTo(cx + s * 0.44, cy + s * 0.30);
+      c.closePath();
+      c.fillStyle = fill;
+      c.fill();
+      outline(Math.max(3, s * 0.06));
+    });
+  } else if (kind === 'underline') {
+    withPaint(() => {
+      c.beginPath();
+      c.moveTo(cx - s * 0.92, cy + s * 0.06);
+      c.quadraticCurveTo(cx - s * 0.2, cy - s * 0.26, cx + s * 0.94, cy - s * 0.02);
+      c.lineWidth = Math.max(7, s * 0.22);
+      c.strokeStyle = fill;
+      c.lineCap = 'round';
+      c.stroke();
+      c.beginPath();
+      c.moveTo(cx - s * 0.62, cy + s * 0.34);
+      c.quadraticCurveTo(cx + s * 0.02, cy + s * 0.12, cx + s * 0.66, cy + s * 0.24);
+      c.lineWidth = Math.max(4, s * 0.10);
+      c.strokeStyle = fill;
+      c.stroke();
+    });
+  } else if (kind === 'circle') {
+    withPaint(() => {
+      c.lineWidth = Math.max(6, s * 0.13);
+      c.strokeStyle = fill;
+      c.beginPath();
+      c.ellipse(cx, cy, s * 1.02, s * 0.66, -0.03, 0, Math.PI * 2);
+      c.stroke();
+      c.globalAlpha = 0.6;
+      c.lineWidth = Math.max(3, s * 0.07);
+      c.beginPath();
+      c.ellipse(cx + s * 0.05, cy - s * 0.03, s * 1.08, s * 0.70, 0.04, 0.35, Math.PI * 1.75);
+      c.stroke();
+    });
+  } else if (kind === 'check') {
+    withPaint(() => {
+      c.beginPath();
+      c.moveTo(cx - s * 0.72, cy + s * 0.04);
+      c.lineTo(cx - s * 0.16, cy + s * 0.56);
+      c.lineTo(cx + s * 0.80, cy - s * 0.62);
+      c.lineWidth = Math.max(8, s * 0.26);
+      c.strokeStyle = fill;
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      c.stroke();
+      if (stroke) {
+        c.lineWidth = Math.max(4, s * 0.08);
+        c.strokeStyle = stroke;
+        c.stroke();
+      }
+    });
+  } else if (kind === 'heart') {
+    withPaint(() => {
+      pathHeart(c, cx, cy, s * 0.9);
+      c.fillStyle = fill;
+      c.fill();
+      outline(Math.max(4, s * 0.10));
+    });
+  } else if (kind === 'star') {
+    withPaint(() => {
+      pathStar(c, cx, cy, s * 0.95, 5, 0.46);
+      c.fillStyle = fill;
+      c.fill();
+      outline(Math.max(4, s * 0.10));
+    });
+  } else if (kind === 'sparkle') {
+    withPaint(() => {
+      c.fillStyle = fill;
+      [[0, 0, 1], [0.86, -0.62, 0.44], [-0.82, 0.56, 0.36]].forEach(([dx, dy, k]) => {
+        pathSparkle4(c, cx + s * dx, cy + s * dy, s * k);
+        c.fill();
+        if (stroke) { c.lineWidth = Math.max(2, s * 0.05); c.strokeStyle = stroke; c.stroke(); }
+      });
+    });
+  } else if (kind === 'burst') {
+    withPaint(() => {
+      pathBurst(c, cx, cy, s * 1.02, s * 0.84, sub.spikes || 12);
+      c.fillStyle = fill;
+      c.fill();
+      outline(Math.max(4, s * 0.08));
+    });
+  } else if (kind === 'ribbon') {
+    withPaint(() => {
+      const w = s * 2.0, h = s * 0.62;
+      const x = cx - w / 2, y = cy - h / 2;
+      pathRibbon(c, x, y, w, h);
+      c.fillStyle = fill;
+      c.fill();
+      outline(Math.max(3, s * 0.05));
+      /* 양끝 접힌 그림자 */
+      c.save();
+      c.globalAlpha = 0.22;
+      c.fillStyle = '#000000';
+      const n = Math.min(h * 0.36, w * 0.12);
+      c.beginPath();
+      c.moveTo(x, y); c.lineTo(x + n, y + h / 2); c.lineTo(x + n, y + h * 0.30); c.closePath(); c.fill();
+      c.beginPath();
+      c.moveTo(x + w, y); c.lineTo(x + w - n, y + h / 2); c.lineTo(x + w - n, y + h * 0.30); c.closePath(); c.fill();
+      c.restore();
+    });
+  } else if (kind === 'scribble') {
+    withPaint(() => {
+      c.beginPath();
+      c.moveTo(cx - s * 0.9, cy + s * 0.1);
+      const n = 8;
+      for (let i = 1; i <= n; i++) {
+        const px = cx - s * 0.9 + (s * 1.8) * (i / n);
+        const py = cy + (i % 2 === 0 ? s * 0.22 : -s * 0.22);
+        c.lineTo(px, py);
+      }
+      c.lineWidth = Math.max(4, s * 0.11);
+      c.strokeStyle = fill;
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.stroke();
+    });
+  } else if (kind === 'line') {
+    withPaint(() => {
+      c.beginPath();
+      c.moveTo(cx - s * 0.95, cy);
+      c.lineTo(cx + s * 0.95, cy);
+      c.lineWidth = Math.max(4, s * 0.12);
+      c.strokeStyle = fill;
+      c.lineCap = 'round';
+      c.stroke();
+      if (stroke) { c.lineWidth = Math.max(2, s * 0.03); c.strokeStyle = stroke; c.stroke(); }
+    });
+  } else if (kind === 'arrowDashed') {
+    withPaint(() => {
+      c.save();
+      c.setLineDash([Math.max(8, s * 0.20), Math.max(7, s * 0.14)]);
+      c.beginPath();
+      c.moveTo(cx - s * 0.95, cy + s * 0.30);
+      c.quadraticCurveTo(cx + s * 0.05, cy + s * 0.34, cx + s * 0.58, cy - s * 0.10);
+      c.lineWidth = Math.max(6, s * 0.15);
+      c.strokeStyle = fill;
+      c.lineCap = 'round';
+      c.stroke();
+      c.restore();
+      c.beginPath();
+      c.moveTo(cx + s * 0.98, cy - s * 0.30);
+      c.lineTo(cx + s * 0.30, cy - s * 0.56);
+      c.lineTo(cx + s * 0.46, cy + s * 0.22);
+      c.closePath();
+      c.fillStyle = fill;
+      c.fill();
+    });
+  } else if (kind === 'cross') {
+    withPaint(() => {
+      c.lineWidth = Math.max(6, s * 0.16);
+      c.strokeStyle = fill;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(cx - s * 0.45, cy - s * 0.45);
+      c.lineTo(cx + s * 0.45, cy + s * 0.45);
+      c.moveTo(cx + s * 0.45, cy - s * 0.45);
+      c.lineTo(cx - s * 0.45, cy + s * 0.45);
+      c.stroke();
+    });
+  }
 }
 
 function drawSubtitle(sub, isSelected) {
@@ -5414,8 +6201,37 @@ function drawSubtitle(sub, isSelected) {
 
   const fw = subFontWeight(sub);
   if (document.fonts && document.fonts.check && !document.fonts.check(`${fw} 48px "${sub.font}"`)) {
-    document.fonts.load(`${fw} 48px "${sub.font}"`).then(() => render()).catch(() => {});
+    document.fonts.load(`${fw} 48px "${sub.font}"`, textToDraw || '짱고미').then(() => render()).catch(() => {});
   }
+
+  /* 벡터 스티커는 글자 대신 도형으로 그린다 */
+  if (sub.vec) {
+    drawVecSticker(ctx, sub, cx, cy, sub.size || 120);
+    if (isSelected) {
+      const wideVec = (sub.vec === 'arrow' || sub.vec === 'arrowDashed' || sub.vec === 'underline' || sub.vec === 'ribbon' || sub.vec === 'scribble' || sub.vec === 'circle' || sub.vec === 'line');
+      const half = (sub.size || 120) * (wideVec ? 1.12 : 0.95);
+      sub._box = { x: (cx - half) / W, y: (cy - half) / H, w: (half * 2) / W, h: (half * 2) / H };
+      ctx.strokeStyle = '#FFE033';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 6]);
+      ctx.strokeRect(cx - half, cy - half, half * 2, half * 2);
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#FFE033';
+      ctx.beginPath();
+      ctx.arc(cx + half, cy + half, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#111827';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '700 20px sans-serif';
+      ctx.fillText('⤢', cx + half, cy + half + 1);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+    }
+    ctx.restore();
+    return;
+  }
+
   const fontStr = subFontStr(sub, sub.size, fw);
   ctx.font = fontStr;
   ctx.textBaseline = 'middle';
@@ -5493,7 +6309,7 @@ function drawPresetCard(cv, p) {
   const c = cv.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, w, h);
-  const rawTxt = p.sampleText || p.preview || '짱고미';
+  const rawTxt = p.sampleText || p.sample || p.preview || '짱고미';
   const deco = p.decor && DECOR_MAP[p.decor];
   const txt = deco ? (deco.pre + rawTxt + deco.post) : rawTxt;
   const sub = Object.assign({}, p);
@@ -5505,14 +6321,16 @@ function drawPresetCard(cv, p) {
   const padR = subShapePad(Object.assign({}, sub, { size: 100 }));
   const padYr = padR.y / 100, padXr = padR.x / 100;
   const tailK = (sub.shape === 'bubble') ? 0.6 : ((sub.shape === 'cloud') ? 0.55 : 0);
-  const strokeK = sub.stroke ? (sub.thinStroke ? 0.16 : 0.30) : 0;
+  const strokeK = sub.doubleStroke ? 0.36 : (sub.stroke ? (sub.thinStroke ? 0.16 : 0.30) : 0);
+  const blurK = sub.pixelShadow ? Math.abs(sub.pixelShadow.dx || 0.1) : 0;
+  const hlK = sub.highlight ? 0.1 : 0;
   const exDx = sub.extrude ? Math.abs((sub.extrude.dx || 0) * sub.extrude.depth) : 0;
   const exDy = sub.extrude ? Math.abs((sub.extrude.dy || 0.06) * sub.extrude.depth) : 0;
   const shDx = sub.hardShadow ? Math.abs(sub.hardShadow.dx || 0) : 0;
   const shDy = sub.hardShadow ? Math.abs(sub.hardShadow.dy || 0) : 0;
   const glowK = (sub.effect === 'glow') ? 0.22 : 0;
-  const hFit = (h - 10) / (1.28 + 2 * padYr + tailK + Math.max(exDy, shDy) + glowK);
-  const wFit = (w - 16) / Math.max(0.6, w100 + 2 * padXr + strokeK + Math.max(exDx, shDx) + glowK);
+  const hFit = (h - 10) / (1.28 + 2 * padYr + tailK + Math.max(exDy, shDy, blurK) + glowK + hlK);
+  const wFit = (w - 16) / Math.max(0.6, w100 + 2 * padXr + strokeK + Math.max(exDx, shDx, blurK) + glowK + hlK);
   let size = Math.max(9, Math.min(hFit, wFit) * 0.96);
   sub.size = size;
   const lines = txt.split('\n');
@@ -5542,7 +6360,7 @@ function drawPresetCard(cv, p) {
   const by = cy - totalH / 2 - pad.y;
   const bw = maxW + pad.x * 2;
   const bh = totalH + pad.y * 2;
-  const hasShapeFill = (sub.shape !== 'none' && sub.shape !== 'badge' && sub.shape !== 'doublebox' && (sub.shapeFill || sub.bg));
+  const hasShapeFill = (sub.shape !== 'none' && sub.shape !== 'badge' && sub.shape !== 'doublebox' && sub.shape !== 'stamp' && sub.shape !== 'oval' && (sub.shapeFill || sub.bg));
   const firstCol = sub.gradient ? sub.gradient[0] : (sub.color || '#FFFFFF');
   const darkText = colorLum(firstCol) < 0.55;
   const lightStroke = sub.stroke && colorLum(sub.stroke) > 0.8;
