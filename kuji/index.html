@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>🎟️ 럭키 쿠지 뽑기판</title>
+  <title>💖 예린이 & 진형이의 럭키 쿠지</title>
   <style>
     :root {
       --bg: #fff6f2;
@@ -157,9 +157,30 @@
       gap: 6px;
     }
 
+    .hero-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .hero-chars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .hero-chars img {
+      height: 68px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(102, 52, 68, 0.14));
+    }
+
     .tier-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
       gap: 8px;
     }
 
@@ -472,9 +493,25 @@
       font-weight: 800;
     }
 
+    .kuji-reveal-char {
+      height: 76px;
+      width: auto;
+      object-fit: contain;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.12));
+    }
+
+    .kuji-cover-char {
+      height: 62px;
+      width: auto;
+      object-fit: contain;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.18));
+    }
+
     .kuji-reveal-rank {
       font-family: "Jua", sans-serif;
-      font-size: 46px;
+      font-size: 36px;
       line-height: 1.05;
       margin: 0;
     }
@@ -617,9 +654,15 @@
     <!-- Hero -->
     <section class="hero">
       <div class="hero-top">
-        <div>
-          <h1 class="title" id="boardTitle">🎟️ 럭키 쿠지 뽑기판</h1>
-          <p class="subtitle" id="boardSub">원하는 번호를 눌러서 종이를 뜯어보세요!</p>
+        <div class="hero-banner">
+          <div class="hero-chars">
+            <img src="char_girl.png" alt="예린이 캐릭터" />
+            <img src="char_boy.png" alt="진형이 캐릭터" />
+          </div>
+          <div>
+            <h1 class="title" id="boardTitle">💖 진형이를 위한 예린이 럭키 쿠지</h1>
+            <p class="subtitle" id="boardSub">원하는 번호를 눌러서 종이를 뜯어보세요!</p>
+          </div>
         </div>
         <div class="top-actions">
           <button class="icon-btn" id="btnSound" title="효과음">🔊</button>
@@ -683,11 +726,13 @@
       <div style="font-size: 13px; font-weight: 800; color: var(--muted);" id="modalTicketNo">NO. 01</div>
       <div class="kuji-paper" id="kujiPaper">
         <div class="kuji-cover" id="kujiCover">
+          <img class="kuji-cover-char" src="char_boy.png" alt="캐릭터" />
           <div class="kuji-cover-num" id="coverNum">NO. 01</div>
           <div class="kuji-cover-hint">👆 탭해서 뜯기!</div>
         </div>
+        <img class="kuji-reveal-char" id="revealChar" src="char_girl.png" alt="당첨 캐릭터" />
         <h3 class="kuji-reveal-rank" id="revealRank">A상</h3>
-        <div class="kuji-reveal-prize" id="revealPrize">A상</div>
+        <div class="kuji-reveal-prize" id="revealPrize">예린이 요리</div>
         <div class="kuji-reveal-sub" id="revealSub">축하해요!</div>
       </div>
       <button class="btn-primary" style="width: 100%;" id="btnClosePeel">확인</button>
@@ -737,19 +782,19 @@
 
   <script>
     const DEFAULT_CONFIG = {
-      title: "🎟️ 럭키 쿠지 뽑기판",
+      title: "💖 진형이를 위한 예린이 럭키 쿠지",
       tiers: [
-        { rank: "A상", count: 1,  label: "A상", color: "#e69f00", bg: "#fff4cf", text: "#7a4f00", big: true },
-        { rank: "B상", count: 2,  label: "B상", color: "#ff3b7f", bg: "#ffe3ee", text: "#961142", big: true },
-        { rank: "C상", count: 3,  label: "C상", color: "#8a5cf6", bg: "#efe8ff", text: "#49249e", big: true },
-        { rank: "D상", count: 8,  label: "D상", color: "#1994d6", bg: "#e2f5ff", text: "#0c567d", big: false },
-        { rank: "E상", count: 15, label: "E상", color: "#1aa874", bg: "#e1faef", text: "#0e5e40", big: false },
-        { rank: "F상", count: 25, label: "F상", color: "#e6a817", bg: "#fff7db", text: "#7c5800", big: false },
-        { rank: "G상", count: 36, label: "G상", color: "#7c727a", bg: "#f2eef0", text: "#4f464d", big: false },
+        { rank: "A상", count: 1,  label: "예린이 요리", color: "#e69f00", bg: "#fff4cf", text: "#7a4f00", big: true, char: "char_girl.png" },
+        { rank: "B상", count: 2,  label: "예린이 뽀뽀", color: "#ff3b7f", bg: "#ffe3ee", text: "#961142", big: true, char: "char_girl.png" },
+        { rank: "C상", count: 3,  label: "예린이 허그", color: "#8a5cf6", bg: "#efe8ff", text: "#49249e", big: true, char: "char_girl.png" },
+        { rank: "D상", count: 8,  label: "진형이가 요리하기", color: "#1994d6", bg: "#e2f5ff", text: "#0c567d", big: false, char: "char_boy.png" },
+        { rank: "E상", count: 15, label: "진형이가 예린이 1억 주기", color: "#1aa874", bg: "#e1faef", text: "#0e5e40", big: false, char: "char_boy.png" },
+        { rank: "F상", count: 25, label: "F상", color: "#e6a817", bg: "#fff7db", text: "#7c5800", big: false, char: "char_girl.png" },
+        { rank: "G상", count: 36, label: "G상", color: "#7c727a", bg: "#f2eef0", text: "#4f464d", big: false, char: "char_boy.png" },
       ]
     };
 
-    const STORAGE_KEY = "yelin_kuji_state_v1";
+    const STORAGE_KEY = "yelin_kuji_state_v2";
     let state = null;
     let fastMode = false;
     let soundOn = true;
@@ -1062,6 +1107,7 @@
       const rRank = document.getElementById("revealRank");
       rRank.textContent = tier.rank;
       rRank.style.color = tier.color;
+      document.getElementById("revealChar").src = tier.char || "char_girl.png";
       document.getElementById("revealPrize").textContent = tier.label !== tier.rank ? tier.label : `${tier.rank} 당첨!`;
       document.getElementById("revealSub").textContent = tier.big ? "🎊 대박! 상위권 당첨이에요!" : "다음 뽑기도 파이팅!";
 
