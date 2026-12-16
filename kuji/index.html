@@ -3,20 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>💖 예린이 & 진형이의 럭키 쿠지</title>
+  <title>🎟️ 진형이를 위한 예린이 럭키 쿠지</title>
   <style>
     :root {
-      --bg: #fff6f2;
-      --bg-card: #ffffff;
-      --ink: #2b2129;
-      --muted: #84747e;
-      --line: #f0dfd9;
-      --accent: #ff4d79;
-      --accent-soft: #ffe5ec;
-      --gold: #f5b700;
-      --ticket-bg: #fff3d6;
-      --ticket-edge: #ecd095;
-      --shadow: 0 8px 24px rgba(102, 52, 68, 0.08);
+      --bg: #151923;
+      --panel: #1f2534;
+      --panel-2: #283044;
+      --border: #38435c;
+      --orange: #ff7a29;
+      --orange-glow: rgba(255, 122, 41, 0.32);
+      --gold: #ffc145;
+      --ink: #f5f7fc;
+      --muted: #98a4be;
     }
 
     * {
@@ -34,10 +32,10 @@
     }
 
     body {
-      padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
+      padding: 14px 12px calc(38px + env(safe-area-inset-bottom));
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(255, 166, 193, 0.22) 0, transparent 36%),
-        radial-gradient(circle at 88% 16%, rgba(255, 214, 102, 0.22) 0, transparent 34%);
+        radial-gradient(circle at 18% 10%, rgba(255, 122, 41, 0.14) 0, transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(92, 124, 250, 0.12) 0, transparent 40%);
     }
 
     .wrap {
@@ -45,39 +43,58 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     /* Header */
     .hero {
-      background: var(--bg-card);
-      border: 2px solid var(--line);
-      border-radius: 22px;
-      padding: 16px 16px 14px;
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
+      background: var(--panel);
+      border: 2px solid var(--orange);
+      border-radius: 20px;
+      padding: 14px 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255,122,41,0.15);
     }
 
     .hero-top {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
+    .hero-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hero-chars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .hero-chars img {
+      height: 58px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
+    }
+
     .title {
       font-family: "Jua", "Pretendard", sans-serif;
-      font-size: 23px;
-      line-height: 1.25;
+      font-size: 20px;
+      line-height: 1.22;
       margin: 0;
-      color: var(--ink);
+      color: #fff;
       word-break: keep-all;
     }
 
     .subtitle {
       margin: 4px 0 0;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
     }
 
@@ -88,10 +105,10 @@
     }
 
     .icon-btn {
-      border: 1.5px solid var(--line);
-      background: #fff;
+      border: 1.5px solid var(--border);
+      background: var(--panel-2);
       color: var(--ink);
-      border-radius: 12px;
+      border-radius: 11px;
       padding: 7px 10px;
       font-size: 13px;
       font-weight: 700;
@@ -99,45 +116,44 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: transform 0.12s ease, background 0.12s ease;
     }
 
-    .icon-btn:active {
-      transform: scale(0.95);
-    }
+    .icon-btn:active { transform: scale(0.95); }
 
     .progress-row {
-      margin-top: 12px;
+      margin-top: 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
+      color: #d6def0;
     }
 
     .progress-bar {
       margin-top: 6px;
-      height: 9px;
-      background: #f6e8e2;
+      height: 8px;
+      background: #121620;
       border-radius: 999px;
       overflow: hidden;
+      border: 1px solid var(--border);
     }
 
     .progress-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #ff6b95, #ffb703);
+      background: linear-gradient(90deg, #ff7a29, #ffc145);
       border-radius: 999px;
       transition: width 0.3s ease;
     }
 
-    /* Prize Board */
+    /* Cards */
     .section-card {
-      background: var(--bg-card);
-      border: 2px solid var(--line);
-      border-radius: 20px;
-      padding: 14px;
-      box-shadow: var(--shadow);
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 13px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
     }
 
     .section-head {
@@ -149,54 +165,35 @@
     }
 
     .section-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       margin: 0;
+      color: #fff;
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .hero-banner {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-
-    .hero-chars {
-      display: flex;
-      align-items: flex-end;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .hero-chars img {
-      height: 68px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 3px 6px rgba(102, 52, 68, 0.14));
-    }
-
+    /* Prize Status Grid */
     .tier-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 7px;
     }
 
     .tier-chip {
-      border-radius: 14px;
-      padding: 9px 10px;
-      border: 1.5px solid rgba(0,0,0,0.06);
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: var(--panel-2);
+      border: 1.5px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      transition: opacity 0.2s ease, transform 0.15s ease;
+      gap: 4px;
+      transition: opacity 0.2s ease;
     }
 
     .tier-chip.sold-out {
-      opacity: 0.42;
-      filter: grayscale(0.5);
+      opacity: 0.38;
     }
 
     .tier-chip-top {
@@ -208,9 +205,9 @@
 
     .tier-badge {
       font-family: "Jua", "Pretendard", sans-serif;
-      font-size: 14px;
-      padding: 2px 7px;
-      border-radius: 8px;
+      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: 7px;
       color: #fff;
       font-weight: 700;
     }
@@ -218,19 +215,19 @@
     .tier-count {
       font-size: 12px;
       font-weight: 800;
-      color: var(--ink);
+      color: #dce4f5;
     }
 
     .tier-name {
       font-size: 12px;
       font-weight: 600;
-      color: var(--ink);
+      color: #eef2fb;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Quick Controls */
+    /* Controls */
     .controls-bar {
       display: flex;
       flex-wrap: wrap;
@@ -246,54 +243,46 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #ff4d79, #ff7aa2);
+      background: linear-gradient(135deg, #ff7a29, #ff5722);
       color: #fff;
       border: none;
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 10px 14px;
       font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(255, 77, 121, 0.28);
-      transition: transform 0.12s ease;
+      box-shadow: 0 4px 14px var(--orange-glow);
     }
 
     .btn-secondary {
-      background: #fff;
+      background: var(--panel-2);
       color: var(--ink);
-      border: 1.5px solid var(--line);
-      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
       padding: 10px 13px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s ease;
     }
 
-    .btn-primary:active, .btn-secondary:active {
-      transform: scale(0.96);
-    }
-
-    .btn-primary:disabled, .btn-secondary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn-primary:active, .btn-secondary:active { transform: scale(0.96); }
+    .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .toggle-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #fff7f9;
-      border: 1.5px solid #ffd5e0;
+      background: rgba(255, 122, 41, 0.14);
+      border: 1.5px solid var(--orange);
       border-radius: 999px;
       padding: 6px 11px;
       font-size: 12.5px;
       font-weight: 700;
-      color: #c23359;
+      color: #ffab73;
       cursor: pointer;
     }
 
-    /* Ticket Grid */
+    /* 3D Kuji Box Tickets Grid (matching Reel style: dark slate + orange inner rim) */
     .ticket-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -309,11 +298,11 @@
 
     .ticket {
       position: relative;
-      aspect-ratio: 1 / 1.08;
-      border-radius: 12px;
-      border: 1.5px solid #e2bc78;
-      border-bottom: 4px solid #cf9f52;
-      background: linear-gradient(160deg, #fffdf6, #ffeec7);
+      aspect-ratio: 1 / 1.12;
+      border-radius: 10px;
+      border: 2px solid #ff8c3b;
+      border-bottom: 5px solid #b85314;
+      background: linear-gradient(155deg, #3b4358, #272d3d);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -321,44 +310,57 @@
       cursor: pointer;
       user-select: none;
       transition: transform 0.14s ease, box-shadow 0.14s ease;
-      box-shadow: 0 3px 8px rgba(145, 107, 45, 0.14);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
       padding: 4px;
+    }
+
+    .ticket::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 7px;
+      border: 1px dashed rgba(255, 169, 98, 0.45);
+      pointer-events: none;
     }
 
     .ticket:hover:not(.opened) {
       transform: translateY(-2px);
-      box-shadow: 0 5px 12px rgba(255, 77, 121, 0.16);
+      box-shadow: 0 6px 16px var(--orange-glow);
     }
 
     .ticket:active:not(.opened) {
-      transform: scale(0.94);
+      transform: translateY(2px);
+      border-bottom-width: 2px;
     }
 
     .ticket-num {
       font-family: "Jua", "Pretendard", sans-serif;
       font-size: 15px;
-      color: #8c6220;
+      color: #ffd3a8;
       line-height: 1;
     }
 
     .ticket-tear {
       margin-top: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      color: #b78d46;
-      letter-spacing: 0.5px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #ff9a52;
+      letter-spacing: 0.4px;
     }
 
     .ticket.opened {
       border-style: solid;
+      border-bottom-width: 2px;
       cursor: default;
       box-shadow: none;
-      animation: popIn 0.28s cubic-bezier(0.22, 1.25, 0.36, 1);
+      animation: popIn 0.25s cubic-bezier(0.22, 1.25, 0.36, 1);
     }
+
+    .ticket.opened::before { display: none; }
 
     .ticket.opened .ticket-num {
       font-size: 10px;
-      opacity: 0.7;
+      opacity: 0.75;
       margin-bottom: 2px;
     }
 
@@ -370,7 +372,7 @@
     }
 
     @keyframes popIn {
-      0% { transform: scale(0.75) rotate(-6deg); opacity: 0.5; }
+      0% { transform: scale(0.76) rotate(-5deg); opacity: 0.5; }
       100% { transform: scale(1) rotate(0); opacity: 1; }
     }
 
@@ -397,138 +399,174 @@
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 700;
-      border: 1px solid rgba(0,0,0,0.06);
     }
 
-    /* Modal */
+    /* Modal & Real Finger-Tracking Kuji Peel */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(34, 20, 28, 0.62);
-      backdrop-filter: blur(4px);
+      background: rgba(10, 12, 18, 0.82);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 100;
     }
 
-    .modal-backdrop.show {
-      display: flex;
-    }
+    .modal-backdrop.show { display: flex; }
 
     .modal-card {
       width: 100%;
-      max-width: 360px;
-      background: #fff;
-      border-radius: 26px;
-      padding: 22px 20px 20px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+      max-width: 370px;
+      background: #1f2534;
+      border: 2px solid var(--orange);
+      border-radius: 24px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       text-align: center;
       position: relative;
-      animation: modalUp 0.22s ease;
+      animation: modalUp 0.2s ease;
     }
 
     @keyframes modalUp {
-      from { transform: translateY(18px) scale(0.95); opacity: 0; }
+      from { transform: translateY(16px) scale(0.95); opacity: 0; }
       to { transform: translateY(0) scale(1); opacity: 1; }
     }
 
-    /* Peel Ticket inside Modal */
-    .kuji-paper {
-      margin: 12px auto 16px;
+    /* 3D Kuji Box Stage (matches the Reel!) */
+    .kuji-stage {
+      margin: 10px auto 14px;
       width: 100%;
-      min-height: 170px;
+      height: 220px;
+      background: linear-gradient(170deg, #2e3547, #1c202c);
+      border: 3px solid #ff8736;
       border-radius: 18px;
-      border: 2.5px dashed #e2b857;
-      background: linear-gradient(155deg, #fffdf7, #fff1ca);
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.45), 0 12px 26px rgba(0,0,0,0.45);
       position: relative;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      cursor: pointer;
+      touch-action: none;
+      user-select: none;
     }
 
-    .kuji-cover {
+    /* Revealed Under-Layer */
+    .kuji-under {
       position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        -45deg,
-        #ff6b95,
-        #ff6b95 12px,
-        #ff82a6 12px,
-        #ff82a6 24px
-      );
+      inset: 10px;
+      border-radius: 12px;
+      background: #fff9f2;
+      border: 2.5px dashed #ff8736;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: #fff;
-      transition: transform 0.45s cubic-bezier(0.6, -0.1, 0.3, 1.1), opacity 0.4s ease;
-      z-index: 2;
-      padding: 14px;
-    }
-
-    .kuji-cover.peeled {
-      transform: translateY(-108%) rotate(-6deg);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .kuji-cover-num {
-      font-family: "Jua", sans-serif;
-      font-size: 32px;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.18);
-    }
-
-    .kuji-cover-hint {
-      margin-top: 8px;
-      background: rgba(255,255,255,0.92);
-      color: #d62d5d;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
+      padding: 12px;
+      z-index: 1;
     }
 
     .kuji-reveal-char {
-      height: 76px;
+      height: 70px;
       width: auto;
       object-fit: contain;
-      margin-bottom: 4px;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.12));
-    }
-
-    .kuji-cover-char {
-      height: 62px;
-      width: auto;
-      object-fit: contain;
-      margin-bottom: 4px;
-      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.18));
+      margin-bottom: 2px;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.14));
     }
 
     .kuji-reveal-rank {
       font-family: "Jua", sans-serif;
-      font-size: 36px;
+      font-size: 38px;
       line-height: 1.05;
       margin: 0;
     }
 
     .kuji-reveal-prize {
-      margin-top: 6px;
+      margin-top: 4px;
       font-size: 16px;
       font-weight: 800;
-      color: var(--ink);
+      color: #211c24;
       word-break: keep-all;
     }
 
     .kuji-reveal-sub {
-      margin-top: 4px;
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7d6d78;
+    }
+
+    /* Top Tear-off Flap (clips & curls 1:1 with finger X/Y!) */
+    .kuji-flap {
+      position: absolute;
+      inset: 10px;
+      border-radius: 12px;
+      background: linear-gradient(155deg, #3c455c, #2a3142);
+      border: 2.5px solid #ff8736;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      cursor: grab;
+      will-change: clip-path, transform, opacity;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    }
+
+    .kuji-flap:active { cursor: grabbing; }
+
+    .kuji-flap::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 8px;
+      border: 1.5px dashed rgba(255, 168, 98, 0.55);
+      pointer-events: none;
+    }
+
+    .kuji-cover-char {
+      height: 58px;
+      width: auto;
+      object-fit: contain;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.35));
+    }
+
+    .kuji-cover-num {
+      font-family: "Jua", sans-serif;
+      font-size: 28px;
+      color: #ffd7b3;
+    }
+
+    .kuji-cover-hint {
+      margin-top: 7px;
+      background: #ff7a29;
+      color: #fff;
+      padding: 5px 13px;
+      border-radius: 999px;
       font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(255,122,41,0.4);
+    }
+
+    /* Curled paper edge bar that moves right along the tear line */
+    .peel-fold {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 10px;
+      width: 24px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.92), rgba(220,225,235,0.75) 55%, rgba(0,0,0,0.28));
+      border-radius: 4px;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: -4px 0 12px rgba(0,0,0,0.35);
+    }
+
+    .peel-meter {
+      font-size: 12px;
+      font-weight: 700;
       color: var(--muted);
+      margin-bottom: 10px;
     }
 
     /* Multi pull modal list */
@@ -536,7 +574,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin: 14px 0 18px;
+      margin: 14px 0 16px;
       max-height: 280px;
       overflow-y: auto;
       text-align: left;
@@ -547,21 +585,20 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 12px;
-      border-radius: 14px;
+      border-radius: 12px;
       font-weight: 800;
       font-size: 14px;
     }
 
-    /* Settings Drawer */
+    /* Settings */
     .settings-box {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       text-align: left;
-      max-height: 64vh;
+      max-height: 60vh;
       overflow-y: auto;
       margin: 12px 0 14px;
-      padding-right: 2px;
     }
 
     .field-row {
@@ -571,40 +608,29 @@
     }
 
     .field-row label {
-      width: 44px;
+      width: 42px;
       font-weight: 800;
       font-size: 13px;
       flex-shrink: 0;
     }
 
-    .input-text {
-      width: 100%;
-      border: 1.5px solid var(--line);
+    .input-text, .input-num {
+      border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 13.5px;
       font-family: inherit;
-      color: var(--ink);
-      background: #fffaf8;
+      color: #fff;
+      background: var(--panel-2);
     }
 
-    .input-num {
-      width: 64px;
-      border: 1.5px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 8px;
-      font-size: 13.5px;
-      font-weight: 700;
-      text-align: center;
-      color: var(--ink);
-      background: #fffaf8;
-      flex-shrink: 0;
-    }
+    .input-text { width: 100%; }
+    .input-num { width: 62px; text-align: center; font-weight: 700; flex-shrink: 0; }
 
     .confirm-strip {
-      background: #fff2f4;
-      border: 1.5px solid #ffc6d3;
-      border-radius: 14px;
+      background: rgba(255, 77, 109, 0.14);
+      border: 1.5px solid #ff5c7c;
+      border-radius: 12px;
       padding: 10px 12px;
       margin-top: 8px;
       display: none;
@@ -612,26 +638,25 @@
       gap: 8px;
     }
 
-    .confirm-strip.show {
-      display: flex;
-    }
+    .confirm-strip.show { display: flex; }
 
     .toast {
       position: fixed;
       bottom: calc(22px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: rgba(34, 24, 30, 0.92);
+      background: #ff7a29;
       color: #fff;
       padding: 10px 16px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s ease;
       z-index: 200;
       white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
     }
 
     .toast.show {
@@ -662,12 +687,12 @@
           </div>
           <div>
             <h1 class="title" id="boardTitle">💖 진형이를 위한 예린이 럭키 쿠지</h1>
-            <p class="subtitle" id="boardSub">원하는 번호를 눌러서 종이를 뜯어보세요!</p>
+            <p class="subtitle">번호를 누르고 종이를 쭉 뜯어보세요!</p>
           </div>
         </div>
         <div class="top-actions">
           <button class="icon-btn" id="btnSound" title="효과음">🔊</button>
-          <button class="icon-btn" id="btnSettings">⚙️ 설정</button>
+          <button class="icon-btn" id="btnSettings">⚙️</button>
         </div>
       </div>
 
@@ -705,8 +730,8 @@
     <!-- 90 Ticket Grid -->
     <section class="section-card">
       <div class="section-head">
-        <h2 class="section-title">🎫 뽑기판 (번호 선택)</h2>
-        <span style="font-size: 12px; color: var(--muted); font-weight: 600;">눌러서 확인</span>
+        <h2 class="section-title">🎫 쿠지 뽑기판</h2>
+        <span style="font-size: 12px; color: var(--muted); font-weight: 600;">눌러서 뜯기</span>
       </div>
       <div class="ticket-grid" id="ticketGrid"></div>
     </section>
@@ -724,26 +749,30 @@
   <!-- Single Peel Modal -->
   <div class="modal-backdrop" id="peelModal">
     <div class="modal-card">
-      <div style="font-size: 13px; font-weight: 800; color: var(--muted);" id="modalTicketNo">NO. 01</div>
-      <div class="kuji-paper" id="kujiPaper">
-        <div class="kuji-cover" id="kujiCover">
+      <div style="font-size: 13px; font-weight: 800; color: #ffab73;" id="modalTicketNo">NO. 01</div>
+      <div class="kuji-stage" id="kujiStage">
+        <div class="kuji-under">
+          <img class="kuji-reveal-char" id="revealChar" src="char_girl.png" alt="당첨 캐릭터" />
+          <h3 class="kuji-reveal-rank" id="revealRank">A상</h3>
+          <div class="kuji-reveal-prize" id="revealPrize">예린이 요리</div>
+          <div class="kuji-reveal-sub" id="revealSub">축하해요!</div>
+        </div>
+        <div class="kuji-flap" id="kujiFlap">
           <img class="kuji-cover-char" src="char_boy.png" alt="캐릭터" />
           <div class="kuji-cover-num" id="coverNum">NO. 01</div>
-          <div class="kuji-cover-hint">👆 탭하거나 위로 슥 뜯기!</div>
+          <div class="kuji-cover-hint">👉 손가락으로 쭉 밀어서 뜯기!</div>
         </div>
-        <img class="kuji-reveal-char" id="revealChar" src="char_girl.png" alt="당첨 캐릭터" />
-        <h3 class="kuji-reveal-rank" id="revealRank">A상</h3>
-        <div class="kuji-reveal-prize" id="revealPrize">예린이 요리</div>
-        <div class="kuji-reveal-sub" id="revealSub">축하해요!</div>
+        <div class="peel-fold" id="peelFold"></div>
       </div>
-      <button class="btn-primary" style="width: 100%;" id="btnClosePeel">확인</button>
+      <div class="peel-meter" id="peelMeter">종이를 옆이나 위로 쭉 뜯어주세요!</div>
+      <button class="btn-primary" style="width: 100%;" id="btnClosePeel">바로 확인 / 닫기</button>
     </div>
   </div>
 
   <!-- Multi Pull Modal -->
   <div class="modal-backdrop" id="multiModal">
     <div class="modal-card">
-      <h3 style="margin: 0; font-family: 'Jua', sans-serif; font-size: 21px;">🎉 랜덤 뽑기 결과</h3>
+      <h3 style="margin: 0; font-family: 'Jua', sans-serif; font-size: 21px; color:#fff;">🎉 랜덤 뽑기 결과</h3>
       <div class="multi-list" id="multiList"></div>
       <button class="btn-primary" style="width: 100%;" id="btnCloseMulti">확인</button>
     </div>
@@ -753,24 +782,24 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card" style="max-width: 400px;">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h3 style="margin: 0; font-family: 'Jua', sans-serif; font-size: 20px;">⚙️ 쿠지 설정</h3>
+        <h3 style="margin: 0; font-family: 'Jua', sans-serif; font-size: 20px; color:#fff;">⚙️ 쿠지 설정</h3>
         <button class="icon-btn" id="btnCloseSettings">닫기</button>
       </div>
-      <div class="settings-box" id="settingsForm">
+      <div class="settings-box">
         <div>
-          <div style="font-size:12.5px; font-weight:800; margin-bottom:4px;">뽑기판 제목</div>
-          <input class="input-text" id="inputTitle" type="text" placeholder="예: 예린이가 준비한 럭키 쿠지 💖" />
+          <div style="font-size:12.5px; font-weight:800; margin-bottom:4px; color:#dce4f5;">뽑기판 제목</div>
+          <input class="input-text" id="inputTitle" type="text" />
         </div>
-        <div style="font-size:12.5px; font-weight:800; margin-top:4px;">등수별 경품명 & 수량</div>
+        <div style="font-size:12.5px; font-weight:800; margin-top:4px; color:#dce4f5;">등수별 경품명 & 수량</div>
         <div id="tierInputs" style="display:flex; flex-direction:column; gap:7px;"></div>
       </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
         <button class="btn-primary" id="btnSaveSettings">적용하고 새로 섞기</button>
         <button class="btn-secondary" id="btnCopyShareLink">🔗 설정 담은 공유 링크 복사</button>
-        <button class="btn-secondary" style="color:#c92a4b; border-color:#ffd0dc;" id="btnAskReset">🔄 현재 판 초기화 (다시 섞기)</button>
+        <button class="btn-secondary" style="color:#ff859d; border-color:#ff5c7c;" id="btnAskReset">🔄 현재 판 초기화 (다시 섞기)</button>
       </div>
       <div class="confirm-strip" id="confirmResetStrip">
-        <div style="font-size:12.5px; font-weight:700; color:#b42343;">뽑기 기록이 전부 지워지고 새로 섞여요. 초기화할까요?</div>
+        <div style="font-size:12.5px; font-weight:700; color:#ffb3c1;">뽑기 기록이 전부 지워지고 새로 섞여요. 초기화할까요?</div>
         <div style="display:flex; gap:6px; justify-content:flex-end;">
           <button class="icon-btn" id="btnCancelReset">취소</button>
           <button class="btn-primary" style="padding:7px 12px; font-size:12.5px;" id="btnConfirmReset">초기화하기</button>
@@ -785,21 +814,22 @@
     const DEFAULT_CONFIG = {
       title: "💖 진형이를 위한 예린이 럭키 쿠지",
       tiers: [
-        { rank: "A상", count: 1,  label: "예린이 요리", color: "#e69f00", bg: "#fff4cf", text: "#7a4f00", big: true, char: "char_girl.png" },
-        { rank: "B상", count: 2,  label: "예린이 뽀뽀", color: "#ff3b7f", bg: "#ffe3ee", text: "#961142", big: true, char: "char_girl.png" },
-        { rank: "C상", count: 3,  label: "예린이 허그", color: "#8a5cf6", bg: "#efe8ff", text: "#49249e", big: true, char: "char_girl.png" },
-        { rank: "D상", count: 8,  label: "진형이가 요리하기", color: "#1994d6", bg: "#e2f5ff", text: "#0c567d", big: false, char: "char_boy.png" },
-        { rank: "E상", count: 15, label: "진형이가 예린이 1억 주기", color: "#1aa874", bg: "#e1faef", text: "#0e5e40", big: false, char: "char_boy.png" },
-        { rank: "F상", count: 25, label: "예린이 집사주기", color: "#e6a817", bg: "#fff7db", text: "#7c5800", big: false, char: "char_girl.png" },
-        { rank: "G상", count: 36, label: "예린이 키우기", color: "#7c727a", bg: "#f2eef0", text: "#4f464d", big: false, char: "char_boy.png" },
+        { rank: "A상", count: 1,  label: "예린이 요리", color: "#ffb703", bg: "rgba(255,183,3,0.18)", text: "#ffd166", big: true, char: "char_girl.png" },
+        { rank: "B상", count: 2,  label: "예린이 뽀뽀", color: "#ff4d79", bg: "rgba(255,77,121,0.18)", text: "#ff8fab", big: true, char: "char_girl.png" },
+        { rank: "C상", count: 3,  label: "예린이 허그", color: "#9d75ff", bg: "rgba(157,117,255,0.18)", text: "#c7b0ff", big: true, char: "char_girl.png" },
+        { rank: "D상", count: 8,  label: "진형이가 요리하기", color: "#38bdf8", bg: "rgba(56,189,248,0.16)", text: "#7dd3fc", big: false, char: "char_boy.png" },
+        { rank: "E상", count: 15, label: "진형이가 예린이 1억 주기", color: "#2dd4bf", bg: "rgba(45,212,191,0.16)", text: "#5eead4", big: false, char: "char_boy.png" },
+        { rank: "F상", count: 25, label: "예린이 집사주기", color: "#fb923c", bg: "rgba(251,146,60,0.18)", text: "#fdba74", big: false, char: "char_girl.png" },
+        { rank: "G상", count: 36, label: "예린이 키우기", color: "#94a3b8", bg: "rgba(148,163,184,0.16)", text: "#cbd5e1", big: false, char: "char_boy.png" },
       ]
     };
 
-    const STORAGE_KEY = "yelin_kuji_state_v5";
+    const STORAGE_KEY = "yelin_kuji_state_v6";
     let state = null;
     let fastMode = false;
     let soundOn = true;
     let pendingTicketIndex = null;
+    let peelDone = false;
 
     function cloneDefault() {
       return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
@@ -821,15 +851,11 @@
               t.label = parsed.tiers[i].label.trim().slice(0, 30);
             }
             const c = Number(parsed.tiers[i].count);
-            if (Number.isInteger(c) && c >= 0 && c <= 200) {
-              t.count = c;
-            }
+            if (Number.isInteger(c) && c >= 0 && c <= 200) t.count = c;
           }
         });
         return base;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     }
 
     function encodeHashConfig(cfg) {
@@ -853,25 +879,14 @@
     function buildTickets(cfg) {
       const pool = [];
       cfg.tiers.forEach((t, tierIdx) => {
-        for (let i = 0; i < t.count; i++) {
-          pool.push(tierIdx);
-        }
+        for (let i = 0; i < t.count; i++) pool.push(tierIdx);
       });
       shuffle(pool);
-      return pool.map((tierIdx, idx) => ({
-        num: idx + 1,
-        tierIdx,
-        opened: false
-      }));
+      return pool.map((tierIdx, idx) => ({ num: idx + 1, tierIdx, opened: false }));
     }
 
     function initNewState(cfg) {
-      return {
-        configHash: location.hash || "",
-        config: cfg,
-        tickets: buildTickets(cfg),
-        history: []
-      };
+      return { configHash: location.hash || "", config: cfg, tickets: buildTickets(cfg), history: [] };
     }
 
     function loadState() {
@@ -896,9 +911,7 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function showToast(msg) {
@@ -939,7 +952,7 @@
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       const count = big ? 95 : 28;
-      const colors = ["#ff4d79", "#ffd166", "#8a5cf6", "#06d6a0", "#118ab2"];
+      const colors = ["#ff7a29", "#ffc145", "#ff4d79", "#38bdf8", "#2dd4bf"];
       const parts = Array.from({ length: count }, () => ({
         x: canvas.width / 2 + (Math.random() - 0.5) * 140,
         y: canvas.height * 0.44,
@@ -956,11 +969,7 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         let alive = false;
         parts.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.36;
-          p.rot += p.vr;
-          p.life -= 0.018;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.36; p.rot += p.vr; p.life -= 0.018;
           if (p.life > 0) {
             alive = true;
             ctx.save();
@@ -973,13 +982,14 @@
           }
         });
         frame++;
-        if (alive && frame < 110) {
-          requestAnimationFrame(step);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
+        if (alive && frame < 110) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       requestAnimationFrame(step);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function render() {
@@ -988,8 +998,8 @@
       const openedCount = state.tickets.filter(t => t.opened).length;
       const remainCount = total - openedCount;
 
-      document.getElementById("boardTitle").textContent = cfg.title || "🎟️ 럭키 쿠지 뽑기판";
-      document.title = cfg.title || "🎟️ 럭키 쿠지 뽑기판";
+      document.getElementById("boardTitle").textContent = cfg.title || "💖 진형이를 위한 예린이 럭키 쿠지";
+      document.title = cfg.title || "💖 진형이를 위한 예린이 럭키 쿠지";
       document.getElementById("remainLabel").textContent = `남은 쿠지 ${remainCount} / ${total}장`;
       document.getElementById("pulledLabel").textContent = `${openedCount}장 뽑음`;
       document.getElementById("progressFill").style.width = total > 0 ? `${(remainCount / total) * 100}%` : "0%";
@@ -997,15 +1007,11 @@
       document.getElementById("btnRand1").disabled = remainCount === 0;
       document.getElementById("btnRand5").disabled = remainCount === 0;
 
-      // Remaining & revealed by tier
       const remainByTier = cfg.tiers.map(() => 0);
       const revealedByTier = cfg.tiers.map(() => false);
       state.tickets.forEach(t => {
-        if (!t.opened) {
-          remainByTier[t.tierIdx]++;
-        } else {
-          revealedByTier[t.tierIdx] = true;
-        }
+        if (!t.opened) remainByTier[t.tierIdx]++;
+        else revealedByTier[t.tierIdx] = true;
       });
 
       const tierGrid = document.getElementById("tierGrid");
@@ -1017,18 +1023,16 @@
         const displayName = isRevealed ? t.label : "??? (뽑기 전 비밀!)";
         const chip = document.createElement("div");
         chip.className = "tier-chip" + (rem === 0 ? " sold-out" : "");
-        chip.style.background = t.bg;
         chip.innerHTML = `
           <div class="tier-chip-top">
-            <span class="tier-badge" style="background:${t.color}">${escapeHtml(t.rank)}</span>
+            <span class="tier-badge" style="background:${t.color}; color:#141822;">${escapeHtml(t.rank)}</span>
             <span class="tier-count">${rem}/${t.count}</span>
           </div>
-          <div class="tier-name" style="${isRevealed ? "" : "opacity:0.65; font-style:italic;"}" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</div>
+          <div class="tier-name" style="${isRevealed ? "" : "opacity:0.6; font-style:italic;"}" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</div>
         `;
         tierGrid.appendChild(chip);
       });
 
-      // Ticket grid
       const grid = document.getElementById("ticketGrid");
       grid.innerHTML = "";
       state.tickets.forEach((ticket, i) => {
@@ -1041,20 +1045,19 @@
           div.style.borderColor = tier.color;
           div.innerHTML = `
             <span class="ticket-num" style="color:${tier.text}">${String(ticket.num).padStart(2, "0")}</span>
-            <span class="ticket-rank" style="color:${tier.color}">${escapeHtml(tier.rank.replace("상", ""))}상</span>
+            <span class="ticket-rank" style="color:${tier.color}">${escapeHtml(tier.rank)}</span>
           `;
         } else {
           div.className = "ticket";
           div.innerHTML = `
             <span class="ticket-num">${String(ticket.num).padStart(2, "0")}</span>
-            <span class="ticket-tear">뜯기</span>
+            <span class="ticket-tear">OPEN</span>
           `;
           div.addEventListener("click", () => onPickTicket(i));
         }
         grid.appendChild(div);
       });
 
-      // History
       const hList = document.getElementById("historyList");
       hList.innerHTML = "";
       if (state.history.length === 0) {
@@ -1065,19 +1068,12 @@
           const pill = document.createElement("div");
           pill.className = "history-item";
           pill.style.background = tier.bg;
+          pill.style.border = `1px solid ${tier.color}`;
           pill.style.color = tier.text;
-          pill.textContent = `#${item.num} ${tier.label}`;
+          pill.textContent = `#${item.num} ${tier.rank} · ${tier.label}`;
           hList.appendChild(pill);
         });
       }
-    }
-
-    function escapeHtml(s) {
-      return String(s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
 
     function openTicketDirect(idx) {
@@ -1087,6 +1083,40 @@
       state.history.push({ num: ticket.num, tierIdx: ticket.tierIdx });
       saveState();
       return ticket;
+    }
+
+    function setPeelProgress(pct) {
+      const flap = document.getElementById("kujiFlap");
+      const fold = document.getElementById("peelFold");
+      const clamped = Math.max(0, Math.min(1, pct));
+      // Peel progressively from left to right (clip-path inset)
+      flap.style.clipPath = `inset(0 0 0 ${clamped * 100}%)`;
+      if (clamped > 0.02 && clamped < 0.98) {
+        fold.style.opacity = "1";
+        fold.style.left = `calc(10px + ${(clamped * 100).toFixed(1)}% - 12px)`;
+      } else {
+        fold.style.opacity = "0";
+      }
+      document.getElementById("peelMeter").textContent =
+        clamped >= 0.72 ? "🎉 뜯어졌다!!" : `뜯는 중... ${Math.round(clamped * 100)}% (오른쪽으로 쭉 밀어주세요!)`;
+    }
+
+    function completePeel() {
+      if (peelDone || pendingTicketIndex === null) return;
+      peelDone = true;
+      const flap = document.getElementById("kujiFlap");
+      flap.style.transition = "clip-path 0.24s ease, opacity 0.24s ease";
+      setPeelProgress(1);
+      flap.style.opacity = "0";
+      flap.style.pointerEvents = "none";
+      const ticket = openTicketDirect(pendingTicketIndex);
+      if (ticket) {
+        const tier = state.config.tiers[ticket.tierIdx];
+        playTone(tier.big);
+        launchConfetti(tier.big);
+        render();
+      }
+      document.getElementById("peelMeter").textContent = "🎊 확인 완료! 아래 버튼을 눌러주세요";
     }
 
     function onPickTicket(idx) {
@@ -1099,92 +1129,85 @@
         playTone(tier.big);
         if (tier.big) launchConfetti(true);
         render();
-        showToast(`#${ticket.num}번 → ${tier.label}!`);
+        showToast(`#${ticket.num}번 → ${tier.rank} (${tier.label})!`);
         return;
       }
 
       pendingTicketIndex = idx;
+      peelDone = false;
       const tier = state.config.tiers[ticket.tierIdx];
       const numStr = `NO. ${String(ticket.num).padStart(2, "0")}`;
       document.getElementById("modalTicketNo").textContent = numStr;
       document.getElementById("coverNum").textContent = numStr;
 
-      const cover = document.getElementById("kujiCover");
-      cover.classList.remove("peeled");
+      const flap = document.getElementById("kujiFlap");
+      flap.style.transition = "none";
+      flap.style.opacity = "1";
+      flap.style.pointerEvents = "auto";
+      setPeelProgress(0);
+      document.getElementById("peelMeter").textContent = "손가락으로 왼쪽에서 오른쪽으로 쭉 뜯어주세요!";
 
       const rRank = document.getElementById("revealRank");
       rRank.textContent = tier.rank;
       rRank.style.color = tier.color;
       document.getElementById("revealChar").src = tier.char || "char_girl.png";
-      document.getElementById("revealPrize").textContent = tier.label !== tier.rank ? tier.label : `${tier.rank} 당첨!`;
-      document.getElementById("revealSub").textContent = tier.big ? "🎊 대박! 상위권 당첨이에요!" : "다음 뽑기도 파이팅!";
+      document.getElementById("revealPrize").textContent = tier.label;
+      document.getElementById("revealSub").textContent = tier.big ? "🎊 대박! 상위권 당첨!" : "다음 쿠지도 뽑아보세요!";
 
       document.getElementById("peelModal").classList.add("show");
     }
 
-    function peelCurrentModal() {
-      if (pendingTicketIndex === null) return;
-      const cover = document.getElementById("kujiCover");
-      if (cover.classList.contains("peeled")) return;
-      cover.style.transform = "";
-      cover.style.transition = "";
-      cover.classList.add("peeled");
-      const ticket = openTicketDirect(pendingTicketIndex);
-      if (ticket) {
-        const tier = state.config.tiers[ticket.tierIdx];
-        playTone(tier.big);
-        launchConfetti(tier.big);
-        render();
-      }
-    }
-
-    (function bindSwipePeel() {
-      const paper = document.getElementById("kujiPaper");
-      const cover = document.getElementById("kujiCover");
-      let startY = 0;
-      let startX = 0;
+    // Real-time 1:1 finger tracking peel
+    (function bindRealPeel() {
+      const stage = document.getElementById("kujiStage");
+      const flap = document.getElementById("kujiFlap");
       let dragging = false;
-      let moved = false;
+      let startX = 0;
+      let startY = 0;
+      let currentPct = 0;
 
-      paper.addEventListener("pointerdown", (e) => {
-        if (cover.classList.contains("peeled")) return;
+      stage.addEventListener("pointerdown", (e) => {
+        if (peelDone) return;
         dragging = true;
-        moved = false;
-        startY = e.clientY;
         startX = e.clientX;
-        cover.style.transition = "none";
+        startY = e.clientY;
+        flap.style.transition = "none";
+        stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
       });
 
-      window.addEventListener("pointermove", (e) => {
-        if (!dragging || cover.classList.contains("peeled")) return;
-        const dy = e.clientY - startY;
-        const dx = e.clientX - startX;
-        if (Math.abs(dy) > 6 || Math.abs(dx) > 6) moved = true;
-        const liftY = Math.min(0, dy);
-        const rot = dx * 0.04;
-        cover.style.transform = `translate(${dx * 0.35}px, ${liftY}px) rotate(${rot}deg)`;
-        if (dy < -48 || Math.abs(dx) > 75) {
+      stage.addEventListener("pointermove", (e) => {
+        if (!dragging || peelDone) return;
+        const rect = stage.getBoundingClientRect();
+        const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+        const dx = Math.max(0, e.clientX - startX);
+        // Either drag right or drag in any direction to peel progressively
+        const pct = Math.max(dx / (rect.width * 0.72), dist / (rect.width * 0.8));
+        currentPct = Math.max(0, Math.min(1, pct));
+        setPeelProgress(currentPct);
+        if (currentPct >= 0.68) {
           dragging = false;
-          peelCurrentModal();
+          completePeel();
         }
       });
 
-      window.addEventListener("pointerup", () => {
-        if (!dragging) return;
+      function onEnd() {
+        if (!dragging || peelDone) return;
         dragging = false;
-        if (!cover.classList.contains("peeled")) {
-          if (!moved) {
-            peelCurrentModal();
-          } else {
-            cover.style.transition = "transform 0.25s ease";
-            cover.style.transform = "";
-          }
+        if (currentPct < 0.68) {
+          flap.style.transition = "clip-path 0.25s ease";
+          currentPct = 0;
+          setPeelProgress(0);
+          document.getElementById("peelMeter").textContent = "끝까지 쭉~ 당겨서 뜯어주세요!";
         }
-      });
+      }
+
+      stage.addEventListener("pointerup", onEnd);
+      stage.addEventListener("pointercancel", onEnd);
     })();
+
     document.getElementById("btnClosePeel").addEventListener("click", () => {
-      if (pendingTicketIndex !== null && !document.getElementById("kujiCover").classList.contains("peeled")) {
-        peelCurrentModal();
+      if (!peelDone && pendingTicketIndex !== null) {
+        completePeel();
         return;
       }
       pendingTicketIndex = null;
@@ -1194,16 +1217,14 @@
     document.getElementById("btnRand1").addEventListener("click", () => {
       const unopened = state.tickets.map((t, i) => t.opened ? -1 : i).filter(i => i >= 0);
       if (unopened.length === 0) return;
-      const pick = unopened[Math.floor(Math.random() * unopened.length)];
-      onPickTicket(pick);
+      onPickTicket(unopened[Math.floor(Math.random() * unopened.length)]);
     });
 
     document.getElementById("btnRand5").addEventListener("click", () => {
       const unopened = state.tickets.map((t, i) => t.opened ? -1 : i).filter(i => i >= 0);
       if (unopened.length === 0) return;
       shuffle(unopened);
-      const count = Math.min(5, unopened.length);
-      const picks = unopened.slice(0, count);
+      const picks = unopened.slice(0, Math.min(5, unopened.length));
       const list = document.getElementById("multiList");
       list.innerHTML = "";
       let hasBig = false;
@@ -1214,8 +1235,9 @@
         const row = document.createElement("div");
         row.className = "multi-row";
         row.style.background = tier.bg;
+        row.style.border = `1px solid ${tier.color}`;
         row.style.color = tier.text;
-        row.innerHTML = `<span>NO. ${String(ticket.num).padStart(2, "0")}</span><span>${escapeHtml(tier.label)}</span>`;
+        row.innerHTML = `<span>NO. ${String(ticket.num).padStart(2, "0")}</span><span>${escapeHtml(tier.rank)} · ${escapeHtml(tier.label)}</span>`;
         list.appendChild(row);
       });
       playTone(hasBig);
@@ -1232,7 +1254,7 @@
       fastMode = !fastMode;
       document.getElementById("fastModeIcon").textContent = fastMode ? "⚡" : "✂️";
       document.getElementById("fastModeLabel").textContent = fastMode ? "원터치 모드" : "뜯기 모드";
-      showToast(fastMode ? "누르면 바로 열리는 원터치 모드!" : "손맛 있게 뜯는 모드!");
+      showToast(fastMode ? "누르면 바로 열리는 원터치 모드!" : "손가락으로 뜯는 모드!");
     });
 
     document.getElementById("btnSound").addEventListener("click", () => {
@@ -1241,26 +1263,19 @@
     });
 
     document.getElementById("btnCopyResult").addEventListener("click", async () => {
-      if (state.history.length === 0) {
-        showToast("아직 뽑은 기록이 없어요!");
-        return;
-      }
+      if (state.history.length === 0) { showToast("아직 뽑은 기록이 없어요!"); return; }
       const cfg = state.config;
       const lines = [`${cfg.title} 결과 (총 ${state.history.length}장)`];
       state.history.forEach(h => {
         const tier = cfg.tiers[h.tierIdx];
-        lines.push(`• ${h.num}번: ${tier.label}`);
+        lines.push(`• ${h.num}번: ${tier.rank} (${tier.label})`);
       });
-      const text = lines.join("\n");
       try {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(lines.join("\n"));
         showToast("뽑기 결과를 복사했어요! 카톡에 붙여넣으세요");
-      } catch (e) {
-        showToast("복사에 실패했어요. 화면 캡처로 보내주세요!");
-      }
+      } catch (e) { showToast("복사에 실패했어요. 화면 캡처로 보내주세요!"); }
     });
 
-    // Settings
     function openSettings() {
       document.getElementById("inputTitle").value = state.config.title;
       const container = document.getElementById("tierInputs");
@@ -1270,7 +1285,7 @@
         row.className = "field-row";
         row.innerHTML = `
           <label style="color:${t.color}">${escapeHtml(t.rank)}</label>
-          <input class="input-text" data-tier-label="${i}" type="text" value="${escapeHtml(t.label)}" placeholder="경품명" />
+          <input class="input-text" data-tier-label="${i}" type="text" value="${escapeHtml(t.label)}" />
           <input class="input-num" data-tier-count="${i}" type="number" min="0" max="200" value="${t.count}" />
         `;
         container.appendChild(row);
@@ -1281,8 +1296,7 @@
 
     function readSettingsForm() {
       const nextCfg = JSON.parse(JSON.stringify(state.config));
-      const titleVal = document.getElementById("inputTitle").value.trim();
-      nextCfg.title = titleVal || "🎟️ 럭키 쿠지 뽑기판";
+      nextCfg.title = document.getElementById("inputTitle").value.trim() || "💖 진형이를 위한 예린이 럭키 쿠지";
       nextCfg.tiers.forEach((t, i) => {
         const lbl = document.querySelector(`[data-tier-label="${i}"]`).value.trim();
         const cnt = parseInt(document.querySelector(`[data-tier-count="${i}"]`).value, 10);
@@ -1300,10 +1314,7 @@
     document.getElementById("btnSaveSettings").addEventListener("click", () => {
       const nextCfg = readSettingsForm();
       const total = nextCfg.tiers.reduce((s, t) => s + t.count, 0);
-      if (total === 0) {
-        showToast("최소 1장 이상 있어야 해요!");
-        return;
-      }
+      if (total === 0) { showToast("최소 1장 이상 있어야 해요!"); return; }
       const newHash = encodeHashConfig(nextCfg);
       history.replaceState(null, "", newHash);
       state = initNewState(nextCfg);
@@ -1319,10 +1330,8 @@
       const url = location.origin + location.pathname + encodeHashConfig(nextCfg);
       try {
         await navigator.clipboard.writeText(url);
-        showToast("설정 담긴 공유 링크 복사 완료! 카톡에 보내세요");
-      } catch (e) {
-        showToast("링크 복사에 실패했어요");
-      }
+        showToast("설정 담긴 공유 링크 복사 완료!");
+      } catch (e) { showToast("링크 복사에 실패했어요"); }
     });
 
     document.getElementById("btnAskReset").addEventListener("click", () => {
