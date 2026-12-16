@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🎟️ 럭키 쿠지 뽑기판</title>
+  <style>
+    :root {
+      --bg: #fff6f2;
+      --bg-card: #ffffff;
+      --ink: #2b2129;
+      --muted: #84747e;
+      --line: #f0dfd9;
+      --accent: #ff4d79;
+      --accent-soft: #ffe5ec;
+      --gold: #f5b700;
+      --ticket-bg: #fff3d6;
+      --ticket-edge: #ecd095;
+      --shadow: 0 8px 24px rgba(102, 52, 68, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      min-height: 100%;
+    }
+
+    body {
+      padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(255, 166, 193, 0.22) 0, transparent 36%),
+        radial-gradient(circle at 88% 16%, rgba(255, 214, 102, 0.22) 0, transparent 34%);
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .hero {
+      background: var(--bg-card);
+      border: 2px solid var(--line);
+      border-radius: 22px;
+      padding: 16px 16px 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title {
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 23px;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .progress-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .progress-bar {
+      margin-top: 6px;
+      height: 9px;
+      background: #f6e8e2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff6b95, #ffb703);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Prize Board */
+    .section-card {
+      background: var(--bg-card);
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+    }
+
+    .tier-chip {
+      border-radius: 14px;
+      padding: 9px 10px;
+      border: 1.5px solid rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .tier-chip.sold-out {
+      opacity: 0.42;
+      filter: grayscale(0.5);
+    }
+
+    .tier-chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tier-badge {
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 14px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .tier-count {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .tier-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Quick Controls */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff4d79, #ff7aa2);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 77, 121, 0.28);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-primary:active, .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary:disabled, .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff7f9;
+      border: 1.5px solid #ffd5e0;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #c23359;
+      cursor: pointer;
+    }
+
+    /* Ticket Grid */
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    @media (min-width: 560px) {
+      .ticket-grid {
+        grid-template-columns: repeat(9, 1fr);
+        gap: 8px;
+      }
+    }
+
+    .ticket {
+      position: relative;
+      aspect-ratio: 1 / 1.08;
+      border-radius: 12px;
+      border: 1.5px dashed var(--ticket-edge);
+      background: linear-gradient(160deg, #fffaf0, var(--ticket-bg));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 2px 6px rgba(145, 107, 45, 0.08);
+      padding: 4px;
+    }
+
+    .ticket:hover:not(.opened) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(255, 77, 121, 0.16);
+    }
+
+    .ticket:active:not(.opened) {
+      transform: scale(0.94);
+    }
+
+    .ticket-num {
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 15px;
+      color: #8c6220;
+      line-height: 1;
+    }
+
+    .ticket-tear {
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #b78d46;
+      letter-spacing: 0.5px;
+    }
+
+    .ticket.opened {
+      border-style: solid;
+      cursor: default;
+      box-shadow: none;
+      animation: popIn 0.28s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    .ticket.opened .ticket-num {
+      font-size: 10px;
+      opacity: 0.7;
+      margin-bottom: 2px;
+    }
+
+    .ticket-rank {
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75) rotate(-6deg); opacity: 0.5; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    /* History */
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .history-empty {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+
+    .history-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 20, 28, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 26px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+      text-align: center;
+      position: relative;
+      animation: modalUp 0.22s ease;
+    }
+
+    @keyframes modalUp {
+      from { transform: translateY(18px) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Peel Ticket inside Modal */
+    .kuji-paper {
+      margin: 12px auto 16px;
+      width: 100%;
+      min-height: 170px;
+      border-radius: 18px;
+      border: 2.5px dashed #e2b857;
+      background: linear-gradient(155deg, #fffdf7, #fff1ca);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      cursor: pointer;
+    }
+
+    .kuji-cover {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        #ff6b95,
+        #ff6b95 12px,
+        #ff82a6 12px,
+        #ff82a6 24px
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: transform 0.45s cubic-bezier(0.6, -0.1, 0.3, 1.1), opacity 0.4s ease;
+      z-index: 2;
+      padding: 14px;
+    }
+
+    .kuji-cover.peeled {
+      transform: translateY(-108%) rotate(-6deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .kuji-cover-num {
+      font-family: "Jua", sans-serif;
+      font-size: 32px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+
+    .kuji-cover-hint {
+      margin-top: 8px;
+      background: rgba(255,255,255,0.92);
+      color: #d62d5d;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .kuji-reveal-rank {
+      font-family: "Jua", sans-serif;
+      font-size: 46px;
+      line-height: 1.05;
+      margin: 0;
+    }
+
+    .kuji-reveal-prize {
+      margin-top: 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    .kuji-reveal-sub {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Multi pull modal list */
+    .multi-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0 18px;
+      max-height: 280px;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .multi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    /* Settings Drawer */
+    .settings-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      max-height: 64vh;
+      overflow-y: auto;
+      margin: 12px 0 14px;
+      padding-right: 2px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field-row label {
+      width: 44px;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .input-text {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fffaf8;
+    }
+
+    .input-num {
+      width: 64px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--ink);
+      background: #fffaf8;
+      flex-shrink: 0;
+    }
+
+    .confirm-strip {
+      background: #fff2f4;
+      border: 1.5px solid #ffc6d3;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .confirm-strip.show {
+      display: flex;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(34, 24, 30, 0.92);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 150;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="wrap">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1 class="title" id="boardTitle">🎟️ 럭키 쿠지 뽑기판</h1>
+          <p class="subtitle" id="boardSub">원하는 번호를 눌러서 종이를 뜯어보세요!</p>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="btnSound" title="효과음">🔊</button>
+          <button class="icon-btn" id="btnSettings">⚙️ 설정</button>
+        </div>
+      </div>
+
+      <div class="progress-row">
+        <span id="remainLabel">남은 쿠지 90 / 90장</span>
+        <span id="pulledLabel">0장 뽑음</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <!-- Prize Status -->
+    <section class="section-card">
+      <div class="section-head">
+        <h2 class="section-title">🏆 남은 등수 현황</h2>
+      </div>
+      <div class="tier-grid" id="tierGrid"></div>
+    </section>
+
+    <!-- Controls -->
+    <section class="section-card">
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button class="btn-primary" id="btnRand1">🎲 랜덤 1장</button>
+          <button class="btn-secondary" id="btnRand5">⚡ 랜덤 5장</button>
+        </div>
+        <button class="toggle-pill" id="btnFastMode">
+          <span id="fastModeIcon">✂️</span>
+          <span id="fastModeLabel">뜯기 모드</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 90 Ticket Grid -->
+    <section class="section-card">
+      <div class="section-head">
+        <h2 class="section-title">🎫 뽑기판 (번호 선택)</h2>
+        <span style="font-size: 12px; color: var(--muted); font-weight: 600;">눌러서 확인</span>
+      </div>
+      <div class="ticket-grid" id="ticketGrid"></div>
+    </section>
+
+    <!-- History -->
+    <section class="section-card">
+      <div class="section-head">
+        <h2 class="section-title">📜 뽑기 기록</h2>
+        <button class="icon-btn" id="btnCopyResult">📋 결과 복사</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </div>
+
+  <!-- Single Peel Modal -->
+  <div class="modal-backdrop" id="peelModal">
+    <div class="modal-card">
+      <div style="font-size: 13px; font-weight: 800; color: var(--muted);" id="modalTicketNo">NO. 01</div>
+      <div class="kuji-paper" id="kujiPaper">
+        <div class="kuji-cover" id="kujiCover">
+          <div class="kuji-cover-num" id="coverNum">NO. 01</div>
+          <div class="kuji-cover-hint">👆 탭해서 뜯기!</div>
+        </div>
+        <h3 class="kuji-reveal-rank" id="revealRank">A상</h3>
+        <div class="kuji-reveal-prize" id="revealPrize">A상</div>
+        <div class="kuji-reveal-sub" id="revealSub">축하해요!</div>
+      </div>
+      <button class="btn-primary" style="width: 100%;" id="btnClosePeel">확인</button>
+    </div>
+  </div>
+
+  <!-- Multi Pull Modal -->
+  <div class="modal-backdrop" id="multiModal">
+    <div class="modal-card">
+      <h3 style="margin: 0; font-family: 'Jua', sans-serif; font-size: 21px;">🎉 랜덤 뽑기 결과</h3>
+      <div class="multi-list" id="multiList"></div>
+      <button class="btn-primary" style="width: 100%;" id="btnCloseMulti">확인</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card" style="max-width: 400px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 style="margin: 0; font-family: 'Jua', sans-serif; font-size: 20px;">⚙️ 쿠지 설정</h3>
+        <button class="icon-btn" id="btnCloseSettings">닫기</button>
+      </div>
+      <div class="settings-box" id="settingsForm">
+        <div>
+          <div style="font-size:12.5px; font-weight:800; margin-bottom:4px;">뽑기판 제목</div>
+          <input class="input-text" id="inputTitle" type="text" placeholder="예: 예린이가 준비한 럭키 쿠지 💖" />
+        </div>
+        <div style="font-size:12.5px; font-weight:800; margin-top:4px;">등수별 경품명 & 수량</div>
+        <div id="tierInputs" style="display:flex; flex-direction:column; gap:7px;"></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-primary" id="btnSaveSettings">적용하고 새로 섞기</button>
+        <button class="btn-secondary" id="btnCopyShareLink">🔗 설정 담은 공유 링크 복사</button>
+        <button class="btn-secondary" style="color:#c92a4b; border-color:#ffd0dc;" id="btnAskReset">🔄 현재 판 초기화 (다시 섞기)</button>
+      </div>
+      <div class="confirm-strip" id="confirmResetStrip">
+        <div style="font-size:12.5px; font-weight:700; color:#b42343;">뽑기 기록이 전부 지워지고 새로 섞여요. 초기화할까요?</div>
+        <div style="display:flex; gap:6px; justify-content:flex-end;">
+          <button class="icon-btn" id="btnCancelReset">취소</button>
+          <button class="btn-primary" style="padding:7px 12px; font-size:12.5px;" id="btnConfirmReset">초기화하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      title: "🎟️ 럭키 쿠지 뽑기판",
+      tiers: [
+        { rank: "A상", count: 1,  label: "A상", color: "#e69f00", bg: "#fff4cf", text: "#7a4f00", big: true },
+        { rank: "B상", count: 2,  label: "B상", color: "#ff3b7f", bg: "#ffe3ee", text: "#961142", big: true },
+        { rank: "C상", count: 3,  label: "C상", color: "#8a5cf6", bg: "#efe8ff", text: "#49249e", big: true },
+        { rank: "D상", count: 8,  label: "D상", color: "#1994d6", bg: "#e2f5ff", text: "#0c567d", big: false },
+        { rank: "E상", count: 15, label: "E상", color: "#1aa874", bg: "#e1faef", text: "#0e5e40", big: false },
+        { rank: "F상", count: 25, label: "F상", color: "#e6a817", bg: "#fff7db", text: "#7c5800", big: false },
+        { rank: "G상", count: 36, label: "G상", color: "#7c727a", bg: "#f2eef0", text: "#4f464d", big: false },
+      ]
+    };
+
+    const STORAGE_KEY = "yelin_kuji_state_v1";
+    let state = null;
+    let fastMode = false;
+    let soundOn = true;
+    let pendingTicketIndex = null;
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    function parseHashConfig() {
+      try {
+        const hash = location.hash || "";
+        if (!hash.startsWith("#c=")) return null;
+        const b64 = decodeURIComponent(hash.slice(3));
+        const json = decodeURIComponent(escape(atob(b64)));
+        const parsed = JSON.parse(json);
+        if (!parsed || !Array.isArray(parsed.tiers)) return null;
+        const base = cloneDefault();
+        if (parsed.title) base.title = String(parsed.title).slice(0, 40);
+        base.tiers.forEach((t, i) => {
+          if (parsed.tiers[i]) {
+            if (typeof parsed.tiers[i].label === "string" && parsed.tiers[i].label.trim()) {
+              t.label = parsed.tiers[i].label.trim().slice(0, 30);
+            }
+            const c = Number(parsed.tiers[i].count);
+            if (Number.isInteger(c) && c >= 0 && c <= 200) {
+              t.count = c;
+            }
+          }
+        });
+        return base;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function encodeHashConfig(cfg) {
+      const mini = {
+        title: cfg.title,
+        tiers: cfg.tiers.map(t => ({ label: t.label, count: t.count }))
+      };
+      const json = JSON.stringify(mini);
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      return "#c=" + encodeURIComponent(b64);
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function buildTickets(cfg) {
+      const pool = [];
+      cfg.tiers.forEach((t, tierIdx) => {
+        for (let i = 0; i < t.count; i++) {
+          pool.push(tierIdx);
+        }
+      });
+      shuffle(pool);
+      return pool.map((tierIdx, idx) => ({
+        num: idx + 1,
+        tierIdx,
+        opened: false
+      }));
+    }
+
+    function initNewState(cfg) {
+      return {
+        configHash: location.hash || "",
+        config: cfg,
+        tickets: buildTickets(cfg),
+        history: []
+      };
+    }
+
+    function loadState() {
+      const hashCfg = parseHashConfig();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && Array.isArray(saved.tickets) && saved.config) {
+            if (hashCfg && saved.configHash !== (location.hash || "")) {
+              state = initNewState(hashCfg);
+              saveState();
+              return;
+            }
+            state = saved;
+            return;
+          }
+        }
+      } catch (e) {}
+      state = initNewState(hashCfg || cloneDefault());
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function playTone(isBig) {
+      if (!soundOn) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        const ctx = new AC();
+        const now = ctx.currentTime;
+        const notes = isBig ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isBig ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function launchConfetti(big) {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = big ? 95 : 28;
+      const colors = ["#ff4d79", "#ffd166", "#8a5cf6", "#06d6a0", "#118ab2"];
+      const parts = Array.from({ length: count }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+        y: canvas.height * 0.44,
+        vx: (Math.random() - 0.5) * (big ? 13 : 8),
+        vy: -Math.random() * (big ? 13 : 8) - 3,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.25,
+        life: 1
+      }));
+      let frame = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        parts.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.36;
+          p.rot += p.vr;
+          p.life -= 0.018;
+          if (p.life > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+        frame++;
+        if (alive && frame < 110) {
+          requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function render() {
+      const cfg = state.config;
+      const total = state.tickets.length;
+      const openedCount = state.tickets.filter(t => t.opened).length;
+      const remainCount = total - openedCount;
+
+      document.getElementById("boardTitle").textContent = cfg.title || "🎟️ 럭키 쿠지 뽑기판";
+      document.title = cfg.title || "🎟️ 럭키 쿠지 뽑기판";
+      document.getElementById("remainLabel").textContent = `남은 쿠지 ${remainCount} / ${total}장`;
+      document.getElementById("pulledLabel").textContent = `${openedCount}장 뽑음`;
+      document.getElementById("progressFill").style.width = total > 0 ? `${(remainCount / total) * 100}%` : "0%";
+
+      document.getElementById("btnRand1").disabled = remainCount === 0;
+      document.getElementById("btnRand5").disabled = remainCount === 0;
+
+      // Remaining by tier
+      const remainByTier = cfg.tiers.map(() => 0);
+      state.tickets.forEach(t => {
+        if (!t.opened) remainByTier[t.tierIdx]++;
+      });
+
+      const tierGrid = document.getElementById("tierGrid");
+      tierGrid.innerHTML = "";
+      cfg.tiers.forEach((t, idx) => {
+        if (t.count === 0) return;
+        const rem = remainByTier[idx];
+        const chip = document.createElement("div");
+        chip.className = "tier-chip" + (rem === 0 ? " sold-out" : "");
+        chip.style.background = t.bg;
+        chip.innerHTML = `
+          <div class="tier-chip-top">
+            <span class="tier-badge" style="background:${t.color}">${escapeHtml(t.rank)}</span>
+            <span class="tier-count">${rem}/${t.count}</span>
+          </div>
+          <div class="tier-name" title="${escapeHtml(t.label)}">${escapeHtml(t.label)}</div>
+        `;
+        tierGrid.appendChild(chip);
+      });
+
+      // Ticket grid
+      const grid = document.getElementById("ticketGrid");
+      grid.innerHTML = "";
+      state.tickets.forEach((ticket, i) => {
+        const div = document.createElement("button");
+        div.type = "button";
+        const tier = cfg.tiers[ticket.tierIdx];
+        if (ticket.opened) {
+          div.className = "ticket opened";
+          div.style.background = tier.bg;
+          div.style.borderColor = tier.color;
+          div.innerHTML = `
+            <span class="ticket-num" style="color:${tier.text}">${String(ticket.num).padStart(2, "0")}</span>
+            <span class="ticket-rank" style="color:${tier.color}">${escapeHtml(tier.rank.replace("상", ""))}상</span>
+          `;
+        } else {
+          div.className = "ticket";
+          div.innerHTML = `
+            <span class="ticket-num">${String(ticket.num).padStart(2, "0")}</span>
+            <span class="ticket-tear">뜯기</span>
+          `;
+          div.addEventListener("click", () => onPickTicket(i));
+        }
+        grid.appendChild(div);
+      });
+
+      // History
+      const hList = document.getElementById("historyList");
+      hList.innerHTML = "";
+      if (state.history.length === 0) {
+        hList.innerHTML = `<div class="history-empty">아직 뽑은 쿠지가 없어요. 위에서 번호를 눌러보세요!</div>`;
+      } else {
+        state.history.slice().reverse().forEach(item => {
+          const tier = cfg.tiers[item.tierIdx];
+          const pill = document.createElement("div");
+          pill.className = "history-item";
+          pill.style.background = tier.bg;
+          pill.style.color = tier.text;
+          pill.textContent = `#${item.num} ${tier.label}`;
+          hList.appendChild(pill);
+        });
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function openTicketDirect(idx) {
+      const ticket = state.tickets[idx];
+      if (!ticket || ticket.opened) return null;
+      ticket.opened = true;
+      state.history.push({ num: ticket.num, tierIdx: ticket.tierIdx });
+      saveState();
+      return ticket;
+    }
+
+    function onPickTicket(idx) {
+      const ticket = state.tickets[idx];
+      if (!ticket || ticket.opened) return;
+
+      if (fastMode) {
+        openTicketDirect(idx);
+        const tier = state.config.tiers[ticket.tierIdx];
+        playTone(tier.big);
+        if (tier.big) launchConfetti(true);
+        render();
+        showToast(`#${ticket.num}번 → ${tier.label}!`);
+        return;
+      }
+
+      pendingTicketIndex = idx;
+      const tier = state.config.tiers[ticket.tierIdx];
+      const numStr = `NO. ${String(ticket.num).padStart(2, "0")}`;
+      document.getElementById("modalTicketNo").textContent = numStr;
+      document.getElementById("coverNum").textContent = numStr;
+
+      const cover = document.getElementById("kujiCover");
+      cover.classList.remove("peeled");
+
+      const rRank = document.getElementById("revealRank");
+      rRank.textContent = tier.rank;
+      rRank.style.color = tier.color;
+      document.getElementById("revealPrize").textContent = tier.label !== tier.rank ? tier.label : `${tier.rank} 당첨!`;
+      document.getElementById("revealSub").textContent = tier.big ? "🎊 대박! 상위권 당첨이에요!" : "다음 뽑기도 파이팅!";
+
+      document.getElementById("peelModal").classList.add("show");
+    }
+
+    function peelCurrentModal() {
+      if (pendingTicketIndex === null) return;
+      const cover = document.getElementById("kujiCover");
+      if (cover.classList.contains("peeled")) return;
+      cover.classList.add("peeled");
+      const ticket = openTicketDirect(pendingTicketIndex);
+      if (ticket) {
+        const tier = state.config.tiers[ticket.tierIdx];
+        playTone(tier.big);
+        launchConfetti(tier.big);
+        render();
+      }
+    }
+
+    document.getElementById("kujiPaper").addEventListener("click", peelCurrentModal);
+    document.getElementById("btnClosePeel").addEventListener("click", () => {
+      if (pendingTicketIndex !== null && !document.getElementById("kujiCover").classList.contains("peeled")) {
+        peelCurrentModal();
+        return;
+      }
+      pendingTicketIndex = null;
+      document.getElementById("peelModal").classList.remove("show");
+    });
+
+    document.getElementById("btnRand1").addEventListener("click", () => {
+      const unopened = state.tickets.map((t, i) => t.opened ? -1 : i).filter(i => i >= 0);
+      if (unopened.length === 0) return;
+      const pick = unopened[Math.floor(Math.random() * unopened.length)];
+      onPickTicket(pick);
+    });
+
+    document.getElementById("btnRand5").addEventListener("click", () => {
+      const unopened = state.tickets.map((t, i) => t.opened ? -1 : i).filter(i => i >= 0);
+      if (unopened.length === 0) return;
+      shuffle(unopened);
+      const count = Math.min(5, unopened.length);
+      const picks = unopened.slice(0, count);
+      const list = document.getElementById("multiList");
+      list.innerHTML = "";
+      let hasBig = false;
+      picks.forEach(idx => {
+        const ticket = openTicketDirect(idx);
+        const tier = state.config.tiers[ticket.tierIdx];
+        if (tier.big) hasBig = true;
+        const row = document.createElement("div");
+        row.className = "multi-row";
+        row.style.background = tier.bg;
+        row.style.color = tier.text;
+        row.innerHTML = `<span>NO. ${String(ticket.num).padStart(2, "0")}</span><span>${escapeHtml(tier.label)}</span>`;
+        list.appendChild(row);
+      });
+      playTone(hasBig);
+      launchConfetti(hasBig);
+      render();
+      document.getElementById("multiModal").classList.add("show");
+    });
+
+    document.getElementById("btnCloseMulti").addEventListener("click", () => {
+      document.getElementById("multiModal").classList.remove("show");
+    });
+
+    document.getElementById("btnFastMode").addEventListener("click", () => {
+      fastMode = !fastMode;
+      document.getElementById("fastModeIcon").textContent = fastMode ? "⚡" : "✂️";
+      document.getElementById("fastModeLabel").textContent = fastMode ? "원터치 모드" : "뜯기 모드";
+      showToast(fastMode ? "누르면 바로 열리는 원터치 모드!" : "손맛 있게 뜯는 모드!");
+    });
+
+    document.getElementById("btnSound").addEventListener("click", () => {
+      soundOn = !soundOn;
+      document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
+    });
+
+    document.getElementById("btnCopyResult").addEventListener("click", async () => {
+      if (state.history.length === 0) {
+        showToast("아직 뽑은 기록이 없어요!");
+        return;
+      }
+      const cfg = state.config;
+      const lines = [`${cfg.title} 결과 (총 ${state.history.length}장)`];
+      state.history.forEach(h => {
+        const tier = cfg.tiers[h.tierIdx];
+        lines.push(`• ${h.num}번: ${tier.label}`);
+      });
+      const text = lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("뽑기 결과를 복사했어요! 카톡에 붙여넣으세요");
+      } catch (e) {
+        showToast("복사에 실패했어요. 화면 캡처로 보내주세요!");
+      }
+    });
+
+    // Settings
+    function openSettings() {
+      document.getElementById("inputTitle").value = state.config.title;
+      const container = document.getElementById("tierInputs");
+      container.innerHTML = "";
+      state.config.tiers.forEach((t, i) => {
+        const row = document.createElement("div");
+        row.className = "field-row";
+        row.innerHTML = `
+          <label style="color:${t.color}">${escapeHtml(t.rank)}</label>
+          <input class="input-text" data-tier-label="${i}" type="text" value="${escapeHtml(t.label)}" placeholder="경품명" />
+          <input class="input-num" data-tier-count="${i}" type="number" min="0" max="200" value="${t.count}" />
+        `;
+        container.appendChild(row);
+      });
+      document.getElementById("confirmResetStrip").classList.remove("show");
+      document.getElementById("settingsModal").classList.add("show");
+    }
+
+    function readSettingsForm() {
+      const nextCfg = JSON.parse(JSON.stringify(state.config));
+      const titleVal = document.getElementById("inputTitle").value.trim();
+      nextCfg.title = titleVal || "🎟️ 럭키 쿠지 뽑기판";
+      nextCfg.tiers.forEach((t, i) => {
+        const lbl = document.querySelector(`[data-tier-label="${i}"]`).value.trim();
+        const cnt = parseInt(document.querySelector(`[data-tier-count="${i}"]`).value, 10);
+        t.label = lbl || t.rank;
+        t.count = Number.isFinite(cnt) && cnt >= 0 ? Math.min(cnt, 200) : 0;
+      });
+      return nextCfg;
+    }
+
+    document.getElementById("btnSettings").addEventListener("click", openSettings);
+    document.getElementById("btnCloseSettings").addEventListener("click", () => {
+      document.getElementById("settingsModal").classList.remove("show");
+    });
+
+    document.getElementById("btnSaveSettings").addEventListener("click", () => {
+      const nextCfg = readSettingsForm();
+      const total = nextCfg.tiers.reduce((s, t) => s + t.count, 0);
+      if (total === 0) {
+        showToast("최소 1장 이상 있어야 해요!");
+        return;
+      }
+      const newHash = encodeHashConfig(nextCfg);
+      history.replaceState(null, "", newHash);
+      state = initNewState(nextCfg);
+      state.configHash = newHash;
+      saveState();
+      render();
+      document.getElementById("settingsModal").classList.remove("show");
+      showToast(`총 ${total}장 쿠지판으로 새로 섞었어요!`);
+    });
+
+    document.getElementById("btnCopyShareLink").addEventListener("click", async () => {
+      const nextCfg = readSettingsForm();
+      const url = location.origin + location.pathname + encodeHashConfig(nextCfg);
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("설정 담긴 공유 링크 복사 완료! 카톡에 보내세요");
+      } catch (e) {
+        showToast("링크 복사에 실패했어요");
+      }
+    });
+
+    document.getElementById("btnAskReset").addEventListener("click", () => {
+      document.getElementById("confirmResetStrip").classList.add("show");
+    });
+    document.getElementById("btnCancelReset").addEventListener("click", () => {
+      document.getElementById("confirmResetStrip").classList.remove("show");
+    });
+    document.getElementById("btnConfirmReset").addEventListener("click", () => {
+      state = initNewState(state.config);
+      saveState();
+      render();
+      document.getElementById("confirmResetStrip").classList.remove("show");
+      document.getElementById("settingsModal").classList.remove("show");
+      showToast("쿠지판을 새로 섞었어요!");
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
