@@ -794,7 +794,7 @@
       ]
     };
 
-    const STORAGE_KEY = "yelin_kuji_state_v3";
+    const STORAGE_KEY = "yelin_kuji_state_v4";
     let state = null;
     let fastMode = false;
     let soundOn = true;
@@ -996,10 +996,15 @@
       document.getElementById("btnRand1").disabled = remainCount === 0;
       document.getElementById("btnRand5").disabled = remainCount === 0;
 
-      // Remaining by tier
+      // Remaining & revealed by tier
       const remainByTier = cfg.tiers.map(() => 0);
+      const revealedByTier = cfg.tiers.map(() => false);
       state.tickets.forEach(t => {
-        if (!t.opened) remainByTier[t.tierIdx]++;
+        if (!t.opened) {
+          remainByTier[t.tierIdx]++;
+        } else {
+          revealedByTier[t.tierIdx] = true;
+        }
       });
 
       const tierGrid = document.getElementById("tierGrid");
@@ -1007,6 +1012,8 @@
       cfg.tiers.forEach((t, idx) => {
         if (t.count === 0) return;
         const rem = remainByTier[idx];
+        const isRevealed = revealedByTier[idx];
+        const displayName = isRevealed ? t.label : "??? (뽑기 전 비밀!)";
         const chip = document.createElement("div");
         chip.className = "tier-chip" + (rem === 0 ? " sold-out" : "");
         chip.style.background = t.bg;
@@ -1015,7 +1022,7 @@
             <span class="tier-badge" style="background:${t.color}">${escapeHtml(t.rank)}</span>
             <span class="tier-count">${rem}/${t.count}</span>
           </div>
-          <div class="tier-name" title="${escapeHtml(t.label)}">${escapeHtml(t.label)}</div>
+          <div class="tier-name" style="${isRevealed ? "" : "opacity:0.65; font-style:italic;"}" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</div>
         `;
         tierGrid.appendChild(chip);
       });
